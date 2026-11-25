@@ -281,6 +281,16 @@ export function externalMapLinks(lat, lng, zoom) {
             groups: ['weather']
         },
         {
+            id: 'predisimple',
+            icon: 'https://weather.predisimple.net/touch-icon.png',
+            name: 'predisimple Weather Models',
+            url: `https://weather.predisimple.net/#map=${zoom}/${lat}/${lng}`,
+            category: 'global',
+            description: 'The latest runs of six global forecast models on a globe: one model, or two side by side or as a difference, with ensembles and their spread. Select a point for the forecast of up to two dozen models there.',
+            tags: ['Live', 'Weather'],
+            groups: ['weather']
+        },
+        {
             id: 'nasa-worldview',
             icon: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e5/NASA_logo.svg/250px-NASA_logo.svg.png?_=20181013191516',
             name: 'NASA Worldview',
