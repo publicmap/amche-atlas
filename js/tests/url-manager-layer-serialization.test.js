@@ -116,8 +116,8 @@ describe('URLManager.layerToURL', () => {
 
     it('keeps a dynamic-layer shorthand as an object form when something diverges', () => {
         const serialized = layerToURL({
-            id: 'relation/123',
-            _originalJson: 'osm:relation/123',
+            id: 'r123',
+            _originalJson: 'osm(r123)',
             _editedFields: ['style'],
             style: { 'line-color': '#ff0000' },
             opacity: 1

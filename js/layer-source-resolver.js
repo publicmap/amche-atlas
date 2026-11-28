@@ -1275,7 +1275,7 @@ export async function resolveLayerSource(url, urlOptions = {}) {
         case SOURCE_TYPES.OSM: {
             const config = await OSMApi.createConfigFromRef(resolvedUrl);
             const ref = OSMApi.extractRef(resolvedUrl);
-            return { status: 'ok', layerType: 'osm', config, osmRef: ref ? `${ref.type}/${ref.id}` : null, resolvedUrl };
+            return { status: 'ok', layerType: 'osm', config, osmRef: ref ? OSMApi.compactRef(ref.type, ref.id) : null, resolvedUrl };
         }
         case SOURCE_TYPES.MAPWARPER: {
             const config = await MapWarperAPI.createConfigFromUrl(resolvedUrl);

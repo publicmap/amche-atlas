@@ -2932,7 +2932,7 @@ export class MapboxAPI {
 
         // `feature.id` is the canonical "type/id" OSM ref (see OverpassLoader),
         // so it's always a reliable feature identifier — default inspect.id to
-        // it, same as OSMApi.createConfig does for the "osm:" dynamic layer.
+        // it, same as OSMApi.createConfig does for the "osm()" dynamic layer.
         config.inspect = { id: 'id', ...config.inspect };
 
         if (!this._map.getSource(sourceId) && visible) {

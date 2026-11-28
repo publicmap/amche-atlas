@@ -149,7 +149,7 @@ export class URLManager {
             if (layer.opacity === undefined && layer.filter === undefined && !layer._editedFields?.length) {
                 return layer._originalJson;
             }
-            // A dynamic layer shorthand string (e.g. "osm:relation/123") has nowhere
+            // A dynamic layer shorthand string (e.g. "osm(r123)") has nowhere
             // to carry opacity/filter inline, so fall back to the equivalent
             // {type,id,opacity,filter} object form, which dynamic-layer-shorthand.js
             // accepts identically.

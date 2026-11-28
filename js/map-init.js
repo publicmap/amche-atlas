@@ -575,7 +575,7 @@ export class MapInitializer {
             // applyURLParameters(), after window.featureControl exists).
             setMarkerRegistry(parseMarkersParam(new URLSearchParams(location.search).get('markers') || window.amche.atlasMarkersParam));
 
-            // Batch-resolve any "osm:" shorthand layers into a single Overpass
+            // Batch-resolve any "osm()" shorthand layers into a single Overpass
             // request before the per-layer loop below, which otherwise fires
             // one Overpass request per layer sequentially (see
             // resolveDynamicLayerShorthands' docs for why).

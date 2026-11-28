@@ -19,8 +19,12 @@
  * ```javascript
  * import { OSMApi } from './osm-url-api.js';
  *
- * const config = await OSMApi.createConfigFromRef('relation/21057460');
+ * const config = await OSMApi.createConfigFromRef('osm(r21057460)');
  * ```
+ *
+ * Element references take the compact `osm(<n|w|r><id>)` call form used by the
+ * other `?layers=` shorthands (e.g. `osm(w1362344417)` or `osm(way/1362344417)`);
+ * the bare `w1362344417` and `way/1362344417` forms are accepted too.
  */
 
 import { WikidataAPI } from './wikidata-url-api.js';
@@ -29,6 +33,10 @@ const OSMTOGEOJSON_CDN = 'https://cdn.jsdelivr.net/npm/osmtogeojson@3.0.0-beta.5
 const OSM_API_BASE = 'https://api.openstreetmap.org/api/0.6';
 const OVERPASS_ENDPOINT = 'https://overpass-api.de/api/interpreter';
 const OVERPASS_TURBO_URL = 'https://overpass-turbo.eu/';
+const TYPE_ABBR = { node: 'n', way: 'w', relation: 'r' };
+const ABBR_TYPE = { n: 'node', w: 'way', r: 'relation' };
+const SHORTHAND_RE = /^osm\((?:([nwr])|(node|way|relation)\/)(\d+)\)$/i;
+const COMPACT_RE = /^([nwr])(\d+)$/i;
 
 export class OSMApi {
     // feature.id from osmtogeojson (and this shorthand's `id` field) both use
@@ -36,9 +44,30 @@ export class OSMApi {
     // docs/API.md's `overpass` layer type section.
     static extractRef(input) {
         if (!input) return null;
-        const match = String(input).match(/(node|way|relation)\/(\d+)/i);
+        const str = String(input).trim();
+        const shorthand = this.parseShorthand(str);
+        if (shorthand) return shorthand;
+        const compact = str.match(COMPACT_RE);
+        if (compact) return { type: ABBR_TYPE[compact[1].toLowerCase()], id: compact[2] };
+        const match = str.match(/(node|way|relation)\/(\d+)/i);
         if (!match) return null;
         return { type: match[1].toLowerCase(), id: match[2] };
+    }
+
+    static parseShorthand(str) {
+        if (typeof str !== 'string') return null;
+        const match = str.trim().match(SHORTHAND_RE);
+        if (!match) return null;
+        const type = match[1] ? ABBR_TYPE[match[1].toLowerCase()] : match[2].toLowerCase();
+        return { type, id: match[3] };
+    }
+
+    static compactRef(type, id) {
+        return `${TYPE_ABBR[type]}${id}`;
+    }
+
+    static toShorthand(type, id) {
+        return `osm(${this.compactRef(type, id)})`;
     }
 
     static isElementRef(ref) {
@@ -276,7 +305,7 @@ export class OSMApi {
     static async createConfigFromRef(ref) {
         const parsed = typeof ref === 'string' ? this.extractRef(ref) : ref;
         if (!parsed || !parsed.type || !parsed.id) {
-            throw new Error('Could not parse an OSM element reference (expected e.g. "relation/12345", "way/12345", or "node/12345")');
+            throw new Error('Could not parse an OSM element reference (expected e.g. "osm(r12345)", "osm(w12345)", or "osm(n12345)")');
         }
         const geojson = await this.fetchElementGeoJSON(parsed.type, parsed.id);
         return this.createConfig(parsed.type, parsed.id, geojson);
@@ -331,7 +360,7 @@ export class OSMApi {
     /**
      * Batched equivalent of createConfigFromRef() for multiple refs — see
      * dynamic-layer-shorthand.js's resolveDynamicLayerShorthands(), which
-     * uses this to fold several "osm:" URL shorthand layers into one
+     * uses this to fold several "osm()" URL shorthand layers into one
      * Overpass request instead of one request per layer.
      *
      * Returns a Map<"type/id", config|Error> — one entry per input ref, in

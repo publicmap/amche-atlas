@@ -872,7 +872,7 @@ export class MapFeatureControl {
      */
     _refreshCustomLayerJson(config) {
         // Only a full inline definition is rewritten - a dynamic-layer
-        // shorthand ("osm:relation/123") has to stay the shorthand url-manager
+        // shorthand ("osm(r123)") has to stay the shorthand url-manager
         // knows how to re-expand.
         if (!config?._originalJson || !config._originalJson.trim().startsWith('{')) return;
 

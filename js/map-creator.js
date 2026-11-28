@@ -1608,7 +1608,7 @@ export class MapCreator {
     }
 
     // Minimal config for OSM "Dynamic" mode — the same {type, id} shorthand
-    // the `?layers=osm:relation/123` URL API accepts (see
+    // the `?layers=osm(r123)` URL API accepts (see
     // dynamic-layer-shorthand.js), so title/description/attribution/style are
     // re-derived from OSM on every load rather than stored here.
     getOsmDynamicConfig() {

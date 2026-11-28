@@ -6,7 +6,7 @@
  * Supported shorthand forms (see docs/API.md → "Dynamic Layer Shortcuts"):
  *   allmaps:bca064e512c963f0
  *   mapwarper:108838
- *   osm:relation/21057460
+ *   osm(r21057460)            (node/way/relation as n/w/r + id)
  *   stac:<url-encoded STAC Item or stac-map viewer URL>
  *   parivesh:<docTypemappingId>/<refId>/<refType>/<uuid>
  *   route-1:mapbox-driving-traffic(1,2)
@@ -33,10 +33,10 @@ import { DYNAMIC_SHORTHAND_PROVIDERS } from './layer-source-resolver.js';
 import { OSMApi } from './osm-url-api.js';
 
 const SHORTHAND_TYPES = new Set(['allmaps', 'mapwarper', 'osm', 'stac', 'parivesh', 'route']);
-const SHORTHAND_STRING_RE = /^(allmaps|mapwarper|osm|stac|parivesh|route)(?:-([A-Za-z0-9_]+))?:(.+)$/;
+const SHORTHAND_STRING_RE = /^(allmaps|mapwarper|stac|parivesh|route)(?:-([A-Za-z0-9_]+))?:(.+)$/;
 
 /**
- * Parses the compact `type:id` string form (e.g. "osm:relation/21057460",
+ * Parses the compact `type:id` string form (e.g. "mapwarper:108838", "osm(r21057460)",
  * or "route-1:mapbox-walking(1,2)") into a `{type, rid, id}` object, or
  * returns null if `str` isn't a recognized shorthand string (including plain
  * layer IDs, which must fall through unchanged). `rid` is the type's own
@@ -44,6 +44,8 @@ const SHORTHAND_STRING_RE = /^(allmaps|mapwarper|osm|stac|parivesh|route)(?:-([A
  */
 export function parseDynamicLayerShorthandString(str) {
     if (typeof str !== 'string') return null;
+    const osmRef = OSMApi.parseShorthand(str);
+    if (osmRef) return { type: 'osm', rid: null, id: OSMApi.compactRef(osmRef.type, osmRef.id) };
     const match = str.match(SHORTHAND_STRING_RE);
     if (!match) return null;
     return { type: match[1], rid: match[2] || null, id: match[3] };
@@ -76,16 +78,16 @@ export async function expandDynamicLayerShorthand(layerConfig) {
 }
 
 /**
- * Pre-resolves every "osm:" shorthand layer in `layerConfigs` with a single
+ * Pre-resolves every "osm()" shorthand layer in `layerConfigs` with a single
  * combined Overpass request instead of one request per layer — Overpass
  * aggressively rate-limits/times out when hit with several requests back to
- * back (e.g. `?layers=osm:relation/1,osm:relation/2,...`).
+ * back (e.g. `?layers=osm(r1),osm(r2),...`).
  *
  * Returns a Map keyed by the original layerConfig object references (not
  * copies) to their expanded config, or null if that ref failed to resolve.
  * Only entries this function actually batched are present in the map —
  * callers should fall back to expandDynamicLayerShorthand() for anything
- * missing (a lone osm: entry, or allmaps:/mapwarper: entries), and for the
+ * missing (a lone osm() entry, or allmaps:/mapwarper: entries), and for the
  * whole thing if the combined request itself fails.
  */
 export async function resolveDynamicLayerShorthands(layerConfigs) {
@@ -103,7 +105,7 @@ export async function resolveDynamicLayerShorthands(layerConfigs) {
         osmRefs.forEach(({ layerConfig, ref }) => {
             const entry = configs.get(`${ref.type}/${ref.id}`);
             if (entry instanceof Error) {
-                console.warn(`[Dynamic Layer] Failed to resolve "osm:${layerConfig.id}":`, entry);
+                console.warn(`[Dynamic Layer] Failed to resolve "osm(${layerConfig.id})":`, entry);
                 results.set(layerConfig, null);
             } else {
                 results.set(layerConfig, entry);

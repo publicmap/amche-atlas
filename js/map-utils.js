@@ -662,7 +662,7 @@ export class URLUtils {
                             layers.push({ id: trimmedItem });
                         }
                     } else {
-                        // Simple layer ID, or a dynamic layer shorthand string (e.g. "osm:relation/123")
+                        // Simple layer ID, or a dynamic layer shorthand string (e.g. "osm(r123)")
                         const shorthand = parseDynamicLayerShorthandString(trimmedItem);
                         layers.push(shorthand ? { ...shorthand, _originalJson: trimmedItem } : { id: trimmedItem });
                     }
@@ -691,7 +691,7 @@ export class URLUtils {
                     layers.push({ id: trimmedItem });
                 }
             } else {
-                // Simple layer ID, or a dynamic layer shorthand string (e.g. "osm:relation/123")
+                // Simple layer ID, or a dynamic layer shorthand string (e.g. "osm(r123)")
                 const shorthand = parseDynamicLayerShorthandString(trimmedItem);
                 layers.push(shorthand ? { ...shorthand, _originalJson: trimmedItem } : { id: trimmedItem });
             }

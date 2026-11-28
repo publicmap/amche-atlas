@@ -82,7 +82,7 @@ Override visible layers from the atlas configuration.
 
 Instead of pasting a full external URL into the map creator to build a complete layer config, a layer entry in `?layers=` can be a compact `<service>:<id>` shorthand that's resolved dynamically against the service's API when the page loads — no need to know the layer's tile URL, title, or attribution in advance.
 
-**Format:** `<service>:<id>`
+**Format:** `<service>:<id>`, or `osm(<n|w|r><id>)` for an OpenStreetMap element
 
 **Supported services:**
 
@@ -90,7 +90,7 @@ Instead of pasting a full external URL into the map creator to build a complete 
 |---|---|---|---|
 | `allmaps` | Allmaps image ID (e.g. `bca064e512c963f0`) | `annotations.allmaps.org/images/<id>` | `tms` layer — georeferenced historic map tiles |
 | `mapwarper` | MapWarper map ID (e.g. `108838`) | `mapwarper.net/api/v1/maps/<id>` | `tms` layer — georeferenced historic map tiles |
-| `osm` | OSM element reference, `<node\|way\|relation>/<id>` (e.g. `relation/21057460`) | Overpass API (fetched once, not re-queried on pan) | `geojson` layer with the element's geometry inlined |
+| `osm` | Written as a call, `osm(<n\|w\|r><id>)` — `n` node, `w` way, `r` relation (e.g. `osm(r21057460)`, `osm(w1362344417)`); the long `osm(<node\|way\|relation>/<id>)` form (e.g. `osm(way/1362344417)`) works too | OSM API v0.6 for a single element, one combined Overpass request when several are on the map (fetched once, not re-queried on pan) | `geojson` layer with the element's geometry inlined |
 | `stac` | A STAC Item JSON URL, or a `developmentseed.org/stac-map/` viewer share link — URL-encoded (see [`cog` — STAC support](#stac-support)) | Fetches the STAC Item JSON directly | `cog` layer pointing at the item's best-matching COG asset |
 | `parivesh` | `<docTypemappingId>/<refId>/<refType>/<uuid>[/<version>]` from a PARIVESH `downloadDocument` KML link, or the whole link URL-encoded (e.g. `40829/98845457/caf/e6bee99c-e43e-4f12-b86b-66e78f78029c`) | Fetches the KML through the CORS proxy (parivesh.nic.in blocks browser reads) once at load | `geojson` layer with the converted features inlined, id `parivesh-<refId>-<docTypemappingId>` |
 | `route` | `-<rid>:<engine>-<profile>(<markerId>,<markerId>[,…])` — this route's own id, then a routing service and profile, then two or more [`markers`](#markers) ids. E.g. `route-1:mapbox-driving(1,2)`, `route-1:osrm-driving(1,2)` | The named service in `js/search/directions-router.js`'s `ROUTING_ENGINES`, waypoint coordinates resolved from `?markers=` | `geojson` layer — the route line with every property the routing API returned, plus a Point per waypoint tagged `role` = `start` / `waypoint` / `end` |
@@ -99,8 +99,10 @@ Instead of pasting a full external URL into the map creator to build a complete 
 ```
 ?layers=allmaps:bca064e512c963f0
 ?layers=mapwarper:108838
-?layers=osm:relation/21057460
-?layers=mapbox-streets,osm:way/28845634
+?layers=osm(r21057460)
+?layers=mapbox-streets,osm(w28845634)
+?layers=osm(w1362344417),osm(n123456),osm(r21057460)
+?layers=osm(way/1362344417)
 ?layers=stac:https%3A%2F%2Fexample.com%2Fitems%2Fscene.json
 ?layers=parivesh:40829/98845457/caf/e6bee99c-e43e-4f12-b86b-66e78f78029c&zoomTo=parivesh-98845457-40829
 ?layers=route-1:mapbox-driving(1,2)&markers=1(73.81,15.49),2(73.83,15.51)
@@ -116,11 +118,13 @@ Instead of pasting a full external URL into the map creator to build a complete 
 
 **The `directions` layer follows its routes.** Like [`mask`](#mask), it is a system layer present in every atlas (`index.atlas.json` defines it; it is injected into any atlas that doesn't — see `SYSTEM_LAYERS` in `js/map-init.js`) and it is only on the map while it holds something: the first route drawn switches it on, and the last one removed switches it off again, so it never sits empty in the layer stack or in a shared URL. Switching it off — its toggle in the layer drawer, or its eye in the console's On the map list (the atlas view's Active filter) — discards the routes drawn in it rather than hiding them, along with the waypoint pins the routing placed itself; a pin that was already on the map when a route adopted it stays behind as an ordinary marker. Routes restored from a `route-<rid>:` link have a layer each and behave the same way.
 
+**Breaking change:** the previous `osm:<node|way|relation>/<id>` form (e.g. `osm:relation/21057460`) is no longer parsed — use `osm(r21057460)` or `osm(relation/21057460)`.
+
 **Breaking change:** the previous `route:<engine>-<profile>(<lng>/<lat>|<lng>/<lat>[|…])` form (raw coordinates, no route id) is no longer parsed.
 
 **Opacity:** the plain string form has no room for extra properties. To set opacity on a dynamic layer, use the equivalent `{"type":"<service>","id":"<id>","opacity":<0-1>}` object form instead — this is also what the app writes back to the URL automatically when you adjust opacity on a dynamically-resolved layer:
 ```
-?layers={"type":"osm","id":"relation/21057460","opacity":0.5}
+?layers={"type":"osm","id":"r21057460","opacity":0.5}
 ```
 
 **Adding the same source via the map creator:** `map-creator.html` accepts the equivalent full URL pasted directly into the URL box, and auto-fills title/attribution/style via `js/layer-source-resolver.js` — the same module this shorthand dispatcher pulls from (see Implementation below):
@@ -1705,7 +1709,7 @@ The layer refetches on map `moveend` (debounced 750ms). A bbox-containment cache
 
 Below `minzoom`, the layer stops auto-refreshing (to avoid expensive worldwide queries) and shows a dismissible message with a manual "Refresh" link instead of silently doing nothing — click it to fetch the current viewport once regardless of zoom.
 
-`style`'s paint properties are filtered by the geometry types actually present in each fetch — same logic as the `osm:` dynamic layer shorthand (see `OSMApi.mergeStyleForGeometryTypes` in `js/osm-url-api.js`). A `fill-color` in `style` only takes effect once the result contains a Polygon/MultiPolygon feature, `circle-*` only once it contains a Point, and so on — so a style written without knowing the query's exact geometry mix (e.g. a `power=line` query that's almost entirely LineStrings) can't paint a fill/circle layer with nothing to draw. Because of this, paint layers are created lazily on the first batch of data rather than at layer-add time.
+`style`'s paint properties are filtered by the geometry types actually present in each fetch — same logic as the `osm()` dynamic layer shorthand (see `OSMApi.mergeStyleForGeometryTypes` in `js/osm-url-api.js`). A `fill-color` in `style` only takes effect once the result contains a Polygon/MultiPolygon feature, `circle-*` only once it contains a Point, and so on — so a style written without knowing the query's exact geometry mix (e.g. a `power=line` query that's almost entirely LineStrings) can't paint a fill/circle layer with nothing to draw. Because of this, paint layers are created lazily on the first batch of data rather than at layer-add time.
 
 | Field | Notes |
 |---|---|
