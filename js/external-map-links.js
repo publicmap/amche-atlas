@@ -41,21 +41,7 @@ export function googleMapsDirectionsUrl(waypoints, profile = 'driving') {
 }
 
 export function externalMapLinks(lat, lng, zoom) {
-    // Calculate mercator coordinates for One Map Goa
-    const mercatorCoords = latLngToMercator(lat, lng);
-    const oneMapGoaLayerList = "&cl=goa_village%2Cgoa_taluka%2Cgoa_district%2Cgoa_collectorate%2Cgoa_constituency%2Cgoa_panchayat%2Cgoa_cadastral_survey_settlement%2Cgoa_mining_lease%2Cgoa_ecologically_sensitive_area%2Cgoa_forest_land%2Cgoa_road%2Cgoa_landmark%2Cgoa_railway%2Cgoa_water_body&l=goa_village%2Cgoa_taluka%2Cgoa_district%2Cgoa_collectorate%2Cgoa_constituency%2Cgoa_panchayat%2Cgoa_cadastral_survey_settlement%2Cgoa_mining_lease%2Cgoa_ecologically_sensitive_area%2Cgoa_forest_land%2Cgoa_road%2Cgoa_landmark%2Cgoa_railway%2Cgoa_water_body";
-
     return [
-        {
-            id: 'onemapgoa',
-            name: 'One Map Goa GIS',
-            url: `https://onemapgoagis.goa.gov.in/map/?ct=LayerTree${oneMapGoaLayerList}&bl=mmi_hybrid&t=goa_default&c=${mercatorCoords.x}%2C${mercatorCoords.y}&s=500`,
-            icon: './assets/img/icon-onemapgoa.png',
-            category: 'india',
-            description: 'Official geoportal of the Government of Goa providing comprehensive spatial data including cadastral surveys, administrative boundaries, mining leases, forest lands, water bodies, and infrastructure. Features high-resolution satellite imagery and detailed vector layers for planning and governance.',
-            tags: ['State Geoportal', 'Cadastral', 'Administration'],
-            groups: ['basemap', 'other']
-        },
         {
             id: 'bharatmaps',
             icon: 'https://bharatmaps.gov.in/BharatMapsMVC/Assets/img/logo/logo-white.png',
@@ -371,13 +357,6 @@ export function externalMapLinks(lat, lng, zoom) {
             groups: ['satellite', 'other']
         }
     ];
-}
-
-function latLngToMercator(lat, lng) {
-    const x = lng * 20037508.34 / 180;
-    let y = Math.log(Math.tan((90 + lat) * Math.PI / 360)) / (Math.PI / 180);
-    y = y * 20037508.34 / 180;
-    return { x, y };
 }
 
 function calculateBbox(centerLng, centerLat, zoom) {

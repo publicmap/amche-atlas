@@ -867,10 +867,20 @@ export class MapboxAPI {
     /**
      * setPaintProperty for the opacity setters, capturing the value it replaces
      * whenever a dim snapshot is being recorded (see setLayerGroupDimmed).
+     *
+     * A number written over a feature-state expression is kept feature-state
+     * dependent: Mapbox GL reuses the tile's data-driven paint binder on the
+     * next feature-state change (a hover, a selection) before the tile is
+     * rebuilt, and a constant there throws "this.expression.evaluate is not a
+     * function" in the render loop.
      */
     _setOpacityPaint(layerId, prop, value) {
+        const current = this._map.getPaintProperty(layerId, prop);
         if (this._opacityRecorder) {
-            this._opacityRecorder.push([layerId, prop, this._map.getPaintProperty(layerId, prop)]);
+            this._opacityRecorder.push([layerId, prop, current]);
+        }
+        if (typeof value === 'number' && Array.isArray(current) && JSON.stringify(current).includes('"feature-state"')) {
+            value = ['case', ['boolean', ['feature-state', '_opacity'], false], value, value];
         }
         this._map.setPaintProperty(layerId, prop, value);
     }
