@@ -1,4 +1,5 @@
 import { CameraUtils } from './map-camera-utils.js';
+import { OSMApi } from './osm-url-api.js';
 
 const PARAM = 'zoomTo';
 const GRACE_MS = 1800;
@@ -7,6 +8,14 @@ let graceUntil = 0;
 
 function queryParts(search) {
     return search.replace(/^\?/, '').split('&').filter(p => p && !p.startsWith(`${PARAM}=`));
+}
+
+function activeGroups() {
+    try {
+        return window.layerControl?._state?.groups || window.parent?.layerControl?._state?.groups || [];
+    } catch {
+        return window.layerControl?._state?.groups || [];
+    }
 }
 
 function embedderLocation() {
@@ -20,13 +29,30 @@ function embedderLocation() {
 export const ZoomToParam = {
     PARAM,
 
+    paramFor(layerId) {
+        const refs = OSMApi.refsFromLayerId(layerId);
+        if (!refs) return layerId;
+        const entry = activeGroups().find(g => g.id === layerId)?._originalJson;
+        return OSMApi.parseShorthand(entry) ? entry : OSMApi.toShorthand(refs);
+    },
+
+    encodedParam(layerId) {
+        return encodeURIComponent(this.paramFor(layerId)).replace(/%28/g, '(').replace(/%29/g, ')').replace(/%2F/g, '/').replace(/%2C/g, ',');
+    },
+
     buildUrl(layerId, loc = embedderLocation()) {
         const params = queryParts(loc.search);
-        params.push(`${PARAM}=${encodeURIComponent(layerId)}`);
+        params.push(`${PARAM}=${this.encodedParam(layerId)}`);
         return `${loc.origin}${loc.pathname}?${params.join('&')}`;
     },
 
-    resolveBbox(layerId, registry = window.layerRegistry) {
+    layerIdFor(param) {
+        const refs = OSMApi.parseShorthand(param);
+        return refs ? OSMApi.layerIdFor(refs) : param;
+    },
+
+    resolveBbox(param, registry = window.layerRegistry) {
+        const layerId = this.layerIdFor(param);
         const layer = registry?.getLayer?.(layerId, null, true)
             || window.layerControl?._state?.groups?.find(g => g.id === layerId);
         if (!layer) return null;
@@ -64,7 +90,7 @@ export const ZoomToParam = {
         if (!map || !layerId) return;
         this.markFit(map);
         const params = queryParts(window.location.search);
-        params.push(`${PARAM}=${encodeURIComponent(layerId)}`);
+        params.push(`${PARAM}=${this.encodedParam(layerId)}`);
         window.history.replaceState(window.history.state, '', `${window.location.pathname}?${params.join('&')}${window.location.hash}`);
     },
 

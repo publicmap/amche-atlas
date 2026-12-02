@@ -31,6 +31,7 @@
 
 import { DYNAMIC_SHORTHAND_PROVIDERS } from './layer-source-resolver.js';
 import { OSMApi } from './osm-url-api.js';
+import { createConfigsForGroups, refsFromId } from './osm-element-groups.js';
 
 const SHORTHAND_TYPES = new Set(['allmaps', 'mapwarper', 'osm', 'stac', 'parivesh', 'route']);
 const SHORTHAND_STRING_RE = /^(allmaps|mapwarper|stac|parivesh|route)(?:-([A-Za-z0-9_]+))?:(.+)$/;
@@ -44,8 +45,8 @@ const SHORTHAND_STRING_RE = /^(allmaps|mapwarper|stac|parivesh|route)(?:-([A-Za-
  */
 export function parseDynamicLayerShorthandString(str) {
     if (typeof str !== 'string') return null;
-    const osmRef = OSMApi.parseShorthand(str);
-    if (osmRef) return { type: 'osm', rid: null, id: OSMApi.compactRef(osmRef.type, osmRef.id) };
+    const osmRefs = OSMApi.parseShorthand(str);
+    if (osmRefs) return { type: 'osm', rid: null, id: OSMApi.compactList(osmRefs) };
     const match = str.match(SHORTHAND_STRING_RE);
     if (!match) return null;
     return { type: match[1], rid: match[2] || null, id: match[3] };
@@ -93,17 +94,17 @@ export async function expandDynamicLayerShorthand(layerConfig) {
 export async function resolveDynamicLayerShorthands(layerConfigs) {
     const results = new Map();
 
-    const osmRefs = layerConfigs
+    const osmEntries = layerConfigs
         .filter(layerConfig => isDynamicLayerShorthand(layerConfig) && layerConfig.type === 'osm')
-        .map(layerConfig => ({ layerConfig, ref: OSMApi.extractRef(layerConfig.id) }))
-        .filter(({ ref }) => !!ref);
+        .map(layerConfig => ({ layerConfig, refs: refsFromId(layerConfig.id) }))
+        .filter(({ refs }) => !!refs);
 
-    if (osmRefs.length < 2) return results;
+    if (osmEntries.length < 2) return results;
 
     try {
-        const configs = await OSMApi.createConfigsFromRefs(osmRefs.map(({ ref }) => ref));
-        osmRefs.forEach(({ layerConfig, ref }) => {
-            const entry = configs.get(`${ref.type}/${ref.id}`);
+        const configs = await createConfigsForGroups(osmEntries.map(({ refs }) => refs));
+        osmEntries.forEach(({ layerConfig }, index) => {
+            const entry = configs[index];
             if (entry instanceof Error) {
                 console.warn(`[Dynamic Layer] Failed to resolve "osm(${layerConfig.id})":`, entry);
                 results.set(layerConfig, null);

@@ -22,9 +22,11 @@
  * const config = await OSMApi.createConfigFromRef('osm(r21057460)');
  * ```
  *
- * Element references take the compact `osm(<n|w|r><id>)` call form used by the
- * other `?layers=` shorthands (e.g. `osm(w1362344417)` or `osm(way/1362344417)`);
- * the bare `w1362344417` and `way/1362344417` forms are accepted too.
+ * Element references take the compact `osm(<n|w|r><id>[,...])` call form used by
+ * the other `?layers=` shorthands (e.g. `osm(w1362344417)`, `osm(way/1362344417)`
+ * or several elements as one layer, `osm(w1362344417,r21057460)` - see
+ * osm-element-groups.js); the bare `w1362344417` and `way/1362344417` forms are
+ * accepted too.
  */
 
 import { WikidataAPI } from './wikidata-url-api.js';
@@ -35,8 +37,8 @@ const OVERPASS_ENDPOINT = 'https://overpass-api.de/api/interpreter';
 const OVERPASS_TURBO_URL = 'https://overpass-turbo.eu/';
 const TYPE_ABBR = { node: 'n', way: 'w', relation: 'r' };
 const ABBR_TYPE = { n: 'node', w: 'way', r: 'relation' };
-const SHORTHAND_RE = /^osm\((?:([nwr])|(node|way|relation)\/)(\d+)\)$/i;
-const COMPACT_RE = /^([nwr])(\d+)$/i;
+const SHORTHAND_RE = /^osm\((.+)\)$/i;
+const ARG_RE = /^(?:([nwr])|(node|way|relation)\/)(\d+)$/i;
 
 export class OSMApi {
     // feature.id from osmtogeojson (and this shorthand's `id` field) both use
@@ -46,28 +48,65 @@ export class OSMApi {
         if (!input) return null;
         const str = String(input).trim();
         const shorthand = this.parseShorthand(str);
-        if (shorthand) return shorthand;
-        const compact = str.match(COMPACT_RE);
-        if (compact) return { type: ABBR_TYPE[compact[1].toLowerCase()], id: compact[2] };
+        if (shorthand) return shorthand.length === 1 ? shorthand[0] : null;
+        const arg = this.parseArg(str);
+        if (arg) return arg;
         const match = str.match(/(node|way|relation)\/(\d+)/i);
         if (!match) return null;
         return { type: match[1].toLowerCase(), id: match[2] };
     }
 
-    static parseShorthand(str) {
-        if (typeof str !== 'string') return null;
-        const match = str.trim().match(SHORTHAND_RE);
+    static parseArg(arg) {
+        const match = String(arg).trim().match(ARG_RE);
         if (!match) return null;
         const type = match[1] ? ABBR_TYPE[match[1].toLowerCase()] : match[2].toLowerCase();
         return { type, id: match[3] };
+    }
+
+    /** `"w1, way/2,r3"` -> [{type,id}, ...] in order, duplicates dropped; null unless every item parses. */
+    static parseRefList(str) {
+        if (typeof str !== 'string' || !str.trim()) return null;
+        const refs = [];
+        for (const part of str.split(',')) {
+            const ref = this.parseArg(part);
+            if (!ref) return null;
+            if (!refs.some(r => r.type === ref.type && r.id === ref.id)) refs.push(ref);
+        }
+        return refs;
+    }
+
+    /** `osm(w1,r2)` -> [{type:'way',id:'1'}, {type:'relation',id:'2'}], or null. */
+    static parseShorthand(str) {
+        if (typeof str !== 'string') return null;
+        const match = str.trim().match(SHORTHAND_RE);
+        return match ? this.parseRefList(match[1]) : null;
     }
 
     static compactRef(type, id) {
         return `${TYPE_ABBR[type]}${id}`;
     }
 
-    static toShorthand(type, id) {
-        return `osm(${this.compactRef(type, id)})`;
+    static compactList(refs) {
+        return refs.map(({ type, id }) => this.compactRef(type, id)).join(',');
+    }
+
+    static toShorthand(refs) {
+        return `osm(${this.compactList(refs)})`;
+    }
+
+    // One element keeps its long-standing `osm-way-123` id; a group joins the
+    // compact refs, `osm-w1-r2`.
+    static layerIdFor(refs) {
+        if (refs.length === 1) return `osm-${refs[0].type}-${refs[0].id}`;
+        return `osm-${refs.map(({ type, id }) => this.compactRef(type, id)).join('-')}`;
+    }
+
+    static refsFromLayerId(layerId) {
+        if (typeof layerId !== 'string') return null;
+        const single = layerId.match(/^osm-(node|way|relation)-(\d+)$/);
+        if (single) return [{ type: single[1], id: single[2] }];
+        const group = layerId.match(/^osm-([nwr]\d+(?:-[nwr]\d+)+)$/);
+        return group ? this.parseRefList(group[1].replace(/-/g, ',')) : null;
     }
 
     static isElementRef(ref) {
@@ -280,7 +319,7 @@ export class OSMApi {
         const config = {
             title,
             type: 'geojson',
-            id: `osm-${type}-${id}`,
+            id: this.layerIdFor([{ type, id }]),
             geojson,
             description,
             attribution,
@@ -314,6 +353,10 @@ export class OSMApi {
     // Single `out meta geom;` covers every ref regardless of type — the
     // "geom" modifier only affects ways/relations (adds inline member
     // geometry), it's a harmless no-op for nodes, which already carry lat/lon.
+    static overpassBatchTurboUrl(refs) {
+        return `${OVERPASS_TURBO_URL}?Q=${encodeURIComponent(this.buildBatchQuery(refs))}&R`;
+    }
+
     static buildBatchQuery(refs) {
         const statements = refs.map(({ type, id }) => `${type}(${id});`).join('\n  ');
         return `[out:json][timeout:180];\n(\n  ${statements}\n);\nout meta geom;`;
@@ -355,36 +398,5 @@ export class OSMApi {
         });
 
         return byRef;
-    }
-
-    /**
-     * Batched equivalent of createConfigFromRef() for multiple refs — see
-     * dynamic-layer-shorthand.js's resolveDynamicLayerShorthands(), which
-     * uses this to fold several "osm()" URL shorthand layers into one
-     * Overpass request instead of one request per layer.
-     *
-     * Returns a Map<"type/id", config|Error> — one entry per input ref, in
-     * the same order, with a per-ref Error for any that failed so a single
-     * unresolvable ref doesn't drop the whole batch.
-     */
-    static async createConfigsFromRefs(refs) {
-        const byRef = await this.fetchElementsGeoJSON(refs);
-        const results = new Map();
-
-        for (const { type, id } of refs) {
-            const key = `${type}/${id}`;
-            const features = byRef.get(key);
-            if (!features || features.length === 0) {
-                results.set(key, new Error(`OSM ${type} ${id} not found or has no geometry`));
-                continue;
-            }
-            try {
-                results.set(key, await this.createConfig(type, id, { type: 'FeatureCollection', features }, 'overpass'));
-            } catch (error) {
-                results.set(key, error);
-            }
-        }
-
-        return results;
     }
 }

@@ -19,6 +19,7 @@ import { MapUtils } from './map-utils.js';
 import { MapWarperAPI } from './mapwarper-url-api.js';
 import { AllmapsAPI } from './allmaps-url-api.js';
 import { OSMApi } from './osm-url-api.js';
+import { createConfigFromId as createOsmConfigFromId } from './osm-element-groups.js';
 import { StacAPI } from './stac-url-api.js';
 import { PariveshAPI } from './parivesh-url-api.js';
 import { RouteApi } from './route-url-api.js';
@@ -1195,7 +1196,7 @@ export async function resolveCsvSource(url, urlOptions = {}) {
 export const DYNAMIC_SHORTHAND_PROVIDERS = {
     allmaps: { resolveFromId: (id) => AllmapsAPI.createConfigFromId(id) },
     mapwarper: { resolveFromId: (id) => MapWarperAPI.createConfigFromId(id) },
-    osm: { resolveFromId: (id) => OSMApi.createConfigFromRef(id) },
+    osm: { resolveFromId: (id) => createOsmConfigFromId(id) },
     stac: { resolveFromId: (id) => StacAPI.createConfigFromShorthandId(id) },
     parivesh: { resolveFromId: (id) => PariveshAPI.createConfigFromId(id) },
     route: { resolveFromId: (id, rid) => RouteApi.createConfigFromId(id, rid) }
