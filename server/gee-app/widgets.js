@@ -15,15 +15,15 @@ const deep = () => new Proxy(function () {}, {
 const toItem = (i) => (i && typeof i === 'object' ? { label: String(i.label ?? i.value), value: i.value } : { label: String(i), value: i });
 
 class Layers {
-    constructor() { this.list = []; }
-    set(i, l) { this.list[i] = l; }
-    add(l) { this.list.push(l); }
-    insert(i, l) { this.list.splice(i, 0, l); }
+    constructor(wrap = (l) => l) { this.list = []; this.wrap = wrap; }
+    set(i, l) { this.list[i] = this.wrap(l); }
+    add(l) { this.list.push(this.wrap(l)); }
+    insert(i, l) { this.list.splice(i, 0, this.wrap(l)); }
     remove(l) { this.list = this.list.filter(x => x !== l); }
     get(i) { return this.list[i]; }
     length() { return this.list.length; }
     forEach(fn) { [...this.list].forEach((l, i) => l && fn(l, i)); }
-    reset(arr) { this.list = [...(arr || [])]; }
+    reset(arr) { this.list = (arr || []).map(this.wrap); }
     map(fn) { return this.list.filter(Boolean).map(fn); }
 }
 
@@ -31,7 +31,7 @@ export function createUi(ee) {
     const state = { selects: [], maps: [], panels: [], lastLabel: null };
 
     const Layer = (eeObject, visParams, name, shown, opacity) => generic({
-        eeObject, visParams: visParams || {}, name: name || 'Layer', shown: shown !== false, opacity: opacity ?? null,
+        kind: 'layer', eeObject, visParams: visParams || {}, name: name || 'Layer', shown: shown !== false, opacity: opacity ?? null,
         getName() { return this.name; },
         setName(n) { this.name = n; },
         getEeObject() { return this.eeObject; },
@@ -58,7 +58,8 @@ export function createUi(ee) {
         });
     };
 
-    const Panel = function (params) {
+    const Panel = function (first, second) {
+        const params = Array.isArray(first) ? { widgets: first, layout: second } : first;
         const self = generic({
             kind: 'panel',
             layout: params?.layout?.flow || 'vertical',
@@ -71,7 +72,8 @@ export function createUi(ee) {
         state.panels.push(self);
         return self;
     };
-    Panel.Layout = { flow: (dir) => ({ flow: dir === 'horizontal' ? 'horizontal' : 'vertical' }), absolute: () => ({}) };
+    const flow = (dir) => ({ flow: dir === 'horizontal' ? 'horizontal' : 'vertical' });
+    Panel.Layout = new Proxy({ flow, Flow: flow }, { get: (t, p) => (p in t ? t[p] : () => ({})) });
 
     const Select = (params = {}) => {
         const sel = generic({
@@ -95,7 +97,7 @@ export function createUi(ee) {
     };
 
     const MapWidget = () => {
-        const layers = new Layers();
+        const layers = new Layers((l) => (l && l.kind === 'layer' ? l : Layer(l, {}, 'Layer')));
         const view = { center: null, zoom: null };
         const m = generic({
             kind: 'map', layers_: layers, view,
@@ -112,7 +114,7 @@ export function createUi(ee) {
     };
     MapWidget.Layer = Layer;
 
-    const root = generic({ clear() {}, widgets() { return new Layers(); }, add() {} });
+    const root = generic({ clear() { return root; }, widgets() { return new Layers(); }, add() { return root; } });
 
     const ui = new Proxy({ Label, Panel, Select, Map: MapWidget, root, url: deep() }, {
         get: (t, p) => (p in t ? t[p] : (typeof p === 'symbol' ? undefined : deep()))

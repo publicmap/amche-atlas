@@ -1182,6 +1182,8 @@ Renders a layer from a public Earth Engine app (`https://<user>.users.earthengin
 
 Pasting an app link into the Map Maker creates this config. To list an app's controls and layers, open `https://amche-atlas-production.up.railway.app/gee-app/describe?url=<app url>` — the JSON has `controls` (label, items, current value) and `layers`.
 
+**Picking options:** the layer's details page in Find has an Options section with one dropdown per control the app offers (variable, time period, boundaries...). Changing one writes the layer's `params` (so it travels in the link) and points the tiles at the app's output for it, without reloading the layer; the layer's title follows the app's own layer name unless you renamed it. A control that only changes other layers of the app (such as its boundaries) has no visible effect on this one.
+
 **Inspecting values:** a click on the map runs the app's own `map.onClick` handler on the proxy (`GET /gee-app/click?url=&lng=&lat=&params=`) with the layer's `params` applied, waits for its `evaluate()` calls, and shows whatever the handler wrote into the app's panels - labels as lines, rows of labels in a horizontal panel as a table (bold labels stay bold) - in the marker's details, under the layer's title. For the Bioclim app that is the coordinates, state, district, period and the point / district / state table. Apps without a click handler show nothing.
 
 **Limits:**
