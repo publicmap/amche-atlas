@@ -14,6 +14,7 @@ export function isGeeAppUrl(value) {
 export function geeAppDescribeUrl(config) {
     const q = new URLSearchParams({ url: config.url });
     if (config.params && Object.keys(config.params).length) q.set('params', JSON.stringify(config.params));
+    if (Array.isArray(config.palette) && config.palette.length > 1) q.set('palette', JSON.stringify(config.palette));
     return `${GEE_APP_SERVER}/gee-app/describe?${q}`;
 }
 
@@ -33,7 +34,7 @@ export async function resolveGeeApp(config) {
     if (!response.ok) throw new Error(data.error || `Earth Engine app failed (${response.status})`);
     const layer = pickLayer(data.layers, config.layer);
     if (!layer) throw new Error('The Earth Engine app has no matching map layer');
-    const value = { url: layer.tiles, name: layer.name, opacity: layer.opacity, controls: data.controls, view: data.view };
+    const value = { url: layer.tiles, name: layer.name, opacity: layer.opacity, palette: layer.palette, controls: data.controls, view: data.view };
     resolved.set(key, { at: Date.now(), value });
     return value;
 }

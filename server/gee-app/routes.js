@@ -1,7 +1,7 @@
 import fetch from 'node-fetch';
 import { parseAppUrl, loadSession } from './session.js';
 import { runClick } from './click.js';
-import { exclusive, authenticate, runScript, describeControls, resolveLayers } from './runner.js';
+import { exclusive, authenticate, runScript, describeControls, resolveLayers, cleanPalette } from './runner.js';
 
 const MAP_ID = /^projects\/[\w-]+\/maps\/[\w-]+$/;
 const describeCache = new Map();
@@ -14,15 +14,24 @@ function paramsFrom(query) {
     return parsed && typeof parsed === 'object' ? parsed : {};
 }
 
-async function describeApp(app, params) {
-    const key = `${app.url}|${JSON.stringify(params)}`;
+function paletteFrom(query) {
+    if (!query.palette) return null;
+    try {
+        return cleanPalette(JSON.parse(query.palette));
+    } catch {
+        return null;
+    }
+}
+
+async function describeApp(app, params, palette) {
+    const key = `${app.url}|${JSON.stringify(params)}|${palette || ''}`;
     const hit = describeCache.get(key);
     if (hit && Date.now() - hit.at < TTL) return hit.value;
     const value = await exclusive(async () => {
         const session = await loadSession(app, { force: true });
         await authenticate(session);
-        const state = runScript(session, params);
-        const resolved = await resolveLayers(state, session);
+        const state = runScript(session, params, palette);
+        const resolved = await resolveLayers(state, session, palette);
         return { app: app.url, controls: describeControls(state), ...resolved };
     });
     describeCache.set(key, { at: Date.now(), value });
@@ -34,7 +43,7 @@ export function registerGeeAppRoutes(server) {
         const app = parseAppUrl(req.query.url);
         if (!app) return res.status(400).json({ error: 'url must be an https://<user>.users.earthengine.app/view/<app> link' });
         try {
-            const result = await describeApp(app, paramsFrom(req.query));
+            const result = await describeApp(app, paramsFrom(req.query), paletteFrom(req.query));
             const tileBase = `${req.protocol === 'http' && req.headers['x-forwarded-proto'] ? req.headers['x-forwarded-proto'] : req.protocol}://${req.get('host')}/gee-app/tile`;
             const layers = result.layers.map(l => ({
                 ...l,

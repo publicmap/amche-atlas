@@ -206,9 +206,9 @@ export class LayerDetails {
         const body = el('div', 'console-gee-options');
         body.style.cssText = 'display:flex;flex-direction:column;gap:8px;padding:0 12px 8px;';
         section.appendChild(body);
-        resolveGeeApp(live).then(({ controls }) => {
+        resolveGeeApp(live).then(({ controls, palette }) => {
+            this._geePaletteRow(body, live, palette);
             const choices = controls.filter(c => c.label && c.items.length > 1);
-            if (!choices.length) { section.hidden = true; return; }
             choices.forEach(control => {
                 const label = el('label', '', control.label);
                 label.style.cssText = 'display:flex;flex-direction:column;gap:3px;font-size:11px;color:var(--console-ink-3);';
@@ -229,6 +229,36 @@ export class LayerDetails {
             });
         }).catch(() => { section.hidden = true; });
         return section;
+    }
+
+    _geePaletteRow(body, live, original) {
+        const hex = c => (/^#/.test(c) ? c : `#${c}`);
+        const current = Array.isArray(live.palette) && live.palette.length > 1 ? live.palette : original || [];
+        if (!current.length) return;
+        const row = el('div', 'console-gee-palette');
+        row.style.cssText = 'display:flex;align-items:center;gap:8px;font-size:11px;color:var(--console-ink-3);';
+        const [from, to] = [current[0], current[current.length - 1]].map(c => {
+            const input = el('input');
+            input.type = 'color';
+            input.value = hex(c).slice(0, 7);
+            return input;
+        });
+        const bar = el('span');
+        const paint = () => { bar.style.cssText = `flex:1;height:10px;border-radius:5px;background:linear-gradient(90deg,${from.value},${to.value});`; };
+        paint();
+        const apply = () => {
+            paint();
+            post({ type: 'update-gee-app-params', layerId: live.id, palette: [from.value, to.value] });
+        };
+        from.addEventListener('change', apply);
+        to.addEventListener('change', apply);
+        const reset = el('button', 'console-action', 'Reset');
+        reset.addEventListener('click', () => {
+            post({ type: 'update-gee-app-params', layerId: live.id, palette: null });
+            setTimeout(() => this.refresh(), 1500);
+        });
+        row.append(el('span', '', 'Colors'), from, bar, to, reset);
+        body.prepend(row);
     }
 
     // Kept across redraws of the page so a dragged slider or an open colour

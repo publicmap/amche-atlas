@@ -194,7 +194,7 @@ export class MapFeatureControl {
             } else if (event.data.type === 'update-layer-paint') {
                 this._updateLayerPaint(event.data.layerId, event.data.paint);
             } else if (event.data.type === 'update-gee-app-params') {
-                this._updateGeeAppParams(event.data.layerId, event.data.params);
+                this._updateGeeAppParams(event.data.layerId, event.data.params, event.data.palette);
             } else if (event.data.type === 'update-layer-pixels') {
                 this._updateLayerPixels(event.data.layerId, event.data.edits);
             } else if (event.data.type === 'update-layer-style') {
@@ -952,13 +952,20 @@ export class MapFeatureControl {
      * so a dragged control is applied once it settles.
      */
     /** A control of an Earth Engine app layer (js/gee-app.js) changed: new params, new tiles. */
-    async _updateGeeAppParams(layerId, params) {
+    async _updateGeeAppParams(layerId, params, palette) {
         const layerData = this._getActiveLayersFromConfig().get(layerId);
         const mapboxAPI = this._getMapboxAPI();
-        if (!layerData || !mapboxAPI || !params) return;
+        if (!layerData || !mapboxAPI || !(params || palette !== undefined)) return;
         const config = layerData.config;
-        config.params = params;
-        markEditedFields(config, ['params']);
+        if (params) {
+            config.params = params;
+            markEditedFields(config, ['params']);
+        }
+        if (palette !== undefined) {
+            if (palette) config.palette = palette;
+            else delete config.palette;
+            markEditedFields(config, ['palette']);
+        }
         try {
             const gee = await mapboxAPI.updateGeeAppLayer(layerId, config);
             if (!config.title || config.title === config._geeName) {
