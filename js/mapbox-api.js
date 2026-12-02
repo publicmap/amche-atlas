@@ -21,6 +21,7 @@ import * as GoogleSheetsAPI from './google-sheets-api.js';
 import { pmtilesArchiveUrl } from './pmtiles-source.js';
 import { withColorKey, setPixelEdits } from './raster-color-key.js';
 import { routeSheets } from './route-sheet-layer.js';
+import { resolveGeeApp } from './gee-app.js';
 import { ROUTE_STYLE, ROUTE_INSPECT } from './search/route-geojson.js';
 
 // How many removed Overpass layers keep their fetched features around for a
@@ -648,6 +649,10 @@ export class MapboxAPI {
                 case 'tms':
                     if (/\.pmtiles(\?|$)/.test(config.url)) await registerPMTilesProvider();
                     return this._createTMSLayer(groupId, config, visible);
+                case 'gee-app': {
+                    const gee = await resolveGeeApp(config);
+                    return this._createTMSLayer(groupId, { ...config, url: gee.url }, visible);
+                }
                 case 'wmts':
                     return this._createWMTSLayer(groupId, config, visible);
                 case 'wms':
@@ -707,6 +712,7 @@ export class MapboxAPI {
                 case 'vector':
                     return this._updateVectorLayerVisibility(groupId, config, visible);
                 case 'tms':
+                case 'gee-app':
                     return this._updateTMSLayerVisibility(groupId, config, visible);
                 case 'wmts':
                     return this._updateWMTSLayerVisibility(groupId, config, visible);
@@ -778,6 +784,7 @@ export class MapboxAPI {
                 case 'vector':
                     return this._removeVectorLayer(groupId, config);
                 case 'tms':
+                case 'gee-app':
                     return this._removeTMSLayer(groupId, config);
                 case 'wmts':
                     return this._removeWMTSLayer(groupId, config);
@@ -891,6 +898,7 @@ export class MapboxAPI {
                 case 'vector':
                     return this._updateVectorLayerOpacity(groupId, config, opacity);
                 case 'tms':
+                case 'gee-app':
                     return this._updateTMSLayerOpacity(groupId, config, opacity);
                 case 'wmts':
                     return this._updateWMTSLayerOpacity(groupId, config, opacity);
@@ -4064,6 +4072,7 @@ export class MapboxAPI {
                     ];
                 }).filter(id => this._map.getLayer(id));
             case 'tms':
+            case 'gee-app':
                 return [`tms-layer-${groupId}`].filter(id => this._map.getLayer(id));
             case 'cog':
                 return [`cog-layer-${groupId}`].filter(id => this._map.getLayer(id));

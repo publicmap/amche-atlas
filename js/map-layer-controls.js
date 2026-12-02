@@ -61,7 +61,7 @@ import {LayerThumbnail} from './layer-thumbnail.js';
  * so those keep using visibility.
  */
 const OPACITY_DIMMED_TYPES = new Set([
-    'vector', 'tms', 'wmts', 'wms', 'cog', 'geojson', 'js', 'overpass', 'arcgis', 'img', 'raster-style-layer'
+    'vector', 'tms', 'gee-app', 'wmts', 'wms', 'cog', 'geojson', 'js', 'overpass', 'arcgis', 'img', 'raster-style-layer'
 ]);
 
 // The opacity the basemaps keep, as a share of their own, under an isolated overlay

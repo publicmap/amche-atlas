@@ -7,7 +7,7 @@
  * can draw them; the on-map preview uses them as they are.
  */
 const PROXY_URL = 'https://amche-atlas-production.up.railway.app/proxy';
-const RASTER_TYPES = ['tms', 'wmts', 'wms', 'cog', 'img', 'raster-style-layer'];
+const RASTER_TYPES = ['tms', 'gee-app', 'wmts', 'wms', 'cog', 'img', 'raster-style-layer'];
 // A vector map's classes are listed by default only while they stay short
 const MAX_DEFAULT_ROWS = 8;
 

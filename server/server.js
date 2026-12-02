@@ -1,6 +1,7 @@
 import express from 'express';
 import fetch from 'node-fetch';
 import cors from 'cors';
+import { registerGeeAppRoutes } from './gee-app/routes.js';
 
 const app = express();
 const PORT = process.env.PORT || 8080;
@@ -39,6 +40,8 @@ app.use((req, res, next) => {
 
 app.use(cors(corsOptions));
 app.options('*', cors(corsOptions));
+
+registerGeeAppRoutes(app);
 
 app.get('/proxy', async (req, res) => {
     try {

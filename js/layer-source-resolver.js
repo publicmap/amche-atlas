@@ -29,11 +29,13 @@ import { PlanetaryComputerAPI } from './planetary-computer-api.js';
 import { HotosmOamAPI } from './hotosm-oam-api.js';
 import { ArcgisAPI } from './arcgis-url-api.js';
 import { WfsAPI } from './wfs-url-api.js';
+import { isGeeAppUrl, resolveGeeApp } from './gee-app.js';
 import { isPMTilesUrl, resolvePMTilesSource } from './pmtiles-source.js';
 
 export { StacAPI, PlanetaryComputerAPI, ArcgisAPI, WfsAPI };
 
 export const SOURCE_TYPES = {
+    GEE_APP: 'gee-app',
     OVERPASS_SHARE: 'overpass-share',
     BHARATLAS: 'bharatlas',
     GIST: 'gist',
@@ -360,6 +362,7 @@ export function detectLayerSourceType(url) {
 
     const urlLower = url.toLowerCase();
 
+    if (isGeeAppUrl(url)) return SOURCE_TYPES.GEE_APP;
     if (isOverpassShareUrl(url)) return SOURCE_TYPES.OVERPASS_SHARE;
     if (isBharatlasUrl(url)) return SOURCE_TYPES.BHARATLAS;
     if (isPariveshKmlUrl(url)) return SOURCE_TYPES.PARIVESH_KML;
@@ -1244,6 +1247,11 @@ export async function resolveLayerSource(url, urlOptions = {}) {
         case SOURCE_TYPES.BHARATLAS: {
             const { geojson, meta } = await resolveBharatlas(resolvedUrl);
             return { status: 'ok', layerType: 'geojson', geojson, meta, resolvedUrl };
+        }
+        case SOURCE_TYPES.GEE_APP: {
+            const gee = await resolveGeeApp({ url: resolvedUrl });
+            const config = { type: 'gee-app', url: resolvedUrl, title: gee.name, opacity: gee.opacity, attribution: 'Google Earth Engine app' };
+            return { status: 'ok', layerType: 'gee-app', config, resolvedUrl };
         }
         case SOURCE_TYPES.PARIVESH_KML: {
             const geojson = await resolvePariveshKml(resolvedUrl);

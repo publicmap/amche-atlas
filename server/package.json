@@ -10,9 +10,10 @@
     "deploy": "railway up"
   },
   "dependencies": {
+    "@google/earthengine": "^1.7.53",
+    "cors": "^2.8.5",
     "express": "^4.18.2",
-    "node-fetch": "^3.3.2",
-    "cors": "^2.8.5"
+    "node-fetch": "^3.3.2"
   },
   "engines": {
     "node": ">=18.0.0"

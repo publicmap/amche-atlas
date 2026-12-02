@@ -867,7 +867,7 @@ export class LayerRegistry {
      */
     _isStubEntry(layer) {
         if (!layer || !layer.type) return true;
-        const URL_REQUIRED_TYPES = new Set(['vector', 'tms', 'wmts', 'wms', 'cog', 'img']);
+        const URL_REQUIRED_TYPES = new Set(['vector', 'tms', 'gee-app', 'wmts', 'wms', 'cog', 'img']);
         if (!URL_REQUIRED_TYPES.has(layer.type)) return false;
         return !layer.url && !(Array.isArray(layer.tiles) && layer.tiles.length > 0);
     }

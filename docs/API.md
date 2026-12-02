@@ -542,7 +542,7 @@ Available on all layer types unless noted otherwise.
 | Field | Type | Notes |
 |---|---|---|
 | `id` | string | Unique identifier referenced from URLs and other configs. **Required** for all types except inline `style` layers. |
-| `type` | string | One of `style`, `vector`, `tms`, `wmts`, `wms`, `cog`, `geojson`, `js`, `csv`, `sheet`, `routes`, `overpass`, `arcgis`, `img`, `raster-style-layer`, `layer-group`. **Required**, except on the [reserved layers](#reserved-layer-ids). |
+| `type` | string | One of `style`, `vector`, `tms`, `gee-app`, `wmts`, `wms`, `cog`, `geojson`, `js`, `csv`, `sheet`, `routes`, `overpass`, `arcgis`, `img`, `raster-style-layer`, `layer-group`. **Required**, except on the [reserved layers](#reserved-layer-ids). |
 | `title` | string | Display name in the layer control. |
 | `description` | string | HTML allowed; shown in the layer info panel. |
 | `tags` | string[] | Used to group layers in the UI. Prefix with `N.` (e.g. `"1.Development Plans"`) to control sort order. |
@@ -1156,6 +1156,37 @@ OGC WMS endpoints. Converted to Mapbox raster tile requests with `{bbox-epsg-385
   "attribution": "Geological Survey of India"
 }
 ```
+
+### `gee-app` — Google Earth Engine app
+
+Renders a layer from a public Earth Engine app (`https://<user>.users.earthengine.app/view/<app>`) without any Earth Engine credentials on the client. The app's own script is run on the amche proxy (`server/gee-app/`), which reads the app's token, evaluates the script with a stubbed `ui` and returns tile URLs. The map itself is an ordinary raster layer (`tms` code path); tiles are served by the proxy (`/gee-app/tile/{z}/{x}/{y}`), which attaches the Earth Engine bearer token.
+
+| Field | Required | Notes |
+|---|---|---|
+| `type` | yes | `"gee-app"` |
+| `url` | yes | The app link. Only `https://*.users.earthengine.app/view/<name>` is accepted. |
+| `params` | no | Values for the app's dropdowns (`ui.Select`), keyed by the heading label above the control (case-insensitive) or its 0-based index. Value may be the item's value or its label. Unset controls keep the app's defaults. |
+| `layer` | no | Which of the app's map layers to show: its name or index in `map.layers()`. Default: the first visible layer (the data layer in most apps). |
+| `opacity`, `attribution`, `minzoom`, `maxzoom` | no | As for [`tms`](#tms--raster-xyz-tile-service). |
+
+```json
+{
+  "id": "bioclim-india",
+  "type": "gee-app",
+  "title": "Bioclimatic Atlas of India",
+  "url": "https://hydrosense.users.earthengine.app/view/bioclim-atlas-india",
+  "params": { "Time Period": "Mean", "Bioclimatic Variable": "b12" },
+  "opacity": 0.8
+}
+```
+
+Pasting an app link into the Map Maker creates this config. To list an app's controls and layers, open `https://amche-atlas-production.up.railway.app/gee-app/describe?url=<app url>` — the JSON has `controls` (label, items, current value) and `layers`.
+
+**Limits:**
+- Only what the app does at start-up and in `ui.Select` `onChange` handlers is reproduced; map clicks, sliders, buttons and charts are ignored, and each layer is a single raster (no inspector).
+- The server runs the app owner's script (`node:vm`, 8 s timeout, no `require` except the app's own modules). Only `*.users.earthengine.app` hosts are accepted, but `vm` is not a hard sandbox: keep the proxy free of secrets.
+- The app token lasts about an hour; the proxy refreshes it automatically. The app must be public and its assets readable by the app's service account.
+- `server/README.md` lists the proxy endpoints.
 
 ### `cog` — Cloud Optimized GeoTIFF
 

@@ -14,7 +14,7 @@
  */
 import { KEY_DEFAULTS, canColorKey, normalizeKey, normalizeRecolor, keyToHexa, hexaToKey } from './raster-color-key.js';
 
-const RASTER_TYPES = new Set(['tms', 'wmts', 'wms', 'cog', 'img', 'raster-style-layer']);
+const RASTER_TYPES = new Set(['tms', 'gee-app', 'wmts', 'wms', 'cog', 'img', 'raster-style-layer']);
 
 const RASTER_PROPERTIES = [
     { property: 'raster-brightness-min', label: 'Brightness min', min: 0, max: 1, step: 0.01, default: 0 },

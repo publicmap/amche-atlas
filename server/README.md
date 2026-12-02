@@ -279,3 +279,11 @@ Set up:
 1. Create an OAuth app at https://github.com/settings/applications/new with **Authorization callback URL** `https://amche.in/` (covers `/github-callback.html` and `/dev/github-callback.html`).
 2. Set `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` on the Railway service.
 3. For local development, create a second OAuth app with callback URL `http://localhost:4035/` and set `GITHUB_DEV_CLIENT_ID` and `GITHUB_DEV_CLIENT_SECRET`. Requests from `localhost` use this app.
+
+
+## Earth Engine apps (`/gee-app`)
+
+- `GET /gee-app/describe?url=<https://user.users.earthengine.app/view/app>&params=<json>` - runs the app's script, returns its `controls` (dropdowns) and `layers` (with tile URL templates). `params` sets dropdowns by label or index.
+- `GET /gee-app/tile/{z}/{x}/{y}?app=<app url>&m=<map id>` - proxies an Earth Engine tile with the app's bearer token.
+
+Code is in `gee-app/`; see `docs/API.md` (`gee-app` layer type).

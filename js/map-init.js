@@ -1693,7 +1693,7 @@ export class MapInitializer {
     // entry is really a reference to a registry layer, not a self-contained
     // definition. See the atlas-layer-resolution loop in loadConfiguration().
     static _isUnresolvedTypeStub(layerConfig) {
-        const URL_REQUIRED_TYPES = new Set(['vector', 'tms', 'wmts', 'wms', 'cog', 'img']);
+        const URL_REQUIRED_TYPES = new Set(['vector', 'tms', 'gee-app', 'wmts', 'wms', 'cog', 'img']);
         if (!URL_REQUIRED_TYPES.has(layerConfig.type)) return false;
         return !layerConfig.url && !(Array.isArray(layerConfig.tiles) && layerConfig.tiles.length > 0);
     }
