@@ -3,6 +3,7 @@
  */
 import { MapUtils } from './map-utils.js';
 import { mountLocaleSection } from './locale-ui.js';
+import { isLegendHtml, legendHtmlElement } from './legend-html.js';
 
 export class LayerSettingsModal {
     constructor(mapLayerControl) {
@@ -226,10 +227,12 @@ export class LayerSettingsModal {
         // Update legend
         const legendEl = content.querySelector('.legend');
         if (group.legendImage) {
-            legendEl.innerHTML = `
-                <h3 class="text-sm font-bold mb-2">Legend</h3>
-                <img src="${group.legendImage}" alt="Legend" style="max-width: 100%">
-            `;
+            legendEl.innerHTML = `<h3 class="text-sm font-bold mb-2">Legend</h3>`;
+            if (isLegendHtml(group.legendImage)) {
+                legendEl.appendChild(legendHtmlElement(group.legendImage));
+            } else {
+                legendEl.insertAdjacentHTML('beforeend', `<img src="${group.legendImage}" alt="Legend" style="max-width: 100%">`);
+            }
             legendEl.style.display = '';
         } else {
             legendEl.style.display = 'none';

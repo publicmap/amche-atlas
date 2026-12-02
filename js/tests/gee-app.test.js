@@ -1,3 +1,5 @@
+// @vitest-environment jsdom
+
 import { describe, it, expect } from 'vitest';
 import { isGeeAppUrl, geeAppDescribeUrl } from '../gee-app.js';
 import { detectLayerSourceType } from '../layer-source-resolver.js';
@@ -42,5 +44,18 @@ describe('geeAppSummary', () => {
     });
     it('reports an app error as no data', () => {
         expect(geeAppSummary([{ type: 'text', text: "Error: Element.toDictionary: Parameter 'element' is required" }])).toBe('No data at this location');
+    });
+});
+
+describe('gee-app inspection legend', () => {
+    const blocks = [{ type: 'text', text: 'Coordinates' }];
+    it('shows an html legend above the values', () => {
+        const html = buildGeeAppInspectionHTML(blocks, '<div><b>Landslide Class</b></div>');
+        expect(html.indexOf('Landslide Class')).toBeGreaterThan(-1);
+        expect(html.indexOf('Landslide Class')).toBeLessThan(html.indexOf('Coordinates'));
+    });
+    it('shows an image legend and none when there is no legend', () => {
+        expect(buildGeeAppInspectionHTML(blocks, 'assets/legend.png')).toContain('<img src="assets/legend.png"');
+        expect(buildGeeAppInspectionHTML(blocks)).not.toContain('gee-app-legend');
     });
 });

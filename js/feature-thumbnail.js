@@ -252,7 +252,7 @@ export class FeatureThumbnail {
      *   map whose viewport is outlined and kept in sync as it moves
      */
     static generate(f, layerConfig, size = 28, options = {}) {
-        if (f?.isRasterInspection) return FeatureThumbnail._raster(f, size, options);
+        if (f?.isRasterInspection || f?.showsRaster) return FeatureThumbnail._raster(f, size, options);
         return FeatureThumbnail._vector(f, size, options) || FeatureThumbnail._fallback(layerConfig, size);
     }
 

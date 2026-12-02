@@ -1176,6 +1176,35 @@
     },
     {
       "tags": [
+        "Natural Hazards"
+      ],
+      "id": "ilsm",
+      "title": "Landslide Susceptibility (ILSM, 100m)",
+      "description": "Indian Landslide Susceptibility Map (ILSM) at 100m resolution in five classes from very low to very high, shown from the <a href='https://hydrosense.users.earthengine.app/view/ilsm'>ILSM Earth Engine app</a>. Use the layer's Options to switch the outline between states and districts.",
+      "type": "gee-app",
+      "url": "https://hydrosense.users.earthengine.app/view/ilsm",
+      "attribution": "<a href='https://hydrosense.users.earthengine.app/view/ilsm'>HydroSense Lab, IIT Delhi</a>",
+      "bbox": "68.1,6.7,97.4,35.5",
+      "opacity": 0.8,
+      "legendImage": "<div style=\"font-size:12px;line-height:1.3;color:#111;\"><div style=\"font-size:14px;font-weight:700;margin:0 0 4px;\">Landslide Class</div><div style=\"display:flex;align-items:center;gap:6px;margin:2px 0;\"><span style=\"display:inline-block;width:16px;height:16px;background:#2b83ba;\"></span><span>Very Low</span></div><div style=\"display:flex;align-items:center;gap:6px;margin:2px 0;\"><span style=\"display:inline-block;width:16px;height:16px;background:#abdda4;\"></span><span>Low</span></div><div style=\"display:flex;align-items:center;gap:6px;margin:2px 0;\"><span style=\"display:inline-block;width:16px;height:16px;background:#ffffbf;\"></span><span>Medium</span></div><div style=\"display:flex;align-items:center;gap:6px;margin:2px 0;\"><span style=\"display:inline-block;width:16px;height:16px;background:#fdae61;\"></span><span>High</span></div><div style=\"display:flex;align-items:center;gap:6px;margin:2px 0;\"><span style=\"display:inline-block;width:16px;height:16px;background:#d7191c;\"></span><span>Very High</span></div></div>",
+      "initiallyChecked": false
+    },
+    {
+      "tags": [
+        "Climate"
+      ],
+      "id": "bioclim-india",
+      "title": "Bioclimatic Atlas of India (IPEDClim, 10km)",
+      "description": "19 temperature and precipitation based bioclimatic variables at 10 km resolution for 1991-2023, from the IPEDClim dataset, which combines observation based IPED data with global reanalysis. Shown from the <a href='https://hydrosense.users.earthengine.app/view/bioclim-atlas-india'>Bioclimatic Atlas of India Earth Engine app</a>. Use the layer's Options to pick the bioclimatic variable (BIO1 to BIO19) and the year, or the mean of all years.",
+      "type": "gee-app",
+      "url": "https://hydrosense.users.earthengine.app/view/bioclim-atlas-india",
+      "attribution": "<a href='https://hydrosense.users.earthengine.app/view/bioclim-atlas-india'>HydroSense Lab, IIT Delhi</a>",
+      "bbox": "68.1,6.7,97.4,35.5",
+      "opacity": 0.8,
+      "initiallyChecked": false
+    },
+    {
+      "tags": [
         "Environment and Forests"
       ],
       "title": "Reserve Forests",

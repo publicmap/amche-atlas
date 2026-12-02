@@ -28,6 +28,7 @@ import { resolveLocalizedProperty } from './locale-text-field.js';
 import { localeManager } from './locale-manager.js';
 import { LocationPins, pinSvg } from './location-pins.js';
 import { setActiveRouteBadge } from './search/route-badge.js';
+import { isLegendHtml, legendHtmlElement } from './legend-html.js';
 
 // These thumbnails are written into rows that are buttons themselves, and a button can't hold one (the change badge)
 const plainThumbnail = (thumbnail) => {
@@ -1700,6 +1701,9 @@ export class MapMarkerManager {
         if (!f.isRasterInspection) return '';
         const layerConfig = this._stateManager.getLayerConfig(f.layerId);
         if (!layerConfig?.legendImage) return '';
+        if (isLegendHtml(layerConfig.legendImage)) {
+            return `<div style="padding:4px 0 6px; background:#fff; color:#111; border-radius:4px;">${legendHtmlElement(layerConfig.legendImage).outerHTML}</div>`;
+        }
 
         return `<div style="padding:4px 0 6px;">` +
             `<img class="marker-legend-image" src="${this._escapeAttr(layerConfig.legendImage)}" alt="Legend" title="Click to expand"
@@ -2554,7 +2558,7 @@ export class MapMarkerManager {
             ...f,
             feature: this._assembleTiledFeature(f.feature, f.layerId, layerConfig)
         };
-        const tiles = f.isRasterInspection
+        const tiles = (f.isRasterInspection || f.showsRaster)
             ? rasterTileWindow(this._map, f.layerId, lngLat || f.lngLat, size)
             : [];
         const thumbnail = FeatureThumbnail.generate(whole, layerConfig, size, { lngLat, tiles, map: this._map });

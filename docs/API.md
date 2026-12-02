@@ -547,7 +547,7 @@ Available on all layer types unless noted otherwise.
 | `description` | string | HTML allowed; shown in the layer info panel. |
 | `tags` | string[] | Used to group layers in the UI. Prefix with `N.` (e.g. `"1.Development Plans"`) to control sort order. |
 | `headerImage` | string | Thumbnail shown in the layer control. |
-| `legendImage` | string | Image shown in the legend panel when the layer is active. |
+| `legendImage` | string \| string[] | What the legend panel shows when the layer is active: an image URL (or PDF link), or **HTML** (any value starting with `<`), see [HTML legends](#html-legends). An array shows each entry in turn. |
 | `legendMap` | array | Categorical raster legend — `[{ value, color, label }, ...]`. See [Categorical Raster Legends](#categorical-raster-legends-legendmap). Raster types (`tms`, `wmts`, `wms`, `cog`) only. |
 | `attribution` | string | HTML allowed. Where the data comes from: the original source first, then anything it came through, separated by commas - see [Attribution and license](#attribution-and-license). Shown in the bottom-right attribution control while the layer is visible. Falls back to the atlas's own `attribution` when not set - see [Atlas-level `attribution`](#atlas-level-attribution). |
 | `license` | string | The license the data may be reused under, e.g. `CC-BY-4.0`, `CC-BY-SA-4.0`, `CC0`, `ODbL`, `Public Domain`. Kept out of `attribution`. Shown prominently in the layer editor; flagged there when missing. See [Attribution and license](#attribution-and-license). |
@@ -598,6 +598,21 @@ A raster tile (`tms`, `wmts`, `wms`, `cog`) has no vector properties to inspect 
 | `value` | number \| string | The source dataset's own class code (e.g. an ESA WorldCover pixel value). Not read by the UI directly — carried through for reference/export. |
 | `color` | string | CSS color (hex recommended) exactly matching the color the tile renders that class as. |
 | `label` | string | Display name shown in the legend and in the click-inspect badge. |
+
+#### HTML legends
+
+A `legendImage` that starts with `<` is read as HTML and drawn in place of an image, so a legend can be a few lines of text and colour instead of a picture to host:
+
+```json
+"legendImage": "<div style=\"font-size:12px;color:#111\"><div style=\"font-weight:700;margin:0 0 4px\">Landslide Class</div><div style=\"display:flex;align-items:center;gap:6px;margin:2px 0\"><span style=\"display:inline-block;width:16px;height:16px;background:#2b83ba\"></span><span>Very Low</span></div></div>"
+```
+
+It is cleaned before it is shown (`js/legend-html.js`), because a layer config can come from a link or a remote atlas:
+- Kept: `div`, `span`, `p`, `br`, `hr`, `b`/`strong`, `i`/`em`, `u`, `small`, `sub`, `sup`, headings, lists, tables, `a` and `img`.
+- Attributes kept: `style`, `title`, `alt`, `width`, `height`, `colspan`, `rowspan`; `href` on links (http(s) or relative, opened in a new tab) and `src` on images (http(s), relative or a `data:image/` PNG, JPEG, GIF or WebP).
+- Dropped: scripts, event handlers, iframes, `class` and `id`, `javascript:` URLs, and any style that uses `url()`, `@import`, `expression` or positioning (`position`, `top`, `left`, `right`, `bottom`, `z-index`).
+- Draw it for a white background: the legend panel shows it on white, with dark text unless you set a colour.
+- It is not used as the layer's thumbnail (give a `headerImage` for that), and in a map's click details it shows in full beside the class name, without the click-to-expand.
 
 **Legend rendering**: `js/layer-legend.js` renders `legendMap` as a swatch-per-class list, taking priority over `legendImage` when both are present on a layer.
 
@@ -1176,7 +1191,8 @@ Renders a layer from a public Earth Engine app (`https://<user>.users.earthengin
   "title": "Bioclimatic Atlas of India",
   "url": "https://hydrosense.users.earthengine.app/view/bioclim-atlas-india",
   "params": { "Time Period": "Mean", "Bioclimatic Variable": "b12" },
-  "opacity": 0.8
+  "opacity": 0.8,
+  "legendImage": "<div>…</div>"
 }
 ```
 

@@ -47,6 +47,7 @@ import {fetchConfigJson} from './config-cache.js';
 import {MapWarperAPI} from './mapwarper-url-api.js';
 import {LayerOrderManager} from './layer-order-manager.js';
 import {LayerThumbnail} from './layer-thumbnail.js';
+import { isLegendHtml, legendHtmlElement } from './legend-html.js';
 
 /**
  * Layer types whose renderers hold their data in tiles fetched from the network.
@@ -1549,6 +1550,8 @@ export class MapLayerControl {
      */
     _renderLegendImage(legendImageUrl) {
         if (!legendImageUrl) return '';
+
+        if (isLegendHtml(legendImageUrl)) return legendHtmlElement(legendImageUrl).outerHTML;
 
         if (legendImageUrl.toLowerCase().endsWith('.pdf')) {
             return `

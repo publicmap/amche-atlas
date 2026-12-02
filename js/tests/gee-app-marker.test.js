@@ -48,3 +48,14 @@ describe('layer row in a marker chip', () => {
         expect(host.querySelector('button, .layer-change-badge')).toBeNull();
     });
 });
+
+describe('thumbnail of a layer that answers for itself', () => {
+    it('shows the layer\'s tiles around the clicked point', async () => {
+        const { FeatureThumbnail } = await import('../feature-thumbnail.js');
+        const lngLat = { lng: 77.6, lat: 13 };
+        const tiles = [{ url: 'https://example.com/6/43/28.png', left: -5, top: -9, width: 40 }];
+        const box = FeatureThumbnail.generate({ layerId: 'x', lngLat, showsRaster: true, feature: { properties: {} } }, null, 28, { lngLat, tiles });
+        expect(box.querySelector('img').getAttribute('src')).toBe('https://example.com/6/43/28.png');
+        expect(box.querySelector('.feature-thumbnail-locator')).not.toBeNull();
+    });
+});

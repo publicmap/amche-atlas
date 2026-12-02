@@ -14,6 +14,7 @@ import {
 } from './layer-style-utils.js';
 import { generateRuleLegend } from './rule-legend.js';
 import { generateRouteLegend } from './route-legend.js';
+import { isLegendHtml, legendHtmlElement } from './legend-html.js';
 
 export class LayerLegend {
     /**
@@ -122,6 +123,10 @@ export class LayerLegend {
         const images = Array.isArray(layer.legendImage) ? layer.legendImage : [layer.legendImage];
 
         images.forEach(imageUrl => {
+            if (isLegendHtml(imageUrl)) {
+                container.appendChild(legendHtmlElement(imageUrl));
+                return;
+            }
             const img = document.createElement('img');
             img.src = imageUrl;
             img.alt = 'Legend';

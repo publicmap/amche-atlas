@@ -1,4 +1,5 @@
 import { inspectGeeApp } from './gee-app.js';
+import { isLegendHtml, legendHtmlElement } from './legend-html.js';
 
 const MAX_RENDERED_FEATURES = 50;
 const TILEQUERY_URL = 'https://api.mapbox.com/v4/mapbox.mapbox-streets-v8,mapbox.mapbox-models-v1/tilequery';
@@ -81,7 +82,15 @@ function queryStyleLayerFeatures(map, lngLat, group, mapboxAPI) {
 
 const cellStyle = (cell, base) => `${base}${cell.bold ? 'font-weight:700;' : ''}${cell.color && cell.bold ? `color:${/^#[0-9a-f]{3,8}$/i.test(cell.color) ? cell.color : '#e5e7eb'};` : ''}`;
 
-export function buildGeeAppInspectionHTML(blocks) {
+function legendHTML(legendImage) {
+    const entries = (Array.isArray(legendImage) ? legendImage : [legendImage]).filter(Boolean);
+    const body = entries.map(entry => (isLegendHtml(entry)
+        ? legendHtmlElement(entry).outerHTML
+        : /\.pdf(\?|$)/i.test(entry) ? '' : `<img src="${escapeHtml(entry)}" alt="Legend" style="display:block;max-width:100%;height:auto;">`)).join('');
+    return body ? `<div class="gee-app-legend" style="margin:4px 6px 6px;padding:6px 8px;border-radius:4px;background:#fff;color:#111;">${body}</div>` : '';
+}
+
+export function buildGeeAppInspectionHTML(blocks, legendImage = null) {
     const text = 'padding:2px 6px;font-size:10px;line-height:1.25;color:#e5e7eb;';
     const body = blocks.map(block => {
         if (block.type === 'text') return `<div style="${cellStyle(block, text)}">${escapeHtml(block.text)}</div>`;
@@ -90,7 +99,7 @@ export function buildGeeAppInspectionHTML(blocks) {
         ).join('')}</tr>`).join('');
         return `<table style="width:100%;border-collapse:collapse;">${rows}</table>`;
     }).join('');
-    return `<div class="style-inspection-details" style="width:100%;">${body}</div>`;
+    return `<div class="style-inspection-details" style="width:100%;">${legendHTML(legendImage)}${body}</div>`;
 }
 
 export function geeAppSummary(blocks) {
@@ -113,8 +122,9 @@ async function inspectGeeAppLayers(lngLat, activeLayers) {
                 feature: { properties: {} },
                 lngLat,
                 isStyleInspection: true,
+                showsRaster: true,
                 styleTitle: group.title || group.id,
-                customHTML: buildGeeAppInspectionHTML(blocks)
+                customHTML: buildGeeAppInspectionHTML(blocks, group.legendImage)
             };
         } catch (error) {
             console.warn('[gee-app] inspection failed', error);

@@ -12,6 +12,7 @@ import {
     strokeScaler
 } from './layer-style-utils.js';
 import { changeBadge } from './layer-change-badge.js';
+import { isLegendHtml } from './legend-html.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 // A spreadsheet: green page, folded corner, white grid
@@ -32,7 +33,7 @@ export class LayerThumbnail {
         // then a curated legendImage, then an auto-generated preview (sample
         // tile for raster layers, or a style-derived/default SVG).
         const legendImage = Array.isArray(layer.legendImage) ? layer.legendImage[0] : layer.legendImage;
-        const thumbnailImage = layer.headerImage || legendImage;
+        const thumbnailImage = layer.headerImage || (isLegendHtml(legendImage) ? null : legendImage);
         const container = document.createElement('div');
         container.className = 'layer-thumbnail';
         if (title) {
