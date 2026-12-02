@@ -48,6 +48,7 @@ import {MapWarperAPI} from './mapwarper-url-api.js';
 import {LayerOrderManager} from './layer-order-manager.js';
 import {LayerThumbnail} from './layer-thumbnail.js';
 import { isLegendHtml, legendHtmlElement } from './legend-html.js';
+import { headerImageCss } from './header-image.js';
 
 /**
  * Layer types whose renderers hold their data in tiles fetched from the network.
@@ -1220,9 +1221,8 @@ export class MapLayerControl {
         // Add header background if exists
         if (headerImage) {
             const $headerBg = $('<div>', {
-                class: 'absolute top-0 left-0 right-0 w-full h-full bg-cover bg-center bg-no-repeat',
-                style: `background-image: url('${headerImage}')`
-            });
+                class: 'absolute top-0 left-0 right-0 w-full h-full bg-cover bg-center bg-no-repeat'
+            }).css('background-image', headerImageCss(headerImage));
 
             const $headerOverlay = $('<div>', {
                 class: 'absolute top-0 left-0 right-0 w-full h-full bg-black bg-opacity-40',
@@ -2494,9 +2494,8 @@ export class MapLayerControl {
 
         if (headerImage) {
             const $headerBg = $('<div>', {
-                class: 'absolute top-0 left-0 right-0 w-full h-full bg-cover bg-center bg-no-repeat',
-                style: `background-image: url('${headerImage}')`
-            });
+                class: 'absolute top-0 left-0 right-0 w-full h-full bg-cover bg-center bg-no-repeat'
+            }).css('background-image', headerImageCss(headerImage));
 
             const $headerOverlay = $('<div>', {
                 class: 'absolute top-0 left-0 right-0 w-full h-full bg-black bg-opacity-40'

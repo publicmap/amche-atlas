@@ -671,6 +671,7 @@ export class LayerRegistry {
      */
     _resolveUrl(url, baseUrl) {
         if (!url || typeof url !== 'string') return url;
+        if (/^\s*</.test(url)) return url;
 
         if (url.startsWith('http://') || url.startsWith('https://') || url.startsWith('//')) {
             return url;

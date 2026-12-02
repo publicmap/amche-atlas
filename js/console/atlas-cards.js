@@ -17,6 +17,7 @@
  * here: clicking it zooms there first. updateAtlasCards() keeps all of that
  * current as the map moves.
  */
+import { headerImageCss } from '../header-image.js';
 import { el, imageThumb, eyeButton } from './find-rows.js';
 import { zoomTo, bboxInView, bboxDistance, formatAway, parseBbox } from './find-scope.js';
 import { atlasMapCount, switchAtlas, previewAtlas, clearPreview } from './find-browse.js';
@@ -105,7 +106,7 @@ export function atlasCards(entries, onPick = switchAtlas) {
         card.tabIndex = 0;
         card.setAttribute('role', 'button');
         card.title = current ? `${name} - the atlas on the map` : `Switch to ${name}`;
-        if (meta?.headerImage) card.style.setProperty('--card-image', `url("${String(meta.headerImage).replace(/"/g, '%22')}")`);
+        if (meta?.headerImage) card.style.setProperty('--card-image', headerImageCss(meta.headerImage));
 
         const actions = el('span', 'console-row-actions');
         actions.appendChild(badge(meta, global));

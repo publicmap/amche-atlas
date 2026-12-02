@@ -13,6 +13,7 @@
  * attribution, then its overview (js/console/atlas-overview.js), over the
  * list of atlases to browse.
  */
+import { headerImageCss } from '../header-image.js';
 import { el, icon, richText, row, imageThumb, eyeButton, setEyeState } from './find-rows.js';
 import { AtlasOverview } from './atlas-overview.js';
 import { plainText, atlasMapCount } from './find-browse.js';
@@ -101,7 +102,7 @@ export class ConsoleHead {
             if (credit) credit.prepend(el('span', 'console-atlas-credit-label', 'Attribution '));
             this._details.replaceChildren(...[this._atlasRow({ id, name, area, iconSrc }), about, credit, this._overview.el].filter(Boolean));
         }
-        if (image) this.head.style.setProperty('--head-image', `url("${String(image).replace(/"/g, '%22')}")`);
+        if (image) this.head.style.setProperty('--head-image', headerImageCss(image));
         else this.head.style.removeProperty('--head-image');
         this._title = name ? `${name}${desc ? ` - ${desc}` : ''} - about this atlas, and others` : 'Atlas';
         this.atlas.title = this._picking ? `Back to ${this._atlasName} ( Esc )` : this._title;
