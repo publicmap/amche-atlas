@@ -15,7 +15,7 @@ describe('gee-app', () => {
     });
 });
 
-import { buildGeeAppInspectionHTML, buildStyleInspectionHTML } from '../style-layer-inspector.js';
+import { buildGeeAppInspectionHTML, buildStyleInspectionHTML, geeAppSummary } from '../style-layer-inspector.js';
 
 describe('gee-app inspection', () => {
     const blocks = [
@@ -31,5 +31,16 @@ describe('gee-app inspection', () => {
     });
     it('is what the marker flyout shows for such a feature', () => {
         expect(buildStyleInspectionHTML({ customHTML: '<b>x</b>' })).toBe('<b>x</b>');
+    });
+});
+
+describe('geeAppSummary', () => {
+    it('leads with the highlighted row, else the first line', () => {
+        const table = { type: 'table', rows: [[{ text: 'Var', bold: true }, { text: 'Point', bold: true }], [{ text: 'BIO1' }, { text: '1' }], [{ text: 'BIO12', bold: true }, { text: '830.01' }]] };
+        expect(geeAppSummary([{ type: 'text', text: 'Coordinates' }, table])).toBe('830.01 · BIO12');
+        expect(geeAppSummary([{ type: 'text', text: 'Coordinates' }])).toBe('Coordinates');
+    });
+    it('reports an app error as no data', () => {
+        expect(geeAppSummary([{ type: 'text', text: "Error: Element.toDictionary: Parameter 'element' is required" }])).toBe('No data at this location');
     });
 });

@@ -18,6 +18,9 @@ import { CreatorSteps } from './creator-steps.js';
 import { saveDataToGist } from './creator-gist.js';
 import { CreatorLocalFile } from './creator-local-file.js';
 
+// Layer types read from a `url`: the editor previews each as a draft layer on the map while it is edited
+const URL_PREVIEW_TYPES = ['vector', 'tms', 'gee-app', 'wmts', 'wms', 'cog', 'img'];
+
 export const FORMAT_KEYS = {
     'CSV': 'csv',
     'GeoJSON': 'geojson',
@@ -2262,7 +2265,7 @@ export class MapCreator {
             config = this.currentData;
             if (!config || !config.type) return;
 
-            const isTile = ['vector', 'tms', 'wms', 'cog'].includes(config.type) && !!config.url;
+            const isTile = URL_PREVIEW_TYPES.includes(config.type) && !!config.url;
             const isOverpass = config.type === 'overpass' && !!config.query;
             const isService = this.usesDetectedGeometry(config.type) && ['arcgis', 'geojson'].includes(config.type) && !!config.url;
             if (!isTile && !isOverpass && !isService) return;
@@ -2603,7 +2606,7 @@ export class MapCreator {
     _isLivePreviewed() {
         if (this.currentLayerType === 'atlas' || (this.currentLayerType === 'osm' && this._dataMode === 'dynamic')) return false;
         return this.currentLayerType === 'geojson' || this.currentLayerType === 'csv' ||
-            (['vector', 'tms', 'wms', 'cog'].includes(this.currentData?.type) && !!this.currentData?.url) ||
+            (URL_PREVIEW_TYPES.includes(this.currentData?.type) && !!this.currentData?.url) ||
             (this.currentLayerType !== 'geojson' && ['arcgis', 'geojson'].includes(this.currentData?.type) && !!this.currentData?.url) ||
             (this.currentData?.type === 'overpass' && !!this.currentData?.query);
     }

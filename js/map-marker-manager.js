@@ -29,6 +29,12 @@ import { localeManager } from './locale-manager.js';
 import { LocationPins, pinSvg } from './location-pins.js';
 import { setActiveRouteBadge } from './search/route-badge.js';
 
+// These thumbnails are written into rows that are buttons themselves, and a button can't hold one (the change badge)
+const plainThumbnail = (thumbnail) => {
+    thumbnail?.querySelectorAll('.layer-change-badge').forEach(badge => badge.remove());
+    return thumbnail;
+};
+
 // Raster layer types whose tiles carry a baked-in colormap rather than
 // vector properties — the only types a legendMap (see docs/API.md) can
 // label via pixel-color matching.
@@ -1260,7 +1266,20 @@ export class MapMarkerManager {
             if (index >= startIndex) container.insertBefore(item, addressItem || null);
         });
         this._attachMarkerSummaryHandlers(el, markerData.badgeFeatures, lngLat, startIndex);
+        this._showInlineInspections(el, markerData.badgeFeatures, startIndex);
         this._syncMarkerLeader(el);
+    }
+
+    /** A layer's own table (an Earth Engine app's grid point results) is shown open under its row, without a click. */
+    _showInlineInspections(el, features, startIndex) {
+        el.querySelectorAll('.marker-summary-item').forEach(item => {
+            const index = parseInt(item.dataset.badgeIndex, 10);
+            const f = index >= startIndex ? features[index] : null;
+            const details = item.querySelector('.marker-summary-details');
+            if (!f?.customHTML || !details) return;
+            details.innerHTML = buildStyleInspectionHTML(f);
+            details.style.display = 'block';
+        });
     }
 
     _hasActiveStyleLayers() {
@@ -1712,7 +1731,7 @@ export class MapMarkerManager {
         const layerConfig = this._stateManager.getLayerConfig(layerId);
         if (!layerConfig) return '';
 
-        const thumbnail = LayerThumbnail.generate(layerConfig, 20, { interactive: false });
+        const thumbnail = plainThumbnail(LayerThumbnail.generate(layerConfig, 20, { interactive: false }));
         let thumbnailHTML = '';
         if (thumbnail) {
             thumbnail.style.borderRadius = '4px';
@@ -1898,7 +1917,7 @@ export class MapMarkerManager {
         const layerConfig = this._stateManager.getLayerConfig(f.layerId);
         if (!layerConfig) return '';
 
-        const thumbnail = LayerThumbnail.generate(layerConfig, 18, { interactive: false });
+        const thumbnail = plainThumbnail(LayerThumbnail.generate(layerConfig, 18, { interactive: false }));
         let thumbnailHTML = '';
         if (thumbnail) {
             thumbnail.style.borderRadius = '3px';
@@ -2551,7 +2570,7 @@ export class MapMarkerManager {
     /** A layer's thumbnail sized for a menu row, falling back to a generic icon. */
     _layerIconHTML(layerId) {
         const layerConfig = this._stateManager.getLayerConfig(layerId);
-        const thumbnail = layerConfig && LayerThumbnail.generate(layerConfig, 15, { interactive: false });
+        const thumbnail = layerConfig && plainThumbnail(LayerThumbnail.generate(layerConfig, 15, { interactive: false }));
         if (!thumbnail) return '<sl-icon name="square"></sl-icon>';
 
         thumbnail.classList.add('shortcut-menu-icon-img');
@@ -3277,18 +3296,22 @@ export class MapMarkerManager {
         if (exportBar) exportBar.style.display = 'flex';
 
         if (f) {
-            const featureGeometry = this._assembleTiledFeature(f.feature, f.layerId, this._stateManager.getLayerConfig(f.layerId))?.geometry;
-            if (featureGeometry) {
-                const panel = chip.closest('.marker-content')?.getBoundingClientRect();
-                fitToFeature(this._map, featureGeometry, panel?.width ? panel : null);
+            try {
+                const featureGeometry = this._assembleTiledFeature(f.feature, f.layerId, this._stateManager.getLayerConfig(f.layerId))?.geometry;
+                if (featureGeometry) {
+                    const panel = chip.closest('.marker-content')?.getBoundingClientRect();
+                    fitToFeature(this._map, featureGeometry, panel?.width ? panel : null);
+                }
+                this._setChipHero(chip, f, true);
+                // The row's own filter is committed the moment its details open
+                // (_attachFeatureRowActionHandlers' applyConditions below), so the
+                // matching layer isolation is committed here too - it outlives the
+                // pointer leaving the chip, and is dropped again when the row (or
+                // the whole panel) closes, see _closeAllSummaryDetails.
+                window.layerControl?.isolation?.isolate(f.layerId, this._isLayerBasemap(f.layerId));
+            } catch (error) {
+                console.error('[marker] opening a row failed', error);
             }
-            this._setChipHero(chip, f, true);
-            // The row's own filter is committed the moment its details open
-            // (_attachFeatureRowActionHandlers' applyConditions below), so the
-            // matching layer isolation is committed here too - it outlives the
-            // pointer leaving the chip, and is dropped again when the row (or
-            // the whole panel) closes, see _closeAllSummaryDetails.
-            window.layerControl?.isolation?.isolate(f.layerId, this._isLayerBasemap(f.layerId));
             if (f.isStyleInspection) {
                 details.innerHTML = buildStyleInspectionHTML(f);
             } else {
@@ -6799,6 +6822,14 @@ export class MapMarkerManager {
             });
 
             await Promise.allSettled(layerResolutions);
+
+            // A click also reads the layers that answer for themselves (a style layer's
+            // rendered features, an Earth Engine app's grid point table); a restored
+            // marker gets the same, in the background so the restore isn't held up.
+            [...withRefsState, ...locationsOnlyState]
+                .filter(state => state.markerId)
+                .forEach(state => this._appendStyleInspection(state.markerId, state.lngLat)
+                    .catch(error => console.warn('[MarkerManager] restored marker inspection failed', error)));
 
             // Every state's pendingLayerIds has been drained to empty by now (each
             // layerId is deleted right before its last _upsertStreamingMarkerVisual

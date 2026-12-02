@@ -651,6 +651,7 @@ export class MapboxAPI {
                     return this._createTMSLayer(groupId, config, visible);
                 case 'gee-app': {
                     const gee = await resolveGeeApp(config);
+                    config._geeName = gee.name;
                     return this._createTMSLayer(groupId, { ...config, url: gee.url }, visible);
                 }
                 case 'wmts':
@@ -759,6 +760,13 @@ export class MapboxAPI {
         const sources = new Set(this.getLayerGroupIds(groupId, config)
             .map(id => this._map.getLayer(id)?.source).filter(Boolean));
         sources.forEach(sourceId => setPixelEdits(this._map.getSource(sourceId), config));
+    }
+
+    /** Point an Earth Engine app layer's tiles at the app's output for the config's current params. */
+    async updateGeeAppLayer(groupId, config) {
+        const gee = await resolveGeeApp(config);
+        this._map.getSource(`tms-${groupId}`)?.setTiles?.([gee.url]);
+        return gee;
     }
 
     removeLayerGroup(groupId, config) {

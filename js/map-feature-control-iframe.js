@@ -193,6 +193,8 @@ export class MapFeatureControl {
                 this._updateLayerOpacity(event.data.layerId, event.data.opacity);
             } else if (event.data.type === 'update-layer-paint') {
                 this._updateLayerPaint(event.data.layerId, event.data.paint);
+            } else if (event.data.type === 'update-gee-app-params') {
+                this._updateGeeAppParams(event.data.layerId, event.data.params);
             } else if (event.data.type === 'update-layer-pixels') {
                 this._updateLayerPixels(event.data.layerId, event.data.edits);
             } else if (event.data.type === 'update-layer-style') {
@@ -949,6 +951,28 @@ export class MapFeatureControl {
      * given is set, or cleared when null. Redrawing reloads the layer's tiles,
      * so a dragged control is applied once it settles.
      */
+    /** A control of an Earth Engine app layer (js/gee-app.js) changed: new params, new tiles. */
+    async _updateGeeAppParams(layerId, params) {
+        const layerData = this._getActiveLayersFromConfig().get(layerId);
+        const mapboxAPI = this._getMapboxAPI();
+        if (!layerData || !mapboxAPI || !params) return;
+        const config = layerData.config;
+        config.params = params;
+        markEditedFields(config, ['params']);
+        try {
+            const gee = await mapboxAPI.updateGeeAppLayer(layerId, config);
+            if (!config.title || config.title === config._geeName) {
+                config.title = gee.name;
+                markEditedFields(config, ['title']);
+            }
+            config._geeName = gee.name;
+        } catch (error) {
+            console.warn('[gee-app] could not apply the new options', error);
+        }
+        this._refreshCustomLayerJson(config);
+        if (window.urlManager) window.urlManager.updateURL({ updateLayers: true });
+    }
+
     _updateLayerPixels(layerId, edits = {}) {
         const layerData = this._getActiveLayersFromConfig().get(layerId);
         if (!layerData) return;

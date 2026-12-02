@@ -8,8 +8,8 @@
  * as `data` in its `?layers=` entry (docs/API.md "Shareable layers"), as well
  * as in this browser. Off, or when the link would pass what browsers and
  * servers accept (js/layer-customizations.js), the layer reads them from this
- * browser only (`dataSource: "localStorage"`); the checkbox is then disabled
- * and its tooltip says why.
+ * browser only (`dataSource: "localStorage"`); the checkbox is then
+ * hidden (a switch that can't be turned says nothing), and what is left of it, "Only in this browser", carries the reason.
  */
 
 import { compactCollection, inlineSize } from './feature-table-data.js';
@@ -98,8 +98,8 @@ export class FeatureShare {
             tip = checked ? TIP : config.shareable === false ? LOCAL_TIP : TOO_LARGE_TIP;
         }
         $('#layer-shareable').prop('checked', checked).prop('disabled', disabled);
-        $('#layer-share-tip').attr('content', tip);
-        $('#layer-share-note').text(local && !checked ? 'Only in this browser' : '');
+        $('#layer-share-tip').attr('content', tip).toggle(!disabled);
+        $('#layer-share-note').text(local && !checked ? 'Only in this browser' : '').attr('title', local && !checked ? tip : '');
         $('#save-to-gist-btn').toggle(local && !checked && editing);
         $('#save-to-file-btn').toggle(local && editing && !!holdsData);
     }

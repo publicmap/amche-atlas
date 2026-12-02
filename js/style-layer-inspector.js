@@ -82,15 +82,23 @@ function queryStyleLayerFeatures(map, lngLat, group, mapboxAPI) {
 const cellStyle = (cell, base) => `${base}${cell.bold ? 'font-weight:700;' : ''}${cell.color && cell.bold ? `color:${/^#[0-9a-f]{3,8}$/i.test(cell.color) ? cell.color : '#e5e7eb'};` : ''}`;
 
 export function buildGeeAppInspectionHTML(blocks) {
-    const text = 'padding:3px 6px;font-size:10px;color:#e5e7eb;';
+    const text = 'padding:2px 6px;font-size:10px;line-height:1.25;color:#e5e7eb;';
     const body = blocks.map(block => {
         if (block.type === 'text') return `<div style="${cellStyle(block, text)}">${escapeHtml(block.text)}</div>`;
         const rows = block.rows.map((row, r) => `<tr>${row.map((cell, c) =>
-            `<${r ? 'td' : 'th'} style="${cellStyle(cell, `${text}text-align:${c ? 'right' : 'left'};vertical-align:top;`)}${r ? '' : 'font-weight:700;color:#f3f4f6;border-bottom:1px solid #374151;'}">${escapeHtml(cell.text)}</${r ? 'td' : 'th'}>`
+            `<${r ? 'td' : 'th'} style="${cellStyle(cell, `${text}text-align:${c ? 'right' : 'left'};vertical-align:top;${c ? 'white-space:nowrap;' : ''}`)}${r ? '' : 'font-weight:700;color:#f3f4f6;border-bottom:1px solid #374151;'}">${escapeHtml(cell.text)}</${r ? 'td' : 'th'}>`
         ).join('')}</tr>`).join('');
         return `<table style="width:100%;border-collapse:collapse;">${rows}</table>`;
     }).join('');
-    return `<div class="style-inspection-details" style="width:100%;max-height:320px;overflow-y:auto;">${body}</div>`;
+    return `<div class="style-inspection-details" style="width:100%;">${body}</div>`;
+}
+
+export function geeAppSummary(blocks) {
+    const table = blocks.find(b => b.type === 'table');
+    const row = table?.rows.slice(1).find(r => r[0]?.bold && r[1]?.text);
+    if (row) return `${row[1].text} · ${row[0].text}`;
+    const first = blocks.find(b => b.type === 'text')?.text || 'Values';
+    return /^error\b/i.test(first) ? 'No data at this location' : first;
 }
 
 async function inspectGeeAppLayers(lngLat, activeLayers) {
@@ -101,7 +109,7 @@ async function inspectGeeAppLayers(lngLat, activeLayers) {
             if (!blocks.length) return null;
             return {
                 layerId: group.id,
-                featureId: blocks.find(b => b.type === 'text')?.text || 'Values',
+                featureId: geeAppSummary(blocks),
                 feature: { properties: {} },
                 lngLat,
                 isStyleInspection: true,

@@ -25,6 +25,7 @@ import { ruleFilter } from '../rule-legend.js';
 import { LayerOrderManager } from '../layer-order-manager.js';
 import { LayerActions } from './layer-actions.js';
 import { RasterAdjust } from '../raster-adjust.js';
+import { resolveGeeApp } from '../gee-app.js';
 
 const FEATURE_LIMIT = 6;
 const DESC_FOLD = 220;
@@ -162,6 +163,7 @@ export class LayerDetails {
         }
 
         if (on) this.el.appendChild(this._opacityRow(live));
+        if (on && live.type === 'gee-app') this.el.appendChild(this._geeAppSection(live));
         if (on && RasterAdjust.isRaster(live)) this.el.appendChild(this._rasterSection(live));
         this.el.appendChild(this._actions.render(live, on));
 
@@ -195,6 +197,38 @@ export class LayerDetails {
         });
         wrap.append(slider, value);
         return wrap;
+    }
+
+    /** The Earth Engine app's own dropdowns (its variable, period...), read from the app and applied as the layer's `params`. */
+    _geeAppSection(live) {
+        const section = el('section', 'console-section');
+        section.appendChild(sectionLabel('Options'));
+        const body = el('div', 'console-gee-options');
+        body.style.cssText = 'display:flex;flex-direction:column;gap:8px;padding:0 12px 8px;';
+        section.appendChild(body);
+        resolveGeeApp(live).then(({ controls }) => {
+            const choices = controls.filter(c => c.label && c.items.length > 1);
+            if (!choices.length) { section.hidden = true; return; }
+            choices.forEach(control => {
+                const label = el('label', '', control.label);
+                label.style.cssText = 'display:flex;flex-direction:column;gap:3px;font-size:11px;color:var(--console-ink-3);';
+                const select = el('select');
+                select.style.cssText = 'font-size:12px;padding:4px 6px;border-radius:6px;background:var(--console-raised);color:var(--console-ink);border:1px solid var(--console-line);';
+                control.items.forEach(item => {
+                    const option = el('option', '', item.label);
+                    option.value = String(item.value);
+                    option.selected = String(item.value) === String(control.value);
+                    select.appendChild(option);
+                });
+                select.addEventListener('change', () => {
+                    post({ type: 'update-gee-app-params', layerId: live.id, params: { ...(live.params || {}), [control.label]: select.value } });
+                    setTimeout(() => this.refresh(), 1500);
+                });
+                label.appendChild(select);
+                body.appendChild(label);
+            });
+        }).catch(() => { section.hidden = true; });
+        return section;
     }
 
     // Kept across redraws of the page so a dragged slider or an open colour

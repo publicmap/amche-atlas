@@ -48,6 +48,7 @@ export class LayerConfigGenerator {
             case 'vector': return 'pbf/mvt';
             case 'geojson': return 'geojson';
             case 'tms':
+            case 'gee-app':
             case 'raster': return 'raster';
             case 'csv': return 'csv';
             case 'style': return 'style';
