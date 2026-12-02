@@ -1264,7 +1264,7 @@ export class MapMarkerManager {
     }
 
     _hasActiveStyleLayers() {
-        return this._getAllActiveLayersInInspectorOrder().some(l => l.type === 'style');
+        return this._getAllActiveLayersInInspectorOrder().some(l => l.type === 'style' || l.type === 'gee-app');
     }
 
     async _inspectStyleLayers(lngLat) {

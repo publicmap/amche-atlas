@@ -1182,8 +1182,10 @@ Renders a layer from a public Earth Engine app (`https://<user>.users.earthengin
 
 Pasting an app link into the Map Maker creates this config. To list an app's controls and layers, open `https://amche-atlas-production.up.railway.app/gee-app/describe?url=<app url>` — the JSON has `controls` (label, items, current value) and `layers`.
 
+**Inspecting values:** a click on the map runs the app's own `map.onClick` handler on the proxy (`GET /gee-app/click?url=&lng=&lat=&params=`) with the layer's `params` applied, waits for its `evaluate()` calls, and shows whatever the handler wrote into the app's panels - labels as lines, rows of labels in a horizontal panel as a table (bold labels stay bold) - in the marker's details, under the layer's title. For the Bioclim app that is the coordinates, state, district, period and the point / district / state table. Apps without a click handler show nothing.
+
 **Limits:**
-- Only what the app does at start-up and in `ui.Select` `onChange` handlers is reproduced; map clicks, sliders, buttons and charts are ignored, and each layer is a single raster (no inspector).
+- Only what the app does at start-up, in `ui.Select` `onChange` handlers and in its `map.onClick` handler is reproduced; sliders, buttons, charts and other widgets are ignored, and each layer is a single raster. A click takes a few seconds (the handler runs Earth Engine reductions).
 - The server runs the app owner's script (`node:vm`, 8 s timeout, no `require` except the app's own modules). Only `*.users.earthengine.app` hosts are accepted, but `vm` is not a hard sandbox: keep the proxy free of secrets.
 - The app token lasts about an hour; the proxy refreshes it automatically. The app must be public and its assets readable by the app's service account.
 - `server/README.md` lists the proxy endpoints.

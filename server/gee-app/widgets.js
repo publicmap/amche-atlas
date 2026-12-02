@@ -28,7 +28,7 @@ class Layers {
 }
 
 export function createUi(ee) {
-    const state = { selects: [], maps: [], lastLabel: null };
+    const state = { selects: [], maps: [], panels: [], lastLabel: null };
 
     const Layer = (eeObject, visParams, name, shown, opacity) => generic({
         eeObject, visParams: visParams || {}, name: name || 'Layer', shown: shown !== false, opacity: opacity ?? null,
@@ -44,23 +44,34 @@ export function createUi(ee) {
         setOpacity(o) { this.opacity = o; }
     });
 
-    const Label = (value) => {
-        state.lastLabel = String(typeof value === 'object' ? '' : value);
-        return generic({ kind: 'label', value });
+    const Label = (value, style) => {
+        const isObj = value !== null && typeof value === 'object';
+        const text = isObj ? (value.value ?? '') : value;
+        state.lastLabel = String(text);
+        return generic({ kind: 'label', value: text, styleProps: (isObj ? value.style : style) || {},
+            style() {
+                return generic({
+                    set: (k, v) => { if (typeof k === 'object') Object.assign(this.styleProps, k); else this.styleProps[k] = v; },
+                    get: (k) => this.styleProps[k]
+                });
+            }
+        });
     };
 
     const Panel = function (params) {
         const self = generic({
             kind: 'panel',
+            layout: params?.layout?.flow || 'vertical',
             children: [],
             add(w) { if (w && w.kind === 'select') w.label = state.lastLabel; this.children.push(w); return self; },
             clear() { this.children = []; return self; },
             widgets() { return new Layers(); }
         });
         (params?.widgets || []).forEach(w => self.add(w));
+        state.panels.push(self);
         return self;
     };
-    Panel.Layout = { flow: () => ({}), absolute: () => ({}) };
+    Panel.Layout = { flow: (dir) => ({ flow: dir === 'horizontal' ? 'horizontal' : 'vertical' }), absolute: () => ({}) };
 
     const Select = (params = {}) => {
         const sel = generic({
@@ -89,6 +100,8 @@ export function createUi(ee) {
         const m = generic({
             kind: 'map', layers_: layers, view,
             layers() { return layers; },
+            onClick(fn) { this.clickHandlers.push(fn); return m; },
+            clickHandlers: [],
             addLayer(eeObject, vis, name, shown, opacity) { layers.add(Layer(eeObject, vis, name, shown, opacity)); return m; },
             setCenter(lon, lat, zoom) { view.center = [lon, lat]; if (zoom != null) view.zoom = zoom; return m; },
             centerObject(obj, zoom) { if (zoom != null) view.zoom = zoom; view.object = obj; return m; },

@@ -37,3 +37,12 @@ export async function resolveGeeApp(config) {
     resolved.set(key, { at: Date.now(), value });
     return value;
 }
+
+export async function inspectGeeApp(config, lngLat) {
+    const q = new URLSearchParams({ url: config.url, lng: lngLat.lng, lat: lngLat.lat });
+    if (config.params && Object.keys(config.params).length) q.set('params', JSON.stringify(config.params));
+    const response = await fetch(`${GEE_APP_SERVER}/gee-app/click?${q}`);
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || `Earth Engine app failed (${response.status})`);
+    return data.blocks || [];
+}

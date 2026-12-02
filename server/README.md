@@ -284,6 +284,7 @@ Set up:
 ## Earth Engine apps (`/gee-app`)
 
 - `GET /gee-app/describe?url=<https://user.users.earthengine.app/view/app>&params=<json>` - runs the app's script, returns its `controls` (dropdowns) and `layers` (with tile URL templates). `params` sets dropdowns by label or index.
+- `GET /gee-app/click?url=<app url>&lng=&lat=&params=<json>` - runs the app's `map.onClick` handler at that point and returns the panel content it produced as `blocks` (`text` lines and `table` rows).
 - `GET /gee-app/tile/{z}/{x}/{y}?app=<app url>&m=<map id>` - proxies an Earth Engine tile with the app's bearer token.
 
 Code is in `gee-app/`; see `docs/API.md` (`gee-app` layer type).

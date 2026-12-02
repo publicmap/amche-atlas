@@ -1,3 +1,5 @@
+import { inspectGeeApp } from './gee-app.js';
+
 const MAX_RENDERED_FEATURES = 50;
 const TILEQUERY_URL = 'https://api.mapbox.com/v4/mapbox.mapbox-streets-v8,mapbox.mapbox-models-v1/tilequery';
 const TILEQUERY_LAYERS = 'road,structure,aeroway,waterway,water,landuse,landuse_overlay,tree,generated_tree,wind_turbine';
@@ -77,9 +79,47 @@ function queryStyleLayerFeatures(map, lngLat, group, mapboxAPI) {
     }
 }
 
+const cellStyle = (cell, base) => `${base}${cell.bold ? 'font-weight:700;' : ''}${cell.color && cell.bold ? `color:${/^#[0-9a-f]{3,8}$/i.test(cell.color) ? cell.color : '#e5e7eb'};` : ''}`;
+
+export function buildGeeAppInspectionHTML(blocks) {
+    const text = 'padding:3px 6px;font-size:10px;color:#e5e7eb;';
+    const body = blocks.map(block => {
+        if (block.type === 'text') return `<div style="${cellStyle(block, text)}">${escapeHtml(block.text)}</div>`;
+        const rows = block.rows.map((row, r) => `<tr>${row.map((cell, c) =>
+            `<${r ? 'td' : 'th'} style="${cellStyle(cell, `${text}text-align:${c ? 'right' : 'left'};vertical-align:top;`)}${r ? '' : 'font-weight:700;color:#f3f4f6;border-bottom:1px solid #374151;'}">${escapeHtml(cell.text)}</${r ? 'td' : 'th'}>`
+        ).join('')}</tr>`).join('');
+        return `<table style="width:100%;border-collapse:collapse;">${rows}</table>`;
+    }).join('');
+    return `<div class="style-inspection-details" style="width:100%;max-height:320px;overflow-y:auto;">${body}</div>`;
+}
+
+async function inspectGeeAppLayers(lngLat, activeLayers) {
+    const groups = [...new Map(activeLayers.filter(l => l.type === 'gee-app').map(l => [l.id, l])).values()];
+    const results = await Promise.all(groups.map(async group => {
+        try {
+            const blocks = await inspectGeeApp(group, lngLat);
+            if (!blocks.length) return null;
+            return {
+                layerId: group.id,
+                featureId: blocks.find(b => b.type === 'text')?.text || 'Values',
+                feature: { properties: {} },
+                lngLat,
+                isStyleInspection: true,
+                styleTitle: group.title || group.id,
+                customHTML: buildGeeAppInspectionHTML(blocks)
+            };
+        } catch (error) {
+            console.warn('[gee-app] inspection failed', error);
+            return null;
+        }
+    }));
+    return results.filter(Boolean);
+}
+
 export async function inspectStyleLayers(map, lngLat, activeLayers, mapboxAPI) {
+    const geeResults = await inspectGeeAppLayers(lngLat, activeLayers);
     const styleGroups = [...new Map(activeLayers.filter(l => l.type === 'style').map(l => [l.id, l])).values()];
-    if (!map || !styleGroups.length) return [];
+    if (!map || !styleGroups.length) return geeResults;
 
     const token = window.mapboxgl?.accessToken;
     const results = await Promise.all(styleGroups.map(async group => {
@@ -106,8 +146,8 @@ export async function inspectStyleLayers(map, lngLat, activeLayers, mapboxAPI) {
         };
     }));
     const signatures = new Set();
-    return results.filter(Boolean).filter(result => {
-        const signature = JSON.stringify(result.renderedFeatures);
+    return [...geeResults, ...results.filter(Boolean)].filter(result => {
+        const signature = result.customHTML || JSON.stringify(result.renderedFeatures);
         if (signatures.has(signature)) return false;
         signatures.add(signature);
         return true;
@@ -115,6 +155,7 @@ export async function inspectStyleLayers(map, lngLat, activeLayers, mapboxAPI) {
 }
 
 export function buildStyleInspectionHTML(f) {
+    if (f.customHTML) return f.customHTML;
     const cell = 'padding:3px 6px;vertical-align:top;font-size:10px;color:#e5e7eb;word-break:break-word;';
     const key = 'padding:3px 6px;vertical-align:top;font-size:10px;color:#9ca3af;';
     const sections = f.renderedFeatures.map(item => {
