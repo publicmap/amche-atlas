@@ -1072,7 +1072,7 @@ export class MapboxAPI {
      * tiles get requested and how they overzoom.
      */
     _vectorSourceKey(config) {
-        return `${config.url}|${config.minzoom || 0}|${config.maxzoom || 22}`;
+        return `${config.url}|${config.minzoom || 0}|${config.maxzoom || 22}|${config.proxyUrl || ''}|${config.proxyReferer || ''}`;
     }
 
     /**
@@ -1125,6 +1125,16 @@ export class MapboxAPI {
             delete sourceConfig.maxzoom;
             if (config.minzoom !== undefined) sourceConfig.minzoom = config.minzoom;
             if (config.maxzoom !== undefined) sourceConfig.maxzoom = config.maxzoom;
+        } else if (config.proxyUrl) {
+            const encodedTileUrl = encodeURIComponent(config.url)
+                .replace(/%7Bz%7D/g, '{z}')
+                .replace(/%7Bx%7D/g, '{x}')
+                .replace(/%7By%7D/g, '{y}');
+            let tileUrl = `${config.proxyUrl}?url=${encodedTileUrl}`;
+            if (config.proxyReferer) {
+                tileUrl += `&referer=${encodeURIComponent(config.proxyReferer)}`;
+            }
+            sourceConfig.tiles = [tileUrl];
         } else {
             sourceConfig.tiles = [config.url];
         }

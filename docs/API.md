@@ -1057,6 +1057,7 @@ Mapbox Vector Tiles (`.pbf` / `.mvt`) or a single-file [PMTiles](https://docs.pr
 | `url` | XYZ template `https://.../{z}/{x}/{y}.pbf`, `mapbox://tileset.id`, **or** a `https://.../file.pmtiles` URL. PMTiles are read with HTTP range requests through `js/pmtiles-tile-provider.js` (Mapbox GL JS TileProvider API) under Mapbox, or the `pmtiles://` protocol via `maplibregl.addProtocol` under MapLibre (pmtiles library from jsDelivr); the server must support `Range` and CORS. Zoom range defaults to the archive header. **Required.** |
 | `sourceLayer` | Name of the source-layer inside the tile. **Required.** |
 | `minzoom`, `maxzoom` | Vector tile zoom range. |
+| `proxyUrl`, `proxyReferer` | Routes XYZ tile requests through a CORS proxy (same semantics as `tms`). Not applied to `mapbox://` or PMTiles URLs. |
 | `inspect` | Popup configuration (see common properties). |
 | `timeProperty` | Name of a numeric (epoch ms) feature property. When set, the [`TimeControl`](#adding-a-new-url-parameter) clock control filters the layer client-side to `<= ` the control's selected date via `map.setFilter` — features are hidden once their `timeProperty` value is after the selected date. Unlike `urlTimeParam` (below), no tiles are re-requested. See `config/mapillary.atlas.json`'s `mapillary-coverage` layer (`timeProperty: "captured_at"`). |
 
