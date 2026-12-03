@@ -41,6 +41,7 @@ export class LayerStackFooter {
         const left = document.createElement('div');
         left.className = 'layer-stack-footer-group';
         this._commentsBtn = this._button('chat-left-text', '', 'Comments', () => this._toggleComments());
+        this._commentsBtn.classList.add('layer-stack-comments-btn');
         left.append(this._commentsBtn);
 
         const right = document.createElement('div');

@@ -31,6 +31,25 @@ export function claimConsolePanel(panel) {
     panels.forEach(other => { if (other !== panel) other.close(); });
 }
 
+/**
+ * Places a panel above the map-scale row it was opened from (a trigger in the
+ * bottom-right corner), right-aligned with the row. Returns false for a
+ * trigger elsewhere, which the caller places under the console instead.
+ */
+export function placeAboveScaleRow(panel, button) {
+    const row = button?.closest('.map-scale-control');
+    if (!row) return false;
+    const rect = row.getBoundingClientRect();
+    panel.style.display = 'block';
+    panel.style.width = '';
+    panel.style.top = 'auto';
+    panel.style.left = 'auto';
+    panel.style.bottom = `${window.innerHeight - rect.top + 8}px`;
+    panel.style.right = `${Math.max(8, window.innerWidth - rect.right)}px`;
+    panel.style.maxHeight = `${Math.max(120, rect.top - 16)}px`;
+    return true;
+}
+
 export class ConsolePanel {
     /**
      * @param {{title: string, icon: string, className?: string}} options - the
@@ -141,7 +160,8 @@ export class ConsolePanel {
 
     // Under the console card it is opened from, at the same width.
     _place() {
-        const anchor = this._button?.closest('.map-console') || this._button;
+        if (placeAboveScaleRow(this._panel, this._button)) return;
+        const anchor = this._button?.closest('.map-console') || document.querySelector('.map-console') || this._button;
         this._panel.style.display = 'block';
         if (!anchor) return;
         const rect = anchor.getBoundingClientRect();

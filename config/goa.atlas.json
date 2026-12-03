@@ -1920,6 +1920,47 @@
     },
     {
       "tags": [
+        "imagery"
+      ],
+      "title": "Panjim Drone Survey (2024)",
+      "description": "High resolution drone orthomosaic of Panaji city captured in 2024.",
+      "type": "tms",
+      "id": "panjim-drone-survey-2024",
+      "url": "https://backend.geonetra.tech/cog/cog/tiles/WebMercatorQuad/{z}/{x}/{y}@2x?url=https%3A%2F%2Fpanaji.s3.ap-south-1.amazonaws.com%2Fpanaji_cog.tif&resampling=lanczos",
+      "bbox": "73.78311661,15.44321668,73.89041785,15.51005822",
+      "attribution": "<a href='https://www.geonetra.tech'>Panaji GeoPortal, Geonetra</a>",
+      "initiallyChecked": true
+    },
+    {
+      "tags": [
+        "amenity"
+      ],
+      "title": "Panjim Footpath Survey",
+      "description": "Footpaths of Panaji city surveyed with width measurements.",
+      "type": "vector",
+      "id": "panjim-footpath-survey",
+      "url": "https://backend.geonetra.tech/api/v1/fgbtiles/b3d56949-53cc-493a-a6e7-a52403c1e5da/{z}/{x}/{y}.pbf",
+      "sourceLayer": "fgbfeatures",
+      "minzoom": 10,
+      "maxzoom": 16,
+      "bbox": "73.78311661,15.44321668,73.89041785,15.51005822",
+      "attribution": "<a href='https://www.geonetra.tech'>Panaji GeoPortal, Geonetra</a>",
+      "initiallyChecked": false,
+      "style": {
+        "line-color": "#f59e0b",
+        "line-width": 2,
+        "fill-color": "#f59e0b",
+        "fill-opacity": 0.4
+      },
+      "inspect": {
+        "id": "Grid_ID",
+        "title": "Footpath",
+        "label": "Width",
+        "fields": ["Width", "Grid_ID"]
+      }
+    },
+    {
+      "tags": [
         "landuse"
       ],
       "title": "Current Landuse Map (Panjim)",

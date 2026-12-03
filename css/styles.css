@@ -621,19 +621,63 @@
     float: right;
     clear: both;
     pointer-events: auto;
-    margin: 0 var(--console-gap) 6px 0;
+    margin: 0;
     display: flex;
     align-items: stretch;
-    gap: 6px;
+    gap: 0;
 }
 
 .map-scale-card,
+.map-scale-tool-card,
 .map-scale-control > .map-orientation-control {
     display: flex;
     align-items: center;
     border-radius: 0;
     background-color: rgba(17, 24, 39, 0.88);
     color: var(--console-ink);
+}
+
+.map-scale-tool-btn {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 100%;
+    min-height: 32px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--console-ink);
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.map-scale-tool-btn:hover,
+.map-scale-tool-btn.active {
+    background-color: var(--console-raised);
+}
+
+.map-scale-tool-btn.is-on,
+.map-scale-tool-btn.on {
+    color: #1da1f2;
+}
+
+.map-scale-tool-btn.is-pending {
+    color: #1da1f2;
+    animation: console-status-pulse 1.2s ease-in-out infinite;
+}
+
+.map-scale-tool-btn.is-recording::after {
+    content: "";
+    position: absolute;
+    top: 4px;
+    right: 6px;
+    width: 6px;
+    height: 6px;
+    background: #ef4444;
+    box-shadow: 0 0 0 1.5px rgba(17, 24, 39, 0.88);
 }
 
 .map-scale-card {

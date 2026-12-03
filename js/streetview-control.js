@@ -104,14 +104,14 @@ export class StreetviewControl {
 
     _createContainer() {
         this._container = document.createElement('div');
-        this._container.className = 'mapboxgl-ctrl mapboxgl-ctrl-group';
+        this._container.className = 'map-scale-tool-card';
 
         const button = document.createElement('button');
-        button.className = 'mapboxgl-ctrl-icon';
+        button.className = 'map-scale-tool-btn';
         button.type = 'button';
+        button.title = 'Street View';
         button.setAttribute('aria-label', 'Street View');
-        button.style.cssText = 'width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; font-size: 16px;';
-        button.innerHTML = '<sl-icon name="camera" style="font-size: 14px;"></sl-icon>';
+        button.innerHTML = '<sl-icon name="camera"></sl-icon>';
         button.addEventListener('click', () => this._togglePanel());
 
         this._container.appendChild(button);
@@ -158,6 +158,15 @@ export class StreetviewControl {
         this._panel.appendChild(header);
         this._panel.appendChild(this._iframe);
         this._map.getContainer().appendChild(this._panel);
+        this._panel.addEventListener('pointerdown', () => { this._dragging = true; });
+        window.addEventListener('pointerup', () => {
+            if (!this._dragging) return;
+            this._dragging = false;
+            this._anchorPanelToTrigger();
+        });
+        new ResizeObserver(() => {
+            if (!this._dragging) this._anchorPanelToTrigger();
+        }).observe(this._panel);
     }
 
     _togglePanel() {
@@ -173,20 +182,27 @@ export class StreetviewControl {
             this._iframe.src = 'streetview.html';
             this._iframeSrcLoaded = true;
         }
-        this._anchorPanelToTrigger();
         this._panel.style.display = 'flex';
+        this._anchorPanelToTrigger();
     }
 
+    // Sits the panel's bottom edge just above the trigger, right-aligned with
+    // it, so it can never run past the bottom-right corner whatever its size.
+    // The top follows the height; max-height stops a drag on the resize handle
+    // from growing it down past that edge.
     _anchorPanelToTrigger() {
+        if (this._panel.style.display === 'none') return;
         const mapRect = this._map.getContainer().getBoundingClientRect();
         const triggerRect = this._container.getBoundingClientRect();
         if (!triggerRect.width) return;
-        const top = Math.max(0, triggerRect.top - mapRect.top);
+        const edge = triggerRect.top - mapRect.top - 8;
         const right = Math.max(0, mapRect.right - triggerRect.right);
+        const top = Math.max(0, edge - this._panel.offsetHeight);
         this._panel.style.top = `${top}px`;
+        this._panel.style.bottom = 'auto';
         this._panel.style.right = `${right}px`;
         this._panel.style.maxWidth = `calc(100% - ${right + 8}px)`;
-        this._panel.style.maxHeight = `calc(100% - ${top + 8}px)`;
+        this._panel.style.maxHeight = `${Math.max(120, edge - top)}px`;
     }
 
     _hidePanel() {

@@ -26,7 +26,7 @@
 
 .mapboxgl-ctrl-top-left .map-console-host,
 .maplibregl-ctrl-top-left .map-console-host {
-    margin: var(--console-gap) 0 0 var(--console-gap);
+    margin: 0;
     pointer-events: auto;
     position: relative;
     z-index: 10000;
@@ -3209,7 +3209,7 @@ body.console-find .marker-docked {
    css/styles.css for this corner. */
 .mapboxgl-ctrl-top-right,
 .maplibregl-ctrl-top-right {
-    padding: var(--console-gap) var(--console-gap) 0 0;
+    padding: 0;
     display: flex;
     flex-direction: column;
     align-items: flex-end;
@@ -5172,4 +5172,16 @@ body.console-find .marker-docked {
 .console-raster .raster-reset:disabled {
     opacity: 0.45;
     cursor: default;
+}
+
+/* Map controls sit flush against the frame of the map */
+.mapboxgl-ctrl-top-left .mapboxgl-ctrl,
+.mapboxgl-ctrl-top-right .mapboxgl-ctrl,
+.mapboxgl-ctrl-bottom-right .mapboxgl-ctrl {
+    margin: 0 !important;
+}
+
+/* Mapbox logo keeps its default padding from the map edge */
+.mapboxgl-ctrl-bottom-left .mapboxgl-ctrl {
+    margin: 0 0 10px 10px;
 }

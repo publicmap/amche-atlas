@@ -22,7 +22,7 @@ import { buildHistoryControls } from './location-history.js';
 import { addCloseButton, buildTabs } from './location-tabs.js';
 import { buildExternalLinksSection } from './share-external-links.js';
 import { routeContextBanner, buildRouteLinksSection } from './share-route-section.js';
-import { claimConsolePanel, registerConsolePanel, releaseConsolePanel } from './console-panel.js';
+import { claimConsolePanel, registerConsolePanel, releaseConsolePanel, placeAboveScaleRow } from './console-panel.js';
 
 const LIVE_REFRESH_MS = 500;
 
@@ -133,7 +133,8 @@ export class ShareViewPanel {
 
     // Under the console card it is opened from, at the same width.
     _place() {
-        const anchor = this._button?.closest('.map-console');
+        if (placeAboveScaleRow(this._panel, this._button)) return;
+        const anchor = document.querySelector('.map-console');
         this._panel.style.display = 'block';
         if (!anchor) return;
         const rect = anchor.getBoundingClientRect();

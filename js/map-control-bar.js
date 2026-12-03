@@ -325,18 +325,18 @@ export class MapControlBar {
         this._el?.classList.toggle('loading', !!loading);
     }
 
-    // At the start of Find's map actions: the Share panel's link, then the
-    // view's status - whether 3D terrain is on and whether the device is
-    // being tracked (and its track logged). Each icon is the trigger of its
+    // The Share, 3D terrain, location and comments buttons are not part of the
+    // console: map-init.js mounts them as cards beside the scale card
+    // (MapScaleControl.addBeside). The location icon shows whether the device
+    // is being tracked (and its track logged). Each icon is the trigger of its
     // own panel (js/share-view-panel.js, js/map-view-panel.js,
     // js/locate-panel.js), mounted in map-init.js.
     _mountStatus(footerEl) {
-        const kind = 'layer-stack-footer-btn map-console-status-btn';
-        this.shareButton = button(kind, 'link-45deg', 'Share this view, map history and other maps');
-        this._terrainIcon = button(kind, 'badge-3d', '3D terrain');
-        this._trackingIcon = button(kind, 'crosshair', 'Location');
-        const group = footerEl?.querySelector('.layer-stack-footer-group');
-        group?.prepend(this.shareButton, this._terrainIcon, this._trackingIcon);
+        this.shareButton = button('map-scale-tool-btn', 'link-45deg', 'Share this view, map history and other maps');
+        this._terrainIcon = button('map-scale-tool-btn', 'badge-3d', '3D terrain');
+        this._trackingIcon = button('map-scale-tool-btn', 'crosshair', 'Location');
+        this.commentsButton = footerEl?.querySelector('.layer-stack-comments-btn') || null;
+        if (this.commentsButton) this.commentsButton.className = 'map-scale-tool-btn';
         this.refreshStatus();
     }
 

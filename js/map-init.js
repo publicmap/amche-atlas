@@ -1064,6 +1064,34 @@ export class MapInitializer {
                 window.scaleControl.addTool(window.measureControl);
             }
             window.scaleControl.addBeside(window.orientationControl);
+            const fullscreenBtn = document.createElement('button');
+            fullscreenBtn.type = 'button';
+            fullscreenBtn.className = 'map-scale-tool-btn';
+            const fullscreenIcon = document.createElement('sl-icon');
+            fullscreenBtn.append(fullscreenIcon);
+            const syncFullscreen = () => {
+                const on = !!document.fullscreenElement;
+                fullscreenIcon.name = on ? 'fullscreen-exit' : 'arrows-fullscreen';
+                fullscreenBtn.title = on ? 'Exit fullscreen' : 'Fullscreen';
+                fullscreenBtn.setAttribute('aria-label', fullscreenBtn.title);
+            };
+            fullscreenBtn.addEventListener('click', () => {
+                if (document.fullscreenElement) document.exitFullscreen();
+                else document.documentElement.requestFullscreen?.();
+            });
+            document.addEventListener('fullscreenchange', syncFullscreen);
+            syncFullscreen();
+            [window.mapConsole?.shareButton, window.mapConsole?.terrainButton, window.mapConsole?.locationButton, window.mapConsole?.commentsButton, fullscreenBtn].forEach(btn => {
+                if (btn) window.scaleControl.addBeside({
+                    onAdd() {
+                        const card = document.createElement('div');
+                        card.className = 'map-scale-tool-card';
+                        card.append(btn);
+                        return card;
+                    },
+                    onRemove() { btn.closest('.map-scale-tool-card')?.remove(); }
+                });
+            });
 
             // Right-click / long-press shortcut menu, relies on the controls above
             window.shortcutMenu = new ShortcutMenu();
@@ -1121,7 +1149,7 @@ export class MapInitializer {
             window.timeControl = new TimeControl();
             map.addControl(window.timeControl, 'top-right');
             window.streetviewControl = new StreetviewControl();
-            map.addControl(window.streetviewControl, 'top-right');
+            window.scaleControl.addBeside(window.streetviewControl);
             window.contextMessagesControl = new MapContextMessagesControl();
             window.contextMessagesControl.onAdd(map);
             // Not mounted as a map control - triggered from the last item in
