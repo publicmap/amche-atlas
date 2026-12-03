@@ -27,6 +27,8 @@ function makeManager({ rasterLayer, pixel }) {
     };
     manager._map = {
         project: () => ({ x: 5, y: 5 }),
+        getStyle: () => ({ layers: [] }),
+        getZoom: () => 10,
         getCanvas: () => ({
             width: 10,
             height: 10,
@@ -50,11 +52,11 @@ const PLOTS_FEATURE = {
 };
 
 describe('MapMarkerManager._handleSelection raster merge', () => {
-    it('appends a raster inspection feature alongside a vector feature under the same click', () => {
+    it('appends a raster inspection feature alongside a vector feature under the same click', async () => {
         const regionalPlan = { id: '2021-regional-plan', type: 'tms' };
         const manager = makeManager({ rasterLayer: regionalPlan, pixel: [200, 120, 40, 255] });
 
-        manager._handleSelection({ selectedFeatures: [PLOTS_FEATURE] });
+        await manager._handleSelection({ selectedFeatures: [PLOTS_FEATURE] });
 
         expect(manager.addMarker).toHaveBeenCalledTimes(1);
         const [lngLat, features] = manager.addMarker.mock.calls[0];
@@ -64,10 +66,10 @@ describe('MapMarkerManager._handleSelection raster merge', () => {
         expect(features[1]).toMatchObject({ layerId: '2021-regional-plan', featureId: '#c87828', isRasterInspection: true });
     });
 
-    it('passes the vector feature through unchanged when no raster layer is active', () => {
+    it('passes the vector feature through unchanged when no raster layer is active', async () => {
         const manager = makeManager({ rasterLayer: null, pixel: [0, 0, 0, 0] });
 
-        manager._handleSelection({ selectedFeatures: [PLOTS_FEATURE] });
+        await manager._handleSelection({ selectedFeatures: [PLOTS_FEATURE] });
 
         const [, features] = manager.addMarker.mock.calls[0];
         expect(features).toEqual([PLOTS_FEATURE]);

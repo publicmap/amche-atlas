@@ -4,7 +4,7 @@
  */
 import { LayerThumbnail } from './layer-thumbnail.js';
 import { FeatureThumbnail } from './feature-thumbnail.js';
-import { rasterTileWindow } from './raster-tile-window.js';
+import { rasterTileWindow, rasterHasColorAt } from './raster-tile-window.js';
 import { exportRasterLayerView } from './raster-layer-export.js';
 import { getPrimaryColor } from './layer-style-utils.js';
 import { reverseGeocodeAddress, fetchNominatimAddressParts, lookupNominatimPlaces } from './nominatim-search.js';
@@ -1148,7 +1148,7 @@ export class MapMarkerManager {
         return activeLayers;
     }
 
-    _handleSelection(data) {
+    async _handleSelection(data) {
         // Selections restored from a shared URL already had their markers created by
         // restoreMarkersFromSelectionLayer; this event only notifies other listeners
         // (e.g. URL sync), so don't re-create the markers here.
@@ -1174,7 +1174,7 @@ export class MapMarkerManager {
         // what's actually reported here, so raster inspection can't rely on
         // this being an empty click (see _handleEmptyMapClick) to ever run.
         // Append it alongside whatever vector feature(s) were found instead.
-        const rasterFeatures = this._inspectRasterPixels(lngLat);
+        const rasterFeatures = await this._inspectRasterPixels(lngLat);
         const markerId = this._addClickedMarker(lngLat, [...features, ...rasterFeatures]);
         this._appendStyleInspection(markerId, lngLat);
     }
@@ -1205,7 +1205,7 @@ export class MapMarkerManager {
         return markerId;
     }
 
-    _handleEmptyMapClick(data) {
+    async _handleEmptyMapClick(data) {
         const { lngLat } = data;
         if (!lngLat) {
             console.log('[TapDebug] _handleEmptyMapClick bail: no lngLat');
@@ -1222,7 +1222,7 @@ export class MapMarkerManager {
         // layer info only, but the topmost active raster layer can still
         // label this pixel (a legendMap class, or the raw color as a
         // fallback — see _inspectRasterPixel).
-        const rasterFeatures = this._inspectRasterPixels(lngLat);
+        const rasterFeatures = await this._inspectRasterPixels(lngLat);
         const markerId = this._addClickedMarker(lngLat, rasterFeatures);
         this._appendStyleInspection(markerId, lngLat);
     }
@@ -1291,7 +1291,17 @@ export class MapMarkerManager {
         return inspectStyleLayers(this._map, lngLat, this._getAllActiveLayersInInspectorOrder(), window.layerControl?._mapboxAPI);
     }
 
-    _inspectRasterPixels(lngLat) {
+    async _inspectRasterPixels(lngLat) {
+        const all = this._inspectRasterPixelsUnfiltered(lngLat);
+        const primary = this._inspectRasterPixel(lngLat);
+        const colored = await Promise.all(all.map(async f => {
+            const legendMatch = f.layerId === primary?.layerId && f.featureId !== f.pixelHex;
+            return legendMatch || await rasterHasColorAt(this._map, f.layerId, f.lngLat) !== false;
+        }));
+        return all.filter((_, i) => colored[i]);
+    }
+
+    _inspectRasterPixelsUnfiltered(lngLat) {
         const primary = this._inspectRasterPixel(lngLat);
         if (!primary) return [];
 

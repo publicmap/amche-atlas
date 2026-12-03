@@ -261,28 +261,28 @@ describe('marker registry stays in step with the live markers', () => {
             return manager;
         }
 
-        it('drops an unsaved marker when another is dropped', () => {
+        it('drops an unsaved marker when another is dropped', async () => {
             const manager = makeClearable();
             addFakeMarker(manager, 'a', '1', POINT);
 
-            manager._handleEmptyMapClick({ lngLat: POINT });
+            await manager._handleEmptyMapClick({ lngLat: POINT });
 
             expect(manager._markers.has('a')).toBe(false);
             expect(manager.addMarker).toHaveBeenCalled();
         });
 
-        it('keeps one whose id was saved', () => {
+        it('keeps one whose id was saved', async () => {
             const manager = makeClearable();
             addFakeMarker(manager, 'a', 'home', POINT);
             manager._markers.get('a').saved = true;
 
-            manager._handleEmptyMapClick({ lngLat: POINT });
+            await manager._handleEmptyMapClick({ lngLat: POINT });
 
             // Naming it is what made it worth keeping - no mode needed.
             expect(manager._markers.has('a')).toBe(true);
         });
 
-        it('keeps saved ones and drops the rest together', () => {
+        it('keeps saved ones and drops the rest together', async () => {
             const manager = makeClearable();
             addFakeMarker(manager, 'a', 'home', POINT);
             addFakeMarker(manager, 'b', '2', POINT);
@@ -290,30 +290,30 @@ describe('marker registry stays in step with the live markers', () => {
             manager._markers.get('a').saved = true;
             manager._markers.get('c').saved = true;
 
-            manager._handleEmptyMapClick({ lngLat: POINT });
+            await manager._handleEmptyMapClick({ lngLat: POINT });
 
             expect([...manager._markers.keys()]).toEqual(['a', 'c']);
         });
 
-        it('leaves every marker alone while a rebuild re-queries its point', () => {
+        it('leaves every marker alone while a rebuild re-queries its point', async () => {
             const manager = makeClearable();
             addFakeMarker(manager, 'a', '1', POINT);
 
             // A drag re-queries its drop point through this same path.
             manager._suppressReplaceClear = true;
-            manager._handleEmptyMapClick({ lngLat: POINT });
+            await manager._handleEmptyMapClick({ lngLat: POINT });
 
             expect(manager._markers.has('a')).toBe(true);
         });
 
-        it('does not open the id editor on its own - the placeholder badge invites that click instead', () => {
+        it('does not open the id editor on its own - the placeholder badge invites that click instead', async () => {
             const manager = makeClearable();
             const el = document.createElement('div');
             const startIdEdit = vi.fn();
             el._startIdEdit = startIdEdit;
             manager.addMarker = vi.fn(() => 'new');
 
-            manager._handleEmptyMapClick({ lngLat: POINT });
+            await manager._handleEmptyMapClick({ lngLat: POINT });
 
             // Auto-focusing on creation raced the tap that dropped the marker and
             // often lost - mobile browsers only raise the keyboard for a focus()

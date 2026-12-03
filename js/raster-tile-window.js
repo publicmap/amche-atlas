@@ -73,3 +73,43 @@ export function rasterTileWindow(map, layerId, lngLat, size) {
     }
     return tiles;
 }
+
+const pixelImages = new Map();
+
+function loadPixelImage(url) {
+    if (!pixelImages.has(url)) {
+        pixelImages.set(url, new Promise(resolve => {
+            const img = new Image();
+            img.crossOrigin = 'anonymous';
+            img.onload = () => resolve(img);
+            img.onerror = () => resolve(null);
+            img.src = url;
+        }));
+    }
+    return pixelImages.get(url);
+}
+
+/**
+ * Whether one raster layer's own tile has colour at `lngLat`: false when its
+ * pixel there is transparent or white, true when it has colour, and null when
+ * that can't be told (a COG, or a tile server that refuses cross-origin reads).
+ */
+export async function rasterHasColorAt(map, layerId, lngLat) {
+    const tile = rasterTileWindow(map, layerId, lngLat, 1)
+        .find(t => t.left <= 0.5 && t.left + t.width > 0.5 && t.top <= 0.5 && t.top + t.width > 0.5);
+    if (!tile) return null;
+    const img = await loadPixelImage(tile.url);
+    if (!img) return null;
+    try {
+        const canvas = document.createElement('canvas');
+        canvas.width = canvas.height = 1;
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        const x = Math.min(img.width - 1, Math.max(0, Math.floor((0.5 - tile.left) / tile.width * img.width)));
+        const y = Math.min(img.height - 1, Math.max(0, Math.floor((0.5 - tile.top) / tile.width * img.height)));
+        ctx.drawImage(img, x, y, 1, 1, 0, 0, 1, 1);
+        const [r, g, b, a] = ctx.getImageData(0, 0, 1, 1).data;
+        return a > 0 && !(r >= 250 && g >= 250 && b >= 250);
+    } catch {
+        return null;
+    }
+}
