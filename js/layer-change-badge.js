@@ -21,7 +21,7 @@ function ensureStyles() {
     const style = document.createElement('style');
     style.id = STYLE_ID;
     style.textContent = `
-        .layer-change-badge { position: absolute; top: 2px; right: 2px; border-radius: 50%; background: #f59e0b;
+        .layer-change-badge { position: absolute; top: 2px; right: 2px; background: #f59e0b;
             border: 1.5px solid #fff; box-shadow: 0 0 2px rgba(0,0,0,.6); cursor: pointer; padding: 0; z-index: 2; }
         .layer-change-badge:focus-visible { outline: 2px solid #fbbf24; outline-offset: 1px; }
         .layer-change-tip { position: fixed; z-index: 10000; max-width: 280px; padding: 8px 10px; border-radius: 6px;

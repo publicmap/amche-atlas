@@ -91,7 +91,7 @@ const MARKER_ANCHOR_GAP = 16;
 
 // The panel's rounded corners - all but the one the leader line meets, which is
 // squared off so the line reads as running into the panel.
-const MARKER_CORNER_RADIUS = 12; // --console-radius (css/map-console.css)
+const MARKER_CORNER_RADIUS = 0;
 
 // Half-extent of the leader line's drawing surface, centred on the point. The
 // panel can be dragged to either side of the point, so the line has to be able
@@ -769,15 +769,15 @@ export class MapMarkerManager {
         this.hoverRoute(intent.mode === 'map-route' ? intent.route.id : null);
         if (intent.mode === 'map-route') {
             const name = routeTitle(intent.route, routeStore.routes);
-            el.style.cssText = `position:absolute;pointer-events:none;z-index:2;left:${intent.x - box.left + 14}px;top:${intent.y - box.top - 22}px;padding:2px 8px;border-radius:4px;background:${amber};color:#111827;font:600 11px/16px system-ui, sans-serif;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,0.35);`;
+            el.style.cssText = `position:absolute;pointer-events:none;z-index:2;left:${intent.x - box.left + 14}px;top:${intent.y - box.top - 22}px;padding:2px 8px;border-radius: 0;background:${amber};color:#111827;font:600 11px/16px system-ui, sans-serif;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,0.35);`;
             el.textContent = `Add to ${name}`;
         } else if (intent.mode === 'route') {
             const r = intent.rect;
-            el.style.cssText = `position:absolute;pointer-events:none;z-index:2;box-sizing:border-box;left:${r.left - box.left - 3}px;top:${r.top - box.top - 3}px;width:${r.width + 6}px;height:${r.height + 6}px;border:2px dashed ${amber};border-radius:10px;background:rgba(245,158,11,0.14);`;
-            el.innerHTML = `<span style="position:absolute;left:8px;bottom:100%;margin-bottom:2px;padding:1px 6px;border-radius:4px;background:${amber};color:#111827;font:600 10px/14px inherit;white-space:nowrap;">Create route from here</span>`;
+            el.style.cssText = `position:absolute;pointer-events:none;z-index:2;box-sizing:border-box;left:${r.left - box.left - 3}px;top:${r.top - box.top - 3}px;width:${r.width + 6}px;height:${r.height + 6}px;border:2px dashed ${amber};border-radius: 0;background:rgba(245,158,11,0.14);`;
+            el.innerHTML = `<span style="position:absolute;left:8px;bottom:100%;margin-bottom:2px;padding:1px 6px;border-radius: 0;background:${amber};color:#111827;font:600 10px/14px inherit;white-space:nowrap;">Create route from here</span>`;
         } else {
-            el.style.cssText = `position:absolute;pointer-events:none;z-index:2;left:${panelLeft - box.left}px;top:${intent.y - box.top - 1.5}px;width:${width}px;height:3px;border-radius:2px;background:${amber};box-shadow:0 0 0 1px rgba(17,24,39,0.6);`;
-            el.innerHTML = `<span style="position:absolute;left:-4px;top:-3px;width:9px;height:9px;border-radius:50%;background:${amber};"></span>`;
+            el.style.cssText = `position:absolute;pointer-events:none;z-index:2;left:${panelLeft - box.left}px;top:${intent.y - box.top - 1.5}px;width:${width}px;height:3px;border-radius: 0;background:${amber};box-shadow:0 0 0 1px rgba(17,24,39,0.6);`;
+            el.innerHTML = `<span style="position:absolute;left:-4px;top:-3px;width:9px;height:9px;border-radius: 0;background:${amber};"></span>`;
         }
     }
 
@@ -1518,7 +1518,7 @@ export class MapMarkerManager {
                 width: 100%;
                 box-sizing: border-box;
                 background: transparent;
-                border-radius: 5px;
+                border-radius: 0;
                 padding: 4px 8px;
                 cursor: pointer;
                 transition: background 0.15s, opacity 0.15s;
@@ -1550,7 +1550,7 @@ export class MapMarkerManager {
                 gap: 6px;
                 width: 100%;
                 box-sizing: border-box;
-                border-radius: 5px;
+                border-radius: 0;
                 padding: 4px 8px;
                 opacity: 0.7;
             ">
@@ -1602,12 +1602,12 @@ export class MapMarkerManager {
             const actionsHTML = interactive ? `
                 <div class="feature-row-actions" style="display:none; gap:6px; padding-top:3px;">
                     <button type="button" class="feature-row-action" data-action="replace"
-                        style="display:inline-flex; align-items:center; gap:3px; font-size:10.5px; font-weight:600; color:var(--console-blue); background:rgba(124,180,255,0.1); border:1px solid rgba(124,180,255,0.35); border-radius:6px; padding:3px 8px; cursor:pointer;">Replace Filter</button>
+                        style="display:inline-flex; align-items:center; gap:3px; font-size:10.5px; font-weight:600; color:var(--console-blue); background:rgba(124,180,255,0.1); border:1px solid rgba(124,180,255,0.35); border-radius: 0; padding:3px 8px; cursor:pointer;">Replace Filter</button>
                     <button type="button" class="feature-row-action" data-action="add"
-                        style="display:inline-flex; align-items:center; gap:3px; font-size:10.5px; font-weight:600; color:var(--console-blue); background:rgba(124,180,255,0.1); border:1px solid rgba(124,180,255,0.35); border-radius:6px; padding:3px 8px; cursor:pointer;">
+                        style="display:inline-flex; align-items:center; gap:3px; font-size:10.5px; font-weight:600; color:var(--console-blue); background:rgba(124,180,255,0.1); border:1px solid rgba(124,180,255,0.35); border-radius: 0; padding:3px 8px; cursor:pointer;">
                         <sl-icon name="plus-circle-dotted" style="font-size:11px;"></sl-icon>Add To Filter</button>
                     <button type="button" class="feature-row-action" data-action="remove"
-                        style="display:none; align-items:center; gap:3px; font-size:10.5px; font-weight:600; color:var(--console-blue); background:rgba(124,180,255,0.1); border:1px solid rgba(124,180,255,0.35); border-radius:6px; padding:3px 8px; cursor:pointer;">
+                        style="display:none; align-items:center; gap:3px; font-size:10.5px; font-weight:600; color:var(--console-blue); background:rgba(124,180,255,0.1); border:1px solid rgba(124,180,255,0.35); border-radius: 0; padding:3px 8px; cursor:pointer;">
                         <sl-icon name="dash-circle" style="font-size:11px;"></sl-icon>Remove From Filter</button>
                 </div>` : '';
             return `<div class="feature-row" data-field-key="${this._escapeAttr(key ?? '')}"
@@ -1702,12 +1702,12 @@ export class MapMarkerManager {
         const layerConfig = this._stateManager.getLayerConfig(f.layerId);
         if (!layerConfig?.legendImage) return '';
         if (isLegendHtml(layerConfig.legendImage)) {
-            return `<div style="padding:4px 0 6px; background:#fff; color:#111; border-radius:4px;">${legendHtmlElement(layerConfig.legendImage).outerHTML}</div>`;
+            return `<div style="padding:4px 0 6px; background:#fff; color:#111; border-radius: 0;">${legendHtmlElement(layerConfig.legendImage).outerHTML}</div>`;
         }
 
         return `<div style="padding:4px 0 6px;">` +
             `<img class="marker-legend-image" src="${this._escapeAttr(layerConfig.legendImage)}" alt="Legend" title="Click to expand"
-                style="display:block; max-width:100%; border-radius:4px; cursor:zoom-in;" />` +
+                style="display:block; max-width:100%; border-radius: 0; cursor:zoom-in;" />` +
             `</div>`;
     }
 
@@ -1754,7 +1754,7 @@ export class MapMarkerManager {
             <div class="marker-layer-info-row" data-layer-id="${this._escapeAttr(layerId)}"
                 title="Open details for ${layerName}"
                 style="display:none; flex:none; align-items:center; gap:6px; width:100%; cursor:pointer; box-sizing:border-box;
-                       padding:5px 7px; margin-top:4px; border-radius:6px; background:var(--console-raised); border:1px solid var(--console-line);">
+                       padding:5px 7px; margin-top:4px; border-radius: 0; background:var(--console-raised); border:1px solid var(--console-line);">
                 ${thumbnailHTML}
                 <span style="flex:1; min-width:0; overflow-wrap:break-word; white-space:normal; line-height:1.15; font-size:10.5px; color:var(--console-ink-3); font-weight:700; text-transform:uppercase; letter-spacing:0.1em;">${layerName}</span>
                 <sl-icon name="info-circle" style="font-size:12px;color:var(--console-ink-3);flex:none;"></sl-icon>
@@ -1933,7 +1933,7 @@ export class MapMarkerManager {
         const atlasName = layerConfig._sourceAtlas;
         const atlasMetadata = atlasName && window.layerRegistry?._atlasMetadata?.get(atlasName);
         if (atlasMetadata) {
-            atlasBadge = `<span style="font-size:8px;padding:1px 5px;border-radius:3px;font-weight:600;color:white;background-color:${atlasMetadata.color || '#2563eb'};flex-shrink:0;">${this._escapeAttr(atlasMetadata.name)}</span>`;
+            atlasBadge = `<span style="font-size:8px;padding:1px 5px;border-radius: 0;font-weight:600;color:white;background-color:${atlasMetadata.color || '#2563eb'};flex-shrink:0;">${this._escapeAttr(atlasMetadata.name)}</span>`;
         }
 
         const layerName = this._escapeAttr(layerConfig.title || f.layerId);
@@ -2165,7 +2165,7 @@ export class MapMarkerManager {
             font-family: inherit;
             line-height: 1.2;
             padding: 1px 3px;
-            border-radius: 4px;
+            border-radius: 0;
         `;
         const badgeLabel = saved ? idToLabel(urlId) : MARKER_ID_PLACEHOLDER;
         // The placeholder is an invitation, not a name - muted so it reads as a
@@ -2194,49 +2194,49 @@ export class MapMarkerManager {
                     >${this._escapeHtml(idToLabel(urlId))}</textarea>
                     <button type="button" class="marker-id-clear" title="Clear"
                         style="display: none; position: absolute; top: 2px; right: 2px; align-items: center; justify-content: center;
-                               width: 16px; height: 16px; padding: 0; background: transparent; border: none; border-radius: 50%; cursor: pointer;">
+                               width: 16px; height: 16px; padding: 0; background: transparent; border: none; border-radius: 0; cursor: pointer;">
                         <sl-icon name="x" style="font-size: 12px; color: #9ca3af; pointer-events: none;"></sl-icon>
                     </button>
                 </span>
                 <button type="button" class="marker-id-action marker-id-move" title="Drag to reposition"
                     style="display: none; align-items: center; justify-content: center; width: 22px; height: 22px; padding: 0;
-                           background: transparent; border: none; border-radius: 50%; cursor: move; flex-shrink: 0;">
+                           background: transparent; border: none; border-radius: 0; cursor: move; flex-shrink: 0;">
                     <sl-icon name="arrows-move" style="font-size: 14px; color: var(--console-ink-2); pointer-events: none;"></sl-icon>
                 </button>
                 <button type="button" class="marker-id-action marker-id-pin" title="${pinned ? 'Unpin (auto-collapses when unfocused)' : 'Pin open (stays open when unfocused)'}"
                     style="display: none; align-items: center; justify-content: center; width: 22px; height: 22px; padding: 0;
-                           background: transparent; border: none; border-radius: 50%; cursor: pointer; flex-shrink: 0;">
+                           background: transparent; border: none; border-radius: 0; cursor: pointer; flex-shrink: 0;">
                     <sl-icon name="${pinned ? 'pin-angle-fill' : 'pin-angle'}" style="font-size: 14px; color: ${pinned ? 'var(--console-amber)' : 'var(--console-ink-2)'}; pointer-events: none;"></sl-icon>
                 </button>
                 <span class="marker-menu-header-spacer" style="flex: 1; display: none;"></span>
                 <button type="button" class="marker-id-action marker-id-zoom" title="Center and zoom to this point"
                     style="display: none; align-items: center; justify-content: center; width: 22px; height: 22px; padding: 0;
-                           background: transparent; border: none; border-radius: 50%; cursor: pointer; flex-shrink: 0;">
+                           background: transparent; border: none; border-radius: 0; cursor: pointer; flex-shrink: 0;">
                     <sl-icon name="zoom-in" style="font-size: 14px; color: var(--console-ink-2); pointer-events: none;"></sl-icon>
                 </button>
                 <button type="button" class="marker-id-action marker-id-save" title="Save id (Enter)"
                     style="display: none; align-items: center; justify-content: center; width: 22px; height: 22px; padding: 0;
-                           background: transparent; border: none; border-radius: 50%; cursor: pointer; flex-shrink: 0;">
+                           background: transparent; border: none; border-radius: 0; cursor: pointer; flex-shrink: 0;">
                     <sl-icon name="check-circle" style="font-size: 14px; color: #22c55e; pointer-events: none;"></sl-icon>
                 </button>
                 <button type="button" class="marker-id-action marker-id-delete" title="Delete this marker"
                     style="display: none; align-items: center; justify-content: center; width: 22px; height: 22px; padding: 0;
-                           background: transparent; border: none; border-radius: 50%; cursor: pointer; flex-shrink: 0;">
+                           background: transparent; border: none; border-radius: 0; cursor: pointer; flex-shrink: 0;">
                     <sl-icon name="trash-fill" style="font-size: 14px; color: #ef4444; pointer-events: none;"></sl-icon>
                 </button>
                 <button type="button" class="marker-id-action marker-id-remove" title="Delete this marker"
                     style="display: none; align-items: center; justify-content: center; width: 22px; height: 22px; padding: 0;
-                           background: transparent; border: none; border-radius: 50%; cursor: pointer; flex-shrink: 0;">
+                           background: transparent; border: none; border-radius: 0; cursor: pointer; flex-shrink: 0;">
                     <sl-icon name="trash" style="font-size: 14px; color: var(--console-ink-2); pointer-events: none;"></sl-icon>
                 </button>
                 <button type="button" class="marker-id-action marker-id-shortcuts" title="Options for this point"
                     style="display: none; align-items: center; justify-content: center; width: 22px; height: 22px; padding: 0;
-                           background: transparent; border: none; border-radius: 50%; cursor: pointer; flex-shrink: 0;">
+                           background: transparent; border: none; border-radius: 0; cursor: pointer; flex-shrink: 0;">
                     <sl-icon name="three-dots-vertical" style="font-size: 14px; color: var(--console-ink-2); pointer-events: none;"></sl-icon>
                 </button>
                 <button type="button" class="marker-id-action marker-id-close" title="Close"
                     style="display: none; align-items: center; justify-content: center; width: 22px; height: 22px; padding: 0;
-                           background: transparent; border: none; border-radius: 50%; cursor: pointer; flex-shrink: 0;">
+                           background: transparent; border: none; border-radius: 0; cursor: pointer; flex-shrink: 0;">
                     <sl-icon name="x-lg" style="font-size: 13px; color: var(--console-ink-2); pointer-events: none;"></sl-icon>
                 </button>
             </div>
@@ -2509,7 +2509,7 @@ export class MapMarkerManager {
                                 ${fieldName ? `<span class="marker-summary-chip__field" style="flex: none; width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; line-height: 1.3; color: var(--console-ink-3);">${this._escapeAttr(fieldName)}</span>` : ''}
                                 ${actionsHTML}
                             </div>
-                            <span class="marker-summary-close" role="button" aria-label="Close" title="Close" style="display: none; flex: none; align-self: flex-start; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 6px; font-size: 14px; color: rgba(255, 255, 255, 0.72);"><sl-icon name="x-lg"></sl-icon></span>
+                            <span class="marker-summary-close" role="button" aria-label="Close" title="Close" style="display: none; flex: none; align-self: flex-start; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 0; font-size: 14px; color: rgba(255, 255, 255, 0.72);"><sl-icon name="x-lg"></sl-icon></span>
                         </div>
                         ${layerRowHTML}
                     </button>
@@ -2623,7 +2623,7 @@ export class MapMarkerManager {
                     background: var(--console-raised);
                     color: var(--console-ink);
                     border: 1px solid var(--console-line-strong);
-                    border-radius: var(--console-radius-sm);
+                    border-radius: 0;
                     padding: 6px 8px;
                     font-size: 12px;
                     font-family: inherit;
@@ -2641,7 +2641,7 @@ export class MapMarkerManager {
                     border: 1px solid var(--console-line-strong);
                     color: var(--console-ink);
                     padding: 6px 0;
-                    border-radius: var(--console-radius-sm);
+                    border-radius: 0;
                     font-size: 12px;
                     font-weight: 600;
                     cursor: pointer;
@@ -2719,7 +2719,7 @@ export class MapMarkerManager {
                 width: 100%;
                 box-sizing: border-box;
                 background: transparent;
-                border-radius: 5px;
+                border-radius: 0;
                 padding: 4px 8px;
                 cursor: pointer;
                 transition: background 0.15s;
@@ -3461,9 +3461,9 @@ export class MapMarkerManager {
         `;
         overlay.innerHTML = `
             <img src="${this._escapeAttr(src)}" alt="${this._escapeAttr(alt)}"
-                style="max-width:100%; max-height:100%; border-radius:var(--console-radius); box-shadow:var(--console-shadow); cursor:default;" />
+                style="max-width:100%; max-height:100%; border-radius: 0; box-shadow:var(--console-shadow); cursor:default;" />
             <button type="button" class="raster-legend-lightbox-close" aria-label="Close"
-                style="position:absolute; top:16px; right:16px; width:32px; height:32px; border-radius:50%;
+                style="position:absolute; top:16px; right:16px; width:32px; height:32px; border-radius: 0;
                        background:var(--console-surface); border:1px solid var(--console-line-strong); box-shadow:var(--console-shadow); color:var(--console-ink); font-size:16px; cursor:pointer;
                        display:flex; align-items:center; justify-content:center;"><sl-icon name="x-lg"></sl-icon></button>
         `;
@@ -5153,7 +5153,7 @@ export class MapMarkerManager {
                 min-width: 16px;
                 height: 16px;
                 padding: 0 4px;
-                border-radius: 8px;
+                border-radius: 0;
                 font-size: 10px;
                 font-weight: 700;
                 line-height: 1;
@@ -5212,7 +5212,7 @@ export class MapMarkerManager {
             min-width: 24px;
             background: #111827;
             border: 1px solid #6b7280;
-            border-radius: 3px;
+            border-radius: 0;
             color: #fff;
             font: inherit;
             font-size: 10px;
@@ -5469,7 +5469,7 @@ export class MapMarkerManager {
         const infoSize = 20;
         el.innerHTML = `
             <div class="marker-action-row" style="display: flex; flex-direction: row; align-items: center; gap: 4px; height: ${infoSize}px; flex-shrink: 0;"></div>
-            <div class="marker-content" style="display: flex; flex-direction: column; align-items: stretch; gap: 0; max-width: 240px; background: ${MARKER_PANEL_BG}; border: 1px solid ${MARKER_PANEL_BORDER}; border-radius: ${MARKER_CORNER_RADIUS}px; box-shadow: ${MARKER_PANEL_SHADOW};">
+            <div class="marker-content" style="display: flex; flex-direction: column; align-items: stretch; gap: 0; max-width: 240px; background: ${MARKER_PANEL_BG}; border: 1px solid ${MARKER_PANEL_BORDER}; border-radius: 0; box-shadow: ${MARKER_PANEL_SHADOW};">
                 ${this._buildMarkerBadgesHTML(features, lngLat)}
             </div>
         `;
@@ -5697,7 +5697,7 @@ export class MapMarkerManager {
         // it is the same kind of thing.
         el.innerHTML = `
             ${this._buildMarkerLeaderHTML()}
-            <div class="marker-content" style="position: relative; display: flex; flex-direction: column; align-items: stretch; gap: 0; background: ${MARKER_PANEL_BG}; border: 1px solid ${MARKER_PANEL_BORDER}; border-radius: ${MARKER_CORNER_RADIUS}px; box-shadow: ${MARKER_PANEL_SHADOW}; pointer-events: auto;">
+            <div class="marker-content" style="position: relative; display: flex; flex-direction: column; align-items: stretch; gap: 0; background: ${MARKER_PANEL_BG}; border: 1px solid ${MARKER_PANEL_BORDER}; border-radius: 0; box-shadow: ${MARKER_PANEL_SHADOW}; pointer-events: auto;">
                 ${this._buildMarkerMenuHeaderHTML(urlId, saved, pinned, color)}
                 <div class="marker-menu-body" style="display: none; flex-direction: column; align-items: stretch;
                            max-height: ${MARKER_BODY_MAX_HEIGHT}; overflow-y: auto; overflow-x: hidden;">

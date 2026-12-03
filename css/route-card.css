@@ -11,7 +11,7 @@
 .route-card {
     border: 1px solid var(--console-line, rgba(255, 255, 255, 0.12));
     border-left: 3px solid var(--route-color);
-    border-radius: 8px;
+    border-radius: 0;
     background: var(--console-surface, #1f2937);
     color: var(--console-ink, #f3f4f6);
     overflow: hidden;
@@ -49,7 +49,7 @@
     height: 26px;
     padding: 0 7px 0 6px;
     border: 2px solid #fff;
-    border-radius: 999px;
+    border-radius: 0;
     background: var(--route-color);
     box-sizing: border-box;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
@@ -170,7 +170,7 @@
     place-items: center;
     padding: 0;
     border: 1px solid var(--console-line, rgba(255, 255, 255, 0.15));
-    border-radius: 7px;
+    border-radius: 0;
     background: transparent;
     color: var(--console-ink-2, #d1d5db);
     font-size: 15px;
@@ -197,7 +197,7 @@
     gap: 6px;
     padding: 0 10px;
     border: 0;
-    border-radius: 7px;
+    border-radius: 0;
     background: var(--route-color);
     color: #fff;
     font: inherit;
@@ -227,7 +227,7 @@
     gap: 10px;
     min-height: 40px;
     padding: 2px 4px 2px 0;
-    border-radius: 6px;
+    border-radius: 0;
     cursor: pointer;
 }
 
@@ -301,7 +301,7 @@
     width: 22px;
     height: 22px;
     border: 2px solid #fff;
-    border-radius: 50%;
+    border-radius: 0;
     background: var(--route-color);
     box-sizing: border-box;
     color: #fff;
@@ -340,7 +340,7 @@
     margin-top: 1px;
     padding: 0;
     border: 0;
-    border-radius: 5px;
+    border-radius: 0;
     background: transparent;
     color: var(--console-ink-3, #9ca3af);
     font-size: 11px;
@@ -372,7 +372,7 @@
     margin: 10px 12px 0;
     padding: 8px 10px;
     border: 1px solid var(--console-line, rgba(255, 255, 255, 0.15));
-    border-radius: 8px;
+    border-radius: 0;
     background: var(--console-raised, rgba(255, 255, 255, 0.06));
 }
 
@@ -429,7 +429,7 @@
     display: flex;
     flex-direction: column;
     transform: translateX(-50%);
-    border-radius: 12px;
+    border-radius: 0;
     background: #111827;
     color: #f3f4f6;
     box-shadow: 0 8px 28px rgba(0, 0, 0, 0.5);
@@ -502,7 +502,7 @@
 .nav-link {
     padding: 4px 10px;
     border: 1px solid rgba(255, 255, 255, 0.2);
-    border-radius: 6px;
+    border-radius: 0;
     background: transparent;
     color: inherit;
     font: inherit;
@@ -517,7 +517,7 @@
     margin-left: auto;
     padding: 6px 16px;
     border: 0;
-    border-radius: 6px;
+    border-radius: 0;
     background: #dc2626;
     color: #fff;
     font: inherit;
@@ -555,7 +555,7 @@
     margin: 4px 8px 6px;
     padding: 8px 10px;
     border: 1px solid var(--console-line, rgba(255, 255, 255, 0.15));
-    border-radius: 8px;
+    border-radius: 0;
     background: var(--console-raised, rgba(255, 255, 255, 0.05));
     font-size: 12px;
 }
@@ -608,7 +608,7 @@
     gap: 5px;
     padding: 4px 10px;
     border: 1px solid var(--console-line, rgba(255, 255, 255, 0.2));
-    border-radius: 6px;
+    border-radius: 0;
     background: transparent;
     color: var(--console-ink, #f3f4f6);
     font: inherit;
@@ -698,7 +698,7 @@
     max-width: 100%;
     padding: 3px 8px 3px 5px;
     border: 1px solid var(--console-line, rgba(255, 255, 255, 0.12));
-    border-radius: 999px;
+    border-radius: 0;
     background: var(--console-raised, rgba(255, 255, 255, 0.06));
     color: inherit;
     font: inherit;
@@ -717,7 +717,7 @@
     width: 10px;
     height: 10px;
     border: 1.5px solid #fff;
-    border-radius: 50%;
+    border-radius: 0;
     background: var(--pin-color, #f97316);
 }
 

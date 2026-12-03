@@ -16,8 +16,8 @@
     --console-amber-ink: #1a1405;
     --console-amber-soft: rgba(255, 191, 0, 0.14);
     --console-blue: #7cb4ff;
-    --console-radius: 12px;
-    --console-radius-sm: 8px;
+    --console-radius: 0;
+    --console-radius-sm: 0;
     --console-shadow: 0 6px 22px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.06);
     --console-gap: 12px;
 }
@@ -58,7 +58,7 @@
     flex-direction: column;
     background: var(--console-surface);
     border: 1px solid var(--console-line-strong);
-    border-radius: var(--console-radius);
+    border-radius: 0;
     box-shadow: var(--console-shadow);
     color: var(--console-ink);
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
@@ -114,7 +114,7 @@
     justify-content: center;
     padding: 0;
     border: 0;
-    border-radius: var(--console-radius-sm);
+    border-radius: 0;
     background: transparent;
     color: var(--console-ink-2);
     cursor: pointer;
@@ -150,7 +150,7 @@
     top: 6px;
     width: 8px;
     height: 8px;
-    border-radius: 50%;
+    border-radius: 0;
     background: #f97316;
     border: 2px solid var(--console-surface);
 }
@@ -163,7 +163,7 @@
     height: 16px;
     padding: 0 4px;
     box-sizing: border-box;
-    border-radius: 8px;
+    border-radius: 0;
     background: var(--console-amber);
     color: var(--console-amber-ink);
     font-size: 10px;
@@ -186,7 +186,7 @@
     gap: 10px;
     padding: 4px 8px 4px 6px;
     border: 0;
-    border-radius: var(--console-radius-sm);
+    border-radius: 0;
     background: transparent;
     text-align: left;
     cursor: pointer;
@@ -425,7 +425,7 @@
     height: 28px;
     padding: 0 10px;
     border: 1px solid var(--console-line-strong);
-    border-radius: var(--console-radius-sm);
+    border-radius: 0;
     background: rgba(17, 24, 39, 0.7);
     color: var(--console-ink);
     font-size: 12px;
@@ -442,7 +442,7 @@
 }
 
 .console-tree {
-    border-radius: var(--console-radius-sm);
+    border-radius: 0;
 }
 
 .console-tree > .console-tree-summary {
@@ -451,7 +451,7 @@
     gap: 6px;
     min-height: 26px;
     padding: 0 6px;
-    border-radius: 6px;
+    border-radius: 0;
     list-style: none;
     cursor: pointer;
     color: var(--console-ink);
@@ -577,7 +577,7 @@
     align-items: center;
     gap: 5px;
     padding: 3px 6px 3px 3px;
-    border-radius: 6px;
+    border-radius: 0;
     background: rgba(13, 13, 13, 0.75);
     pointer-events: none;
 }
@@ -590,7 +590,7 @@
     width: 18px !important;
     height: 18px !important;
     border: 1px solid #fff;
-    border-radius: 4px !important;
+    border-radius: 0 !important;
 }
 
 .sources-map-label-name {
@@ -614,7 +614,7 @@
     height: 14px;
     padding: 0;
     border: 2px solid #fff;
-    border-radius: 50%;
+    border-radius: 0;
     background: #ef4444;
     box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6);
     cursor: pointer;
@@ -628,7 +628,7 @@
 .console-tree-item .console-tree-thumb {
     width: 20px !important;
     height: 20px !important;
-    border-radius: 4px !important;
+    border-radius: 0 !important;
 }
 .map-console .console-tree-item .console-tree-title {
     flex: 0 1 auto;
@@ -689,7 +689,7 @@
     align-self: flex-start;
     padding: 4px 10px 4px 8px;
     border: 1px solid var(--console-line-strong);
-    border-radius: var(--console-radius-sm);
+    border-radius: 0;
     background: rgba(17, 24, 39, 0.7);
     color: var(--console-ink);
     font-size: 12px;
@@ -716,7 +716,7 @@
     flex-shrink: 0;
     display: inline-flex;
     padding: 2px;
-    border-radius: 4px;
+    border-radius: 0;
     color: var(--console-ink-3);
     font-size: 11px;
 }
@@ -741,7 +741,7 @@
     min-height: 24px;
     padding: 0 6px;
     border: 0;
-    border-radius: 5px;
+    border-radius: 0;
     background: transparent;
     color: var(--console-ink-2);
     font-size: 12px;
@@ -792,7 +792,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    border-radius: 6px;
+    border-radius: 0;
     background: rgba(255, 255, 255, 0.92);
     color: var(--console-surface);
     font-size: 15px;
@@ -815,7 +815,7 @@
     --indicator-color: var(--console-amber);
     --track-color: rgba(0, 0, 0, 0.25);
     --track-width: 3px;
-    border-radius: 6px;
+    border-radius: 0;
     background: rgba(8, 12, 20, 0.45);
     pointer-events: none;
 }
@@ -846,7 +846,7 @@
     padding: 0 2px 0 10px;
     box-sizing: border-box;
     border: 1px solid var(--console-line-strong);
-    border-radius: var(--console-radius-sm);
+    border-radius: 0;
     background: var(--console-raised);
 }
 
@@ -864,7 +864,7 @@
     margin-left: -6px;
     padding: 0;
     border: 0;
-    border-radius: 6px;
+    border-radius: 0;
     background: transparent;
     color: var(--console-ink-3);
     font-size: 15px;
@@ -948,7 +948,7 @@ mapbox-search-box [class$='--Container'] {
     padding: 0;
     background: transparent;
     border: 0;
-    border-radius: 6px;
+    border-radius: 0;
     color: var(--console-ink-3);
     font-size: 14px;
     opacity: 0.6;
@@ -982,7 +982,7 @@ mapbox-search-box [class$='--Container'] {
     right: 3px;
     width: 6px;
     height: 6px;
-    border-radius: 50%;
+    border-radius: 0;
     background: #ef4444;
     box-shadow: 0 0 0 1.5px var(--console-surface);
 }
@@ -1047,7 +1047,7 @@ mapbox-search-box [class$='--Container'] {
     height: 28px;
     padding: 0 9px;
     border: 1px solid var(--console-line);
-    border-radius: 999px;
+    border-radius: 0;
     background: transparent;
     color: var(--console-ink-2) !important;
     font-size: 12px !important;
@@ -1075,7 +1075,7 @@ mapbox-search-box [class$='--Container'] {
     min-width: 16px;
     padding: 0 4px;
     box-sizing: border-box;
-    border-radius: 999px;
+    border-radius: 0;
     background: var(--console-line-strong);
     color: var(--console-ink);
     font-size: 10.5px !important;
@@ -1114,7 +1114,7 @@ mapbox-search-box [class$='--Container'] {
     min-width: 28px;
     padding: 0 6px;
     border: 0;
-    border-radius: 6px;
+    border-radius: 0;
     background: transparent;
     color: var(--console-ink-3);
     font-size: 11px;
@@ -1176,7 +1176,7 @@ mapbox-search-box [class$='--Container'] {
     height: 28px;
     padding: 0 10px;
     border: 1px solid var(--console-line);
-    border-radius: 999px;
+    border-radius: 0;
     background: transparent;
     color: var(--console-ink-2);
     font-size: 12px;
@@ -1206,7 +1206,7 @@ mapbox-search-box [class$='--Container'] {
     min-width: 16px;
     padding: 0 4px;
     box-sizing: border-box;
-    border-radius: 999px;
+    border-radius: 0;
     background: var(--console-amber);
     color: var(--console-amber-ink);
     font-size: 10.5px;
@@ -1334,7 +1334,7 @@ mapbox-search-box [class$='--Container'] {
     place-items: center;
     padding: 0;
     border: 1px solid var(--console-line-strong);
-    border-radius: 5px;
+    border-radius: 0;
     background: transparent;
     color: var(--console-ink-3) !important;
     font-size: 12px;
@@ -1465,7 +1465,7 @@ mapbox-search-box [class$='--Container'] {
     place-items: center;
     padding: 0;
     border: 1px solid var(--console-line);
-    border-radius: 7px;
+    border-radius: 0;
     background: transparent;
     color: var(--console-ink-3) !important;
     font-size: 15px;
@@ -1569,7 +1569,7 @@ mapbox-search-box [class$='--Container'] {
     flex-shrink: 0;
     padding: 4px 10px;
     border: 1px solid var(--console-line);
-    border-radius: 999px;
+    border-radius: 0;
     background: var(--console-raised);
     color: var(--console-ink-2) !important;
     font-size: 12px !important;
@@ -1682,7 +1682,7 @@ mapbox-search-box [class$='--Container'] {
     height: 22px;
     padding: 0 8px;
     border: 1px solid var(--console-line);
-    border-radius: 11px;
+    border-radius: 0;
     background: var(--console-raised);
     color: var(--console-ink-2);
     font-size: 11px;
@@ -1831,7 +1831,7 @@ mapbox-search-box [class$='--Container'] {
     height: var(--switch-h);
     padding: 0;
     border: 1px solid var(--console-line-strong);
-    border-radius: 999px;
+    border-radius: 0;
     background: rgba(255, 255, 255, 0.08);
     cursor: pointer;
     font-size: 0;
@@ -1849,7 +1849,7 @@ mapbox-search-box [class$='--Container'] {
     left: 2px;
     width: var(--switch-knob);
     height: var(--switch-knob);
-    border-radius: 50%;
+    border-radius: 0;
     background: var(--console-ink-3);
     transform: translateY(-50%);
     transition: transform 0.15s ease, background 0.15s ease;
@@ -1881,7 +1881,7 @@ mapbox-search-box [class$='--Container'] {
 .console-tag {
     flex-shrink: 0;
     padding: 1px 7px;
-    border-radius: 4px;
+    border-radius: 0;
     background: var(--console-amber);
     color: var(--console-amber-ink);
     font-size: 10.5px;
@@ -1917,7 +1917,7 @@ mapbox-search-box [class$='--Container'] {
     margin: 10px 12px;
     padding: 10px 12px;
     border: 1px dashed var(--console-line-strong);
-    border-radius: var(--console-radius-sm);
+    border-radius: 0;
     font-size: 12px;
     line-height: 1.5;
     color: var(--console-ink-3);
@@ -1936,7 +1936,7 @@ mapbox-search-box [class$='--Container'] {
 .console-atlas-card {
     display: block;
     border: 1px solid var(--console-line);
-    border-radius: 10px;
+    border-radius: 0;
     background: var(--console-raised);
     overflow: hidden;
     cursor: pointer;
@@ -2013,7 +2013,7 @@ mapbox-search-box [class$='--Container'] {
     height: 26px;
     padding: 0 8px;
     border: 1px solid var(--console-line);
-    border-radius: 999px;
+    border-radius: 0;
     background: rgba(17, 24, 39, 0.82);
     color: var(--console-ink-2);
     font-size: 11.5px;
@@ -2207,7 +2207,7 @@ mapbox-search-box [class$='--Container'] {
     width: 32px !important;
     height: 32px !important;
     flex-shrink: 0;
-    border-radius: 6px !important;
+    border-radius: 0 !important;
     border: 1px solid rgba(0, 0, 0, 0.55) !important;
     box-sizing: border-box;
     cursor: pointer;
@@ -2276,7 +2276,7 @@ mapbox-search-box [class$='--Container'] {
     left: 12px;
     right: 8px;
     height: 2px;
-    border-radius: 1px;
+    border-radius: 0;
     background: var(--console-amber);
     pointer-events: none;
     z-index: 3;
@@ -2346,7 +2346,7 @@ mapbox-search-box [class$='--Container'] {
     min-height: 30px;
     padding: 4px 8px;
     border: 0;
-    border-radius: var(--console-radius-sm);
+    border-radius: 0;
     background: transparent;
     color: var(--console-ink-2) !important;
     font-size: 12px !important;
@@ -2542,7 +2542,7 @@ body.console-find .marker-docked {
     margin: 10px 12px 0;
     padding: 12px;
     border: 1px solid var(--console-line);
-    border-radius: 10px;
+    border-radius: 0;
     background-color: var(--console-raised);
     background-image: linear-gradient(180deg, rgba(17, 24, 39, 0.55), rgba(17, 24, 39, 0.94)), var(--card-image, none);
     background-size: cover;
@@ -2649,7 +2649,7 @@ body.console-find .marker-docked {
     margin: 12px;
     padding: 10px 12px;
     border: 1px solid var(--console-line);
-    border-radius: 10px;
+    border-radius: 0;
     background: var(--console-raised);
 }
 
@@ -2701,7 +2701,7 @@ body.console-find .marker-docked {
     gap: 4px;
     padding: 8px 4px;
     border: 1px solid var(--console-line);
-    border-radius: var(--console-radius-sm);
+    border-radius: 0;
     background: transparent;
     color: var(--console-ink-2) !important;
     font-size: 11.5px !important;
@@ -2874,7 +2874,7 @@ body.console-find .marker-docked {
 .console-tree-summary > .console-tree-thumb {
     width: 18px !important;
     height: 18px !important;
-    border-radius: 4px !important;
+    border-radius: 0 !important;
 }
 
 .atlas-tree-root > .console-tree-summary .console-tree-name {
@@ -2894,7 +2894,7 @@ body.console-find .marker-docked {
     position: sticky;
     top: 0;
     border: 1px solid var(--console-line);
-    border-radius: var(--console-radius-sm);
+    border-radius: 0;
     background: #000;
     overflow: hidden;
 }
@@ -2927,7 +2927,7 @@ body.console-find .marker-docked {
     height: 8px;
     padding: 0;
     border: 1px solid #0d0d0d;
-    border-radius: 50%;
+    border-radius: 0;
     background: var(--atlas-color);
     color: #111;
     font-size: 0;
@@ -2965,7 +2965,7 @@ body.console-find .marker-docked {
     height: 18px;
     padding: 2px;
     border: 1px solid #6b6b6b;
-    border-radius: 4px;
+    border-radius: 0;
     background: #fff;
     font-size: 9px;
 }
@@ -2997,7 +2997,7 @@ body.console-find .marker-docked {
     gap: 6px;
     padding: 4px 4px 4px 8px;
     border: 1px solid var(--console-line-strong);
-    border-radius: var(--console-radius-sm);
+    border-radius: 0;
     background: rgba(17, 24, 39, 0.94);
 }
 
@@ -3023,7 +3023,7 @@ body.console-find .marker-docked {
     height: 24px;
     padding: 0 8px;
     border: 0;
-    border-radius: 6px;
+    border-radius: 0;
     background: var(--console-amber);
     color: var(--console-amber-ink);
     font-size: 11px;
@@ -3116,7 +3116,7 @@ body.console-find .marker-docked {
     gap: 3px;
     padding: 9px 10px;
     border: 1px solid var(--console-line-strong);
-    border-radius: 10px;
+    border-radius: 0;
     background: transparent;
     text-align: left;
     cursor: pointer;
@@ -3148,7 +3148,7 @@ body.console-find .marker-docked {
 .console-share-out {
     margin-top: 10px;
     border: 1px solid var(--console-line);
-    border-radius: 10px;
+    border-radius: 0;
     background: #0b111c;
     overflow: hidden;
 }
@@ -3191,7 +3191,7 @@ body.console-find .marker-docked {
     gap: 6px;
     padding: 6px 10px;
     border: 1px solid var(--console-line-strong);
-    border-radius: var(--console-radius-sm);
+    border-radius: 0;
     background: var(--console-raised);
     font-size: 12px !important;
     font-weight: 600;
@@ -3226,7 +3226,7 @@ body.console-find .marker-docked {
 .maplibregl-ctrl-top-right .maplibregl-ctrl-group:not(.maplibregl-ctrl-attrib) {
     background: var(--console-surface);
     border: 1px solid var(--console-line-strong);
-    border-radius: 10px;
+    border-radius: 0;
     box-shadow: var(--console-shadow);
     overflow: hidden;
 }
@@ -3296,7 +3296,7 @@ body.console-find .marker-docked {
     overflow-y: auto;
     background: var(--console-surface);
     border: 1px solid var(--console-line-strong);
-    border-radius: var(--console-radius);
+    border-radius: 0;
     box-shadow: var(--console-shadow);
     color: var(--console-ink);
     font-size: 13px;
@@ -3401,7 +3401,7 @@ body.console-find .marker-docked {
     padding: 3px 8px;
     background: none;
     border: 1px solid var(--console-line);
-    border-radius: var(--console-radius-sm);
+    border-radius: 0;
     box-shadow: none;
     color: var(--console-ink-2);
     font: inherit;
@@ -3432,7 +3432,7 @@ body.console-find .marker-docked {
     margin: -6px -6px -6px 0;
     padding: 0;
     border: 0;
-    border-radius: var(--console-radius-sm);
+    border-radius: 0;
     background: transparent;
     color: var(--console-ink-2);
     font-size: 14px;
@@ -3462,7 +3462,7 @@ body.console-find .marker-docked {
     min-width: 0;
     background: transparent;
     border: none;
-    border-radius: 4px;
+    border-radius: 0;
     padding: 2px 4px;
     color: inherit;
     font: inherit;
@@ -3492,7 +3492,7 @@ body.console-find .marker-docked {
 .place-part.is-active .place-part-btn {
     color: var(--console-amber);
     box-shadow: inset 0 -2px 0 var(--console-amber);
-    border-radius: 4px 4px 0 0;
+    border-radius: 0;
 }
 
 .place-part.is-active .place-part-btn:hover,
@@ -3523,7 +3523,7 @@ body.console-find .marker-docked {
     padding: 6px 8px 5px;
     background: var(--console-raised);
     border: 1px solid var(--console-line);
-    border-radius: var(--console-radius-sm);
+    border-radius: 0;
 }
 
 .place-compartment-title {
@@ -3548,7 +3548,7 @@ body.console-find .marker-docked {
     padding: 0 6px;
     background: transparent;
     border: 1px solid var(--console-line);
-    border-radius: 999px;
+    border-radius: 0;
     color: var(--console-ink-3);
     font: inherit;
     font-size: 10px;
@@ -3619,7 +3619,7 @@ body.console-find .marker-docked {
     display: none;
     flex-shrink: 0;
     padding: 2px;
-    border-radius: 4px;
+    border-radius: 0;
     line-height: 0;
 }
 
@@ -3648,7 +3648,7 @@ body.console-find .marker-docked {
     overflow: hidden;
     background: var(--console-line);
     border: 1px solid var(--console-line);
-    border-radius: var(--console-radius-sm);
+    border-radius: 0;
 }
 
 .place-readout {
@@ -3748,7 +3748,7 @@ body.console-find .marker-docked {
     right: 8px;
     bottom: 4px;
     height: 2px;
-    border-radius: 1px;
+    border-radius: 0;
     background: linear-gradient(to right, var(--console-ink-3) var(--fill, 0%), var(--console-line) var(--fill, 0%));
     opacity: 0.7;
 }
@@ -3845,7 +3845,7 @@ body.console-find .marker-docked {
     padding: 3px 9px;
     background: transparent;
     border: 1px solid var(--console-line);
-    border-radius: 999px;
+    border-radius: 0;
     color: var(--console-ink-2);
     font: inherit;
     font-size: 12px;
@@ -3915,7 +3915,7 @@ body.console-find .marker-docked {
 
 .map-location-menu .location-share-qr {
     border-color: var(--console-line-strong);
-    border-radius: var(--console-radius-sm);
+    border-radius: 0;
 }
 
 .map-location-menu .location-share-qr:hover {
@@ -3925,7 +3925,7 @@ body.console-find .marker-docked {
 .map-location-menu .location-share-url {
     background: var(--console-raised);
     border: 1px solid var(--console-line);
-    border-radius: var(--console-radius-sm);
+    border-radius: 0;
     color: var(--console-ink-2);
 }
 
@@ -3936,7 +3936,7 @@ body.console-find .marker-docked {
 .map-location-menu .location-share-copy {
     background: var(--console-raised);
     border: 1px solid var(--console-line-strong);
-    border-radius: var(--console-radius-sm);
+    border-radius: 0;
     color: var(--console-ink);
 }
 
@@ -4007,7 +4007,7 @@ body.console-find .marker-docked {
     height: 30px;
     background: var(--console-raised);
     border: 1px solid var(--console-line);
-    border-radius: var(--console-radius-sm);
+    border-radius: 0;
 }
 
 .share-link-quick:hover,
@@ -4020,7 +4020,7 @@ body.console-find .marker-docked {
     width: 22px;
     height: 22px;
     padding: 2px;
-    border-radius: 4px;
+    border-radius: 0;
 }
 
 .share-links {
@@ -4053,7 +4053,7 @@ body.console-find .marker-docked {
     padding: 2px 8px;
     background: var(--console-raised);
     border: 1px solid var(--console-line);
-    border-radius: 999px;
+    border-radius: 0;
     color: var(--console-ink-2);
     font: inherit;
     font-size: 11px;
@@ -4100,7 +4100,7 @@ body.console-find .marker-docked {
     box-sizing: border-box;
     padding: 3px;
     background: #fff;
-    border-radius: 6px;
+    border-radius: 0;
     object-fit: contain;
     flex-shrink: 0;
 }
@@ -4137,7 +4137,7 @@ body.console-find .marker-docked {
     align-items: center;
     gap: 10px;
     padding: 6px;
-    border-radius: var(--console-radius-sm);
+    border-radius: 0;
     color: var(--console-ink);
     text-decoration: none;
 }
@@ -4224,7 +4224,7 @@ body.console-find .marker-docked {
     max-height: none;
     background: var(--console-surface);
     border: 1px solid var(--console-line);
-    border-radius: var(--console-radius);
+    border-radius: 0;
     box-shadow: var(--console-shadow);
 }
 
@@ -4298,7 +4298,7 @@ body.console-find .marker-docked {
     align-items: center;
     gap: 5px;
     padding: 4px 8px;
-    border-radius: 6px;
+    border-radius: 0;
     color: var(--console-ink-3);
     text-decoration: none;
 }
@@ -4328,7 +4328,7 @@ body.console-find .marker-docked {
     padding: 0;
     background: none;
     border: none;
-    border-radius: 6px;
+    border-radius: 0;
     color: var(--console-ink-3);
     font-size: 14px;
     cursor: pointer;
@@ -4356,7 +4356,7 @@ body.console-find .marker-docked {
     height: 100%;
     background: #fff;
     border: none;
-    border-radius: 0 0 var(--console-radius) var(--console-radius);
+    border-radius: 0;
 }
 
 .place-fix-dialog #place-tabpanel-osm-help {
@@ -4392,7 +4392,7 @@ body.console-find .marker-docked {
     padding: 8px 10px 8px 30px;
     background: var(--console-raised);
     border: 1px solid var(--console-line);
-    border-radius: var(--console-radius-sm);
+    border-radius: 0;
     list-style: decimal;
 }
 
@@ -4413,7 +4413,7 @@ body.console-find .marker-docked {
 
 .place-fix-dialog code {
     padding: 0 4px;
-    border-radius: 4px;
+    border-radius: 0;
     background: var(--console-hover);
     color: var(--console-ink);
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
@@ -4424,7 +4424,7 @@ body.console-find .marker-docked {
     padding: 4px;
     background: var(--console-raised);
     border: 1px solid var(--console-line);
-    border-radius: var(--console-radius-sm);
+    border-radius: 0;
 }
 
 .place-fix-links .place-row {
@@ -4445,7 +4445,7 @@ body.console-find .marker-docked {
     align-items: center;
     gap: 10px;
     padding: 7px 6px;
-    border-radius: var(--console-radius-sm);
+    border-radius: 0;
     color: var(--console-ink);
     font-size: 13px;
     text-decoration: none;
@@ -4590,7 +4590,7 @@ body.console-find .marker-docked {
     padding: 0;
     background: var(--console-raised);
     border: 1px solid var(--console-line-strong);
-    border-radius: var(--console-radius-sm);
+    border-radius: 0;
     color: var(--console-ink);
     cursor: pointer;
 }
@@ -4638,7 +4638,7 @@ body.console-find .marker-docked {
     padding: 6px;
     background: transparent;
     border: none;
-    border-radius: var(--console-radius-sm);
+    border-radius: 0;
     color: var(--console-ink-2);
     font-size: 12.5px;
     text-align: left;
@@ -4722,7 +4722,7 @@ body.console-find .marker-docked {
     flex-shrink: 0;
     width: 26px;
     height: 15px;
-    border-radius: 999px;
+    border-radius: 0;
     background: var(--console-line);
     transition: background 0.15s;
 }
@@ -4734,7 +4734,7 @@ body.console-find .marker-docked {
     left: 2px;
     width: 11px;
     height: 11px;
-    border-radius: 50%;
+    border-radius: 0;
     background: var(--console-surface);
     transition: transform 0.15s;
 }
@@ -4773,7 +4773,7 @@ body.console-find .marker-docked {
     padding: 2px 4px;
     background: var(--console-raised);
     border: 1px solid var(--console-line);
-    border-radius: var(--console-radius-sm);
+    border-radius: 0;
     color: var(--console-ink);
     font: inherit;
 }
@@ -4798,7 +4798,7 @@ body.console-find .marker-docked {
     padding: 2px;
     gap: 2px;
     border: 1px solid var(--console-line);
-    border-radius: var(--console-radius-sm);
+    border-radius: 0;
 }
 
 .place-segments .place-segment {
@@ -4806,7 +4806,7 @@ body.console-find .marker-docked {
     padding: 3px 4px;
     background: none;
     border: none;
-    border-radius: 6px;
+    border-radius: 0;
     box-shadow: none;
     color: var(--console-ink-2);
     font: inherit;
@@ -4935,7 +4935,7 @@ body.console-find .marker-docked {
     padding: 4px;
     background: none;
     border: none;
-    border-radius: 6px;
+    border-radius: 0;
     color: var(--console-ink-3);
     font-size: 12px;
     cursor: pointer;
@@ -4958,7 +4958,7 @@ body.console-find .marker-docked {
 .geolocation-error-dialog::part(panel) {
     background: var(--console-surface);
     border: 1px solid var(--console-line);
-    border-radius: var(--console-radius);
+    border-radius: 0;
     box-shadow: var(--console-shadow);
 }
 
@@ -5015,7 +5015,7 @@ body.console-find .marker-docked {
     list-style: decimal;
     background: var(--console-raised);
     border: 1px solid var(--console-line);
-    border-radius: var(--console-radius-sm);
+    border-radius: 0;
 }
 
 .geolocation-error-steps li + li {
@@ -5029,7 +5029,7 @@ body.console-find .marker-docked {
     gap: 6px;
     margin-left: -8px;
     padding: 4px 8px;
-    border-radius: 6px;
+    border-radius: 0;
     color: var(--console-blue);
     text-decoration: none;
 }
@@ -5054,7 +5054,7 @@ body.console-find .marker-docked {
     padding: 6px 16px;
     background: var(--console-amber);
     border: none;
-    border-radius: var(--console-radius-sm);
+    border-radius: 0;
     color: var(--console-amber-ink);
     font-size: 13px;
     font-weight: 600;
@@ -5072,7 +5072,7 @@ body.console-find .marker-docked {
     margin: -4px 12px 12px;
     padding: 6px 12px;
     border: 1px solid var(--console-line);
-    border-radius: 10px;
+    border-radius: 0;
     background: var(--console-raised);
 }
 
