@@ -48,7 +48,7 @@ export class FeatureDisplayRenderer {
         let html = `
             <div class="feature-item-container" data-layer-id="${layerConfig.id}" data-feature-id="${featureId}" style="
                 background: #334155;
-                border-radius: 4px;
+                border-radius: 0;
                 margin-bottom: 4px;
                 overflow: hidden;
             ">

@@ -496,22 +496,22 @@ function injectStyles() {
     if (document.getElementById(STYLESHEET_ID)) return;
     document.head.appendChild(el('style', null, { id: STYLESHEET_ID, textContent: `
         .sym-root { margin-top: 6px; }
-        .sym-tabs { display: flex; gap: 2px; background: #1f2937; border: 0; border-radius: 4px; padding: 2px; }
-        .sym-tab { flex: 1; font-size: 11px; color: #9ca3af; background: transparent; border: 0; border-radius: 4px; padding: 3px 6px; cursor: pointer; }
+        .sym-tabs { display: flex; gap: 2px; background: #1f2937; border: 0; border-radius: 0; padding: 2px; }
+        .sym-tab { flex: 1; font-size: 11px; color: #9ca3af; background: transparent; border: 0; border-radius: 0; padding: 3px 6px; cursor: pointer; }
         .sym-tab:hover { color: #fff; }
         .sym-tab-active { background: #2563eb; color: #fff; }
         .sym-body { margin-top: 8px; }
         .sym-bar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px; margin: 6px 0; }
         .sym-field { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
         .sym-label { font-size: 10px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: #9ca3af; }
-        .sym-input { background: #1f2937; border: 1px solid transparent; color: #f3f4f6; border-radius: 4px; padding: 3px 6px; font-size: 12px; min-width: 0; }
+        .sym-input { background: #1f2937; border: 1px solid transparent; color: #f3f4f6; border-radius: 0; padding: 3px 6px; font-size: 12px; min-width: 0; }
         .sym-input:focus { outline: none; border-color: #3b82f6; }
         .sym-input:disabled { color: #9ca3af; }
         .sym-number { width: 72px; }
         .sym-grow { flex: 1; width: auto; }
         .sym-swatch { flex-shrink: 0; }
-        .sym-swatch::part(trigger) { width: 28px; height: 24px; border-radius: 5px; }
-        .sym-btn { font-size: 11px; color: #d1d5db; background: #1f2937; border: 1px solid #374151; border-radius: 5px; padding: 3px 8px; cursor: pointer; }
+        .sym-swatch::part(trigger) { width: 28px; height: 24px; border-radius: 0; }
+        .sym-btn { font-size: 11px; color: #d1d5db; background: #1f2937; border: 1px solid #374151; border-radius: 0; padding: 3px 8px; cursor: pointer; }
         .sym-btn:hover { color: #fff; border-color: #6b7280; }
         .sym-list { display: flex; flex-direction: column; gap: 4px; margin: 6px 0; max-height: 260px; overflow-y: auto; }
         .sym-row { display: flex; align-items: center; gap: 6px; }

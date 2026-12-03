@@ -163,7 +163,7 @@ sl-dropdown::part(panel) {
     background: #1f2937;
     border: 1px solid #374151;
     box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
-    border-radius: 8px;
+    border-radius: 0;
     overflow: hidden;
 }
 
@@ -343,7 +343,7 @@ sl-menu-item.config-layer-item::part(base) {
     min-height: 48px;
     padding: 0.75rem 1rem;
     margin: 2px 0;
-    border-radius: 6px;
+    border-radius: 0;
 }
 
 /* Icon styling for config layer items */

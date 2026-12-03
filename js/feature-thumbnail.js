@@ -241,7 +241,7 @@ function pointMarker(size, lngLat, project) {
 function shell(size) {
     const box = document.createElement('div');
     box.className = 'feature-thumbnail';
-    box.style.cssText = `width:${size}px;height:${size}px;border-radius:0;overflow:hidden;position:relative;flex:none;background:#fff;`;
+    box.style.cssText = `width:${size}px;height:${size}px;border-radius: 0;overflow:hidden;position:relative;flex:none;background:#fff;`;
     return box;
 }
 

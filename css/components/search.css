@@ -8,7 +8,7 @@ mapbox-search-box {
 /* Best-effort styling for search box (limited by shadow DOM) */
 mapbox-search-box::part(input) {
     height: 40px;
-    border-radius: 0.5rem;
+    border-radius: 0;
     background: #1f2937;
     border: 1px solid #374151;
     color: white;

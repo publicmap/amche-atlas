@@ -87,7 +87,7 @@ function legendHTML(legendImage) {
     const body = entries.map(entry => (isLegendHtml(entry)
         ? legendHtmlElement(entry).outerHTML
         : /\.pdf(\?|$)/i.test(entry) ? '' : `<img src="${escapeHtml(entry)}" alt="Legend" style="display:block;max-width:100%;height:auto;">`)).join('');
-    return body ? `<div class="gee-app-legend" style="margin:4px 6px 6px;padding:6px 8px;border-radius:4px;background:#fff;color:#111;">${body}</div>` : '';
+    return body ? `<div class="gee-app-legend" style="margin:4px 6px 6px;padding:6px 8px;border-radius: 0;background:#fff;color:#111;">${body}</div>` : '';
 }
 
 export function buildGeeAppInspectionHTML(blocks, legendImage = null) {

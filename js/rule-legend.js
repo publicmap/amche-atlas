@@ -111,7 +111,7 @@ export function generateRuleLegend(layer, { onPreview } = {}) {
             row.addEventListener('mouseleave', hide);
             row.addEventListener('blur', hide);
         }
-        row.style.cssText = 'display:flex;align-items:center;gap:12px;padding:5px 4px;border-radius:4px;';
+        row.style.cssText = 'display:flex;align-items:center;gap:12px;padding:5px 4px;border-radius: 0;';
 
         const symbol = renderRuleSymbol(item.row, 30);
         const body = document.createElement('div');

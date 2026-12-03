@@ -1,7 +1,7 @@
 const STYLE_ID = 'external-data-card-style';
 
 const CSS = `
-.ext-data { margin: 6px 0 4px; border: 1px solid rgba(96,165,250,0.35); border-left: 3px solid #3b82f6; border-radius: 4px; background: rgba(59,130,246,0.07); overflow: hidden; }
+.ext-data { margin: 6px 0 4px; border: 1px solid rgba(96,165,250,0.35); border-left: 3px solid #3b82f6; border-radius: 0; background: rgba(59,130,246,0.07); overflow: hidden; }
 .ext-data-header { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 6px; padding: 2px 6px; line-height: 1.1; background: rgba(59,130,246,0.14); border-bottom: 1px solid rgba(96,165,250,0.25); font-size: 9px; font-weight: 600; color: #93c5fd; }
 .ext-data-header sl-icon { font-size: 10px; flex-shrink: 0; display: block; }
 .ext-data-title { line-height: 1.1; text-transform: uppercase; letter-spacing: 0.05em; font-size: 8px; color: #93c5fd; }

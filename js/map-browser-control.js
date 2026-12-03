@@ -98,7 +98,7 @@ export class MapBrowserControl {
             background: var(--console-surface, #111827);
             overflow: hidden;
             border: 1px solid var(--console-line-strong, rgba(255, 255, 255, 0.26));
-            border-radius: var(--console-radius, 12px);
+            border-radius: 0;
             box-shadow: var(--console-shadow, 0 6px 22px rgba(0, 0, 0, 0.5));
             pointer-events: auto;
         `;
@@ -134,7 +134,7 @@ export class MapBrowserControl {
             height: 40px;
             border: 4px solid #374151;
             border-top-color: #3b82f6;
-            border-radius: 50%;
+            border-radius: 0;
             animation: spin 1s linear infinite;
         `;
 
@@ -145,7 +145,7 @@ export class MapBrowserControl {
         const cancelButton = document.createElement('button');
         cancelButton.type = 'button';
         cancelButton.textContent = 'Cancel';
-        cancelButton.style.cssText = 'color: #d1d5db; background: #374151; border: none; border-radius: 4px; padding: 6px 14px; font-size: 13px; cursor: pointer;';
+        cancelButton.style.cssText = 'color: #d1d5db; background: #374151; border: none; border-radius: 0; padding: 6px 14px; font-size: 13px; cursor: pointer;';
         cancelButton.addEventListener('click', () => this.closeBrowser());
 
         this._loadingOverlay.appendChild(spinner);

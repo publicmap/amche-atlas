@@ -536,7 +536,7 @@ export class LayerStyleControl {
             width: 100%;
             padding: 6px;
             border: 1px solid #d1d5db;
-            border-radius: 3px;
+            border-radius: 0;
             font-size: 10px;
             font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', 'Consolas', monospace;
             resize: vertical;
@@ -675,7 +675,7 @@ export class LayerStyleControl {
             flex: 1;
             padding: 4px 6px;
             border: 1px solid #d1d5db;
-            border-radius: 3px;
+            border-radius: 0;
             font-size: 11px;
             font-family: monospace;
         `;
@@ -687,7 +687,7 @@ export class LayerStyleControl {
             width: 32px;
             height: 24px;
             border: 1px solid #d1d5db;
-            border-radius: 3px;
+            border-radius: 0;
             cursor: pointer;
             padding: 0;
         `;
@@ -747,7 +747,7 @@ export class LayerStyleControl {
             flex: 1;
             padding: 4px 6px;
             border: 1px solid #d1d5db;
-            border-radius: 3px;
+            border-radius: 0;
             font-size: 11px;
         `;
 
@@ -774,7 +774,7 @@ export class LayerStyleControl {
             width: 100%;
             padding: 4px 6px;
             border: 1px solid #d1d5db;
-            border-radius: 3px;
+            border-radius: 0;
             font-size: 11px;
             font-family: monospace;
         `;

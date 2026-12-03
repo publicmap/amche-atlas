@@ -132,7 +132,7 @@ export class StreetviewControl {
             max-width: calc(100% - 16px);
             max-height: calc(100% - 16px);
             background: #111827;
-            border-radius: 8px;
+            border-radius: 0;
             box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
             z-index: 1000;
             overflow: hidden;

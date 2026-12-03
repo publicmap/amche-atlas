@@ -14,7 +14,7 @@
     background: linear-gradient(45deg, #3b82f6, #1d4ed8);
     color: white;
     padding: 2px 8px;
-    border-radius: 12px;
+    border-radius: 0;
     margin-left: 8px;
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
     opacity: 0.9;
@@ -47,7 +47,7 @@
     margin: 0;
     background: transparent;
     border: none;
-    border-radius: 3px;
+    border-radius: 0;
     color: #f3f4f6;
     font-size: 0.625rem;
     font-weight: 600;
@@ -95,7 +95,7 @@
     overflow-y: auto;
     background: #111827;
     border: 1px solid #374151;
-    border-radius: 6px;
+    border-radius: 0;
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
     z-index: 10000;
     padding: 4px 0;
@@ -149,7 +149,7 @@
     font-weight: 700;
     color: #9ca3af;
     background: #1f2937;
-    border-radius: 3px;
+    border-radius: 0;
     padding: 1px 5px;
 }
 
@@ -216,7 +216,7 @@
     margin: 0;
     background: transparent;
     border: none;
-    border-radius: 3px;
+    border-radius: 0;
     color: #f3f4f6;
     font-size: 0.75rem;
     cursor: pointer;
@@ -242,7 +242,7 @@
     padding: 0;
     background: #111827;
     border: 1px solid rgba(255, 255, 255, 0.14);
-    border-radius: 12px;
+    border-radius: 0;
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
     color: #fff;
 }
@@ -315,7 +315,7 @@
     text-align: left;
     background: rgba(255, 255, 255, 0.04);
     border: 1px solid rgba(255, 255, 255, 0.14);
-    border-radius: 8px;
+    border-radius: 0;
     color: #d1d5db;
     font-size: 13px;
     cursor: pointer;
@@ -365,7 +365,7 @@
     padding: 0.625rem 0.75rem;
     background: transparent;
     border: none;
-    border-radius: 0.375rem;
+    border-radius: 0;
     color: #f9fafb;
     font: inherit;
     text-align: left;
@@ -441,7 +441,7 @@
     width: 14px;
     height: 14px;
     box-sizing: border-box;
-    border-radius: 3px;
+    border-radius: 0;
     font-size: 0.5625rem;
     font-weight: 700;
     line-height: 1;
@@ -481,7 +481,7 @@
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     background: #1f2937;
     border: 1px solid #374151;
-    border-radius: 3px;
+    border-radius: 0;
     color: #d1d5db;
 }
 
@@ -534,7 +534,7 @@
     height: 22px;
     padding: 0;
     border: none;
-    border-radius: 4px;
+    border-radius: 0;
     background: transparent;
     color: #6b7280;
     cursor: pointer;
@@ -594,7 +594,7 @@
 }
 
 .map-scale-control .map-orientation-btn {
-    border-radius: 4px !important;
+    border-radius: 0 !important;
     box-shadow: none;
     background-color: transparent !important;
 }
@@ -631,7 +631,7 @@
 .map-scale-control > .map-orientation-control {
     display: flex;
     align-items: center;
-    border-radius: 4px;
+    border-radius: 0;
     background-color: rgba(17, 24, 39, 0.88);
     color: var(--console-ink);
 }
@@ -680,7 +680,7 @@
     justify-content: center;
     padding: 0;
     border: none !important;
-    border-radius: 4px !important;
+    border-radius: 0 !important;
     box-shadow: none;
     background-color: transparent !important;
     color: var(--console-ink-2);
@@ -725,7 +725,7 @@
     line-height: 1;
     padding: 2px 4px;
     border: none;
-    border-radius: 3px;
+    border-radius: 0;
     color: inherit;
     background: transparent;
     font-variant-numeric: tabular-nums;
@@ -809,7 +809,7 @@
     padding: 4px;
     background: var(--console-surface);
     border: 1px solid var(--console-line-strong);
-    border-radius: var(--console-radius-sm);
+    border-radius: 0;
     box-shadow: var(--console-shadow);
 }
 
@@ -824,7 +824,7 @@
     line-height: 1.2;
     padding: 4px 8px;
     border: none;
-    border-radius: 6px;
+    border-radius: 0;
     background: transparent;
     color: var(--console-ink);
     font-size: 12px;
@@ -921,13 +921,13 @@
     bottom: 0;
     z-index: 2;
     padding: 4px;
-    border-radius: 6px;
+    border-radius: 0;
     background: var(--console-surface);
     box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
 }
 
 .map-orientation-control.map-orientation-control--expanded .map-orientation-btn {
-    border-radius: 50% !important;
+    border-radius: 0 !important;
 }
 
 .map-orientation-control--expanded .map-orientation-pitch {
@@ -957,7 +957,7 @@
     justify-content: center;
     padding: 0;
     border: none;
-    border-radius: 3px;
+    border-radius: 0;
     background: transparent;
     color: var(--console-ink);
     cursor: pointer;
@@ -972,7 +972,7 @@
     flex: 1;
     width: 2px;
     min-height: 24px;
-    border-radius: 1px;
+    border-radius: 0;
     background: #6b7280;
 }
 
@@ -1010,7 +1010,7 @@
     bottom: calc(var(--pos, 0) * 100%);
     width: 10px;
     height: 3px;
-    border-radius: 1.5px;
+    border-radius: 0;
     background: #ffffff;
     transform: translate(-50%, 50%);
     cursor: ns-resize;
@@ -1026,7 +1026,7 @@
     width: calc(var(--compass-btn) * 0.62);
     height: calc(var(--compass-btn) * 0.62);
     margin: calc(var(--compass-btn) * -0.31) 0 0 calc(var(--compass-btn) * -0.31);
-    border-radius: 50%;
+    border-radius: 0;
     pointer-events: none;
 }
 
@@ -1035,7 +1035,7 @@
     top: 0;
     width: 14px;
     height: 14px;
-    border-radius: 50%;
+    border-radius: 0;
     transform: translate(-50%, -50%);
     pointer-events: auto;
     cursor: grab;
@@ -1186,7 +1186,7 @@ mapbox-search-listbox {
     pointer-events: auto;
     background: #111827;
     border: 1px solid #374151;
-    border-radius: 0.5rem;
+    border-radius: 0;
     padding: 0.5rem;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
 }
@@ -1245,7 +1245,7 @@ mapbox-search-listbox {
     min-height: 36px;
     padding: 0.375rem 0.75rem;
     border: 1px solid #374151;
-    border-radius: 0.375rem;
+    border-radius: 0;
     background: #1f2937;
     color: #9ca3af;
     font-size: 0.875rem;
@@ -1277,7 +1277,7 @@ mapbox-search-listbox {
 .cadastral-picker-drawer::part(panel) {
     width: 100%;
     max-width: 100%;
-    border-radius: 0.75rem 0.75rem 0 0;
+    border-radius: 0;
     border-right: 0;
     background: #111827;
     color: #f3f4f6;
@@ -1409,7 +1409,7 @@ mapbox-search-box::part(input) {
     height: 36px !important;
     min-height: 36px !important;
     font-size: 0.875rem !important;
-    border-radius: 0.375rem !important;
+    border-radius: 0 !important;
     border: 1px solid #374151 !important;
     background: #1f2937 !important;
     color: white !important;
@@ -1444,7 +1444,7 @@ mapbox-search-box::part(input)::placeholder {
 button {
     background: hsl(0, 0%, 12%);
     border: 1px solid #f4cb0087;
-    border-radius: 6px;
+    border-radius: 0;
     padding: 8px 16px;
     font-size: 14px;
     font-weight: 500;
@@ -1588,7 +1588,7 @@ button.large {
 /* Add new styles for the opacity control */
 .opacity-control {
     background: white;
-    border-radius: 4px;
+    border-radius: 0;
     box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.1);
     margin-bottom: 1px !important;
     padding: 8px;
@@ -1600,7 +1600,7 @@ button.large {
     cursor: pointer;
     font-weight: 500;
     padding: 6px 12px;
-    border-radius: 4px;
+    border-radius: 0;
     transition: all 0.2s ease;
     width: 100%;
     text-align: left;
@@ -1669,13 +1669,13 @@ button.large {
     /* Reduce gap between controls */
     border-top: 1px solid #e5e5e5;
     /* Add separator */
-    border-radius: 0 0 4px 4px;
+    border-radius: 0;
     /* Round only bottom corners */
 }
 
 /* Style first control's bottom corners when second control is present */
 .mapboxgl-ctrl.opacity-control:has(+ .mapboxgl-ctrl.opacity-control) {
-    border-radius: 4px 4px 0 0;
+    border-radius: 0;
     /* Round only top corners */
     margin-bottom: 0;
 }
@@ -1751,7 +1751,7 @@ body {
     width: max-content;
     background: rgba(31, 41, 55, 0.9);
     color: #fff;
-    border-radius: 6px;
+    border-radius: 0;
     padding: 8px 10px 8px 14px;
     font-size: 13px;
     line-height: 1.4;
@@ -1778,7 +1778,7 @@ body {
 .map-context-message__action {
     display: inline-block;
     border: 1px solid rgba(255, 255, 255, 0.5);
-    border-radius: 4px;
+    border-radius: 0;
     background: rgba(255, 255, 255, 0.12);
     color: inherit;
     font: inherit;
@@ -1820,7 +1820,7 @@ body {
     min-width: 220px;
     background: var(--console-surface);
     border: 1px solid var(--console-line-strong);
-    border-radius: var(--console-radius);
+    border-radius: 0;
     box-shadow: var(--console-shadow);
     padding: 6px;
 }
@@ -1843,7 +1843,7 @@ body {
     font-size: 13.5px;
     text-align: left;
     padding: 8px 10px;
-    border-radius: var(--console-radius-sm);
+    border-radius: 0;
     cursor: pointer;
 }
 
@@ -1858,7 +1858,7 @@ body {
     height: 15px;
     object-fit: contain;
     flex-shrink: 0;
-    border-radius: 2px;
+    border-radius: 0;
 }
 
 .shortcut-menu-item span {
@@ -2093,7 +2093,7 @@ body {
     height: 20px;
     padding: 0;
     border: none;
-    border-radius: 4px;
+    border-radius: 0;
     background: transparent;
     color: #6b7280;
     cursor: pointer;
@@ -2126,7 +2126,7 @@ body {
     z-index: 1150;
     background: #1f2937;
     border: 1px solid #374151;
-    border-radius: 8px;
+    border-radius: 0;
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
     padding: 4px;
     max-height: 280px;
@@ -2193,7 +2193,7 @@ body {
     padding: 4px;
     background: #ffffff;
     border: 1px solid #374151;
-    border-radius: 4px;
+    border-radius: 0;
     line-height: 0;
     cursor: pointer;
     transition: border-color 0.15s;
@@ -2216,7 +2216,7 @@ body {
     width: 100%;
     background: #111827;
     border: 1px solid #374151;
-    border-radius: 4px;
+    border-radius: 0;
     padding: 6px 8px;
     color: #d1d5db;
     font-family: monospace;
@@ -2236,7 +2236,7 @@ body {
     gap: 6px;
     background: #374151;
     border: none;
-    border-radius: 4px;
+    border-radius: 0;
     color: #f3f4f6;
     font-size: 12px;
     padding: 6px 8px;
@@ -2278,7 +2278,7 @@ body {
     justify-content: center;
     background: rgba(255, 255, 255, 0.1);
     border: 2px solid rgba(255, 255, 255, 0.3);
-    border-radius: 50%;
+    border-radius: 0;
     color: #ffffff;
     font-size: 28px;
     line-height: 1;
@@ -2304,7 +2304,7 @@ body {
 .share-modal-qr {
     background: #ffffff;
     padding: 12px;
-    border-radius: 8px;
+    border-radius: 0;
     line-height: 0;
 }
 
@@ -2329,7 +2329,7 @@ body {
     gap: 6px;
     background: #374151;
     border: none;
-    border-radius: 6px;
+    border-radius: 0;
     color: #f3f4f6;
     font-size: 13px;
     padding: 8px 14px;
@@ -2368,7 +2368,7 @@ body {
     align-items: center;
     gap: 10px;
     background: #1f2937;
-    border-radius: 6px;
+    border-radius: 0;
     padding: 6px 8px;
 }
 
@@ -2384,7 +2384,7 @@ body {
     min-width: 0;
     background: #111827;
     border: 1px solid #374151;
-    border-radius: 4px;
+    border-radius: 0;
     padding: 4px 6px;
     color: #f3f4f6;
     font-family: monospace;
@@ -2628,7 +2628,7 @@ main {
     border: none;
     cursor: pointer;
     padding: 6px 10px;
-    border-radius: 4px;
+    border-radius: 0;
     font-size: 12px;
     color: #333;
     transition: background-color 0.2s;
@@ -2713,7 +2713,7 @@ main {
    handles and tools siblings inside these two controls make their button
    neither; take the group's radius on every corner instead. */
 .map-orientation-btn {
-    border-radius: inherit !important;
+    border-radius: 0 !important;
 }
 
 /* Compass needle: Mapbox's default north arrow is #333, which is invisible
@@ -2778,7 +2778,7 @@ main {
     transition: all 0.3s ease;
     position: relative;
     border-left: 3px solid transparent;
-    border-radius: 4px;
+    border-radius: 0;
     margin-bottom: 8px;
 }
 
@@ -2797,7 +2797,7 @@ main {
     align-items: center;
     position: relative;
     min-height: 48px;
-    border-radius: 15px;
+    border-radius: 0;
     overflow: hidden;
     margin-bottom: 8px;
 }
@@ -2811,7 +2811,7 @@ main {
     width: 16px;
     height: 16px;
     border: 1px solid #ffffff;
-    border-radius: 3px;
+    border-radius: 0;
     position: relative;
     cursor: pointer;
     background-color: #e1e1e1;
@@ -2888,7 +2888,7 @@ header h1 {
 .mapboxgl-popup-content {
     padding: 0;
     border: 1px solid #ccc;
-    border-radius: 2px;
+    border-radius: 0;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
     background: white;
     position: relative;
@@ -2930,13 +2930,13 @@ header h1 {
     color: black;
     padding: 4px 8px;
     font-size: 12px;
-    border-radius: 2px;
+    border-radius: 0;
 }
 
 /* Consolidated hover popup styles */
 .consolidated-hover-popup .mapboxgl-popup-content {
     background: white;
-    border-radius: 4px;
+    border-radius: 0;
     box-shadow: 0 2px 12px rgba(0, 0, 0, 0.15);
     max-width: 250px;
     overflow: hidden;
@@ -2985,7 +2985,7 @@ header h1 {
 
 .consolidated-popup::-webkit-scrollbar-thumb {
     background-color: rgba(0, 0, 0, 0.2);
-    border-radius: 2px;
+    border-radius: 0;
 }
 
 .consolidated-popup .text-xs {
@@ -3013,7 +3013,7 @@ header h1 {
 .click-popup .mapboxgl-popup-content {
     background: #111827;
     border: 1px solid #374151;
-    border-radius: 8px;
+    border-radius: 0;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
     color: #f3f4f6;
     min-width: 250px;
@@ -3098,7 +3098,7 @@ header h1 {
     max-width: 100%;
     height: auto;
     margin-top: 0.5rem;
-    border-radius: 4px;
+    border-radius: 0;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
 }
 
@@ -3113,7 +3113,7 @@ header h1 {
 
 .legend-content::-webkit-scrollbar-thumb {
     background-color: rgba(0, 0, 0, 0.2);
-    border-radius: 3px;
+    border-radius: 0;
 }
 
 /* When legend is hidden */
@@ -3147,7 +3147,7 @@ header h1 {
 .legend-modal-content {
     background: white;
     padding: 1rem;
-    border-radius: 8px;
+    border-radius: 0;
     position: relative;
     max-width: 90vw;
     max-height: 90vh;
@@ -3167,7 +3167,7 @@ header h1 {
     right: 0.5rem;
     width: 2rem;
     height: 2rem;
-    border-radius: 50%;
+    border-radius: 0;
     background: white;
     border: none;
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
@@ -3226,7 +3226,7 @@ button.opacity-toggle {
     margin-left: auto !important;
     width: 20px !important;
     height: 20px !important;
-    border-radius: 50% !important;
+    border-radius: 0 !important;
     padding: 0 !important;
     border: 2px solid #ddd !important;
     cursor: pointer !important;
@@ -3314,12 +3314,12 @@ sl-details.map-controls-group::part(summary-icon) {
 
 .fog-settings-content::-webkit-scrollbar-track {
     background: #f1f1f1;
-    border-radius: 3px;
+    border-radius: 0;
 }
 
 .fog-settings-content::-webkit-scrollbar-thumb {
     background: #888;
-    border-radius: 3px;
+    border-radius: 0;
 }
 
 .fog-settings-content::-webkit-scrollbar-thumb:hover {
@@ -3339,7 +3339,7 @@ sl-details.map-controls-group::part(summary-icon) {
 /* Style the terrain settings sections */
 .terrain-settings-section {
     background: rgba(255, 255, 255, 0.8);
-    border-radius: 4px;
+    border-radius: 0;
     padding: 12px;
     margin-bottom: 12px;
 }
@@ -3351,12 +3351,12 @@ sl-details.map-controls-group::part(summary-icon) {
 
 .terrain-control-container::-webkit-scrollbar-track {
     background: #f1f1f1;
-    border-radius: 3px;
+    border-radius: 0;
 }
 
 .terrain-control-container::-webkit-scrollbar-thumb {
     background: #888;
-    border-radius: 3px;
+    border-radius: 0;
 }
 
 .terrain-control-container::-webkit-scrollbar-thumb:hover {
@@ -3371,7 +3371,7 @@ sl-details.map-controls-group::part(summary-icon) {
 /* Style the fog settings checkbox area */
 .terrain-control-container label.flex.items-center {
     padding: 8px;
-    border-radius: 4px;
+    border-radius: 0;
     background: rgba(255, 255, 255, 0.8);
     margin-bottom: 8px;
 }
@@ -3396,7 +3396,7 @@ sl-details.map-controls-group::part(summary-icon) {
     background-color: #4CAF50;
     color: white;
     padding: 12px 24px;
-    border-radius: 4px;
+    border-radius: 0;
     z-index: 1000;
     opacity: 0;
     transform: translateY(20px);
@@ -3439,7 +3439,7 @@ sl-details.map-controls-group::part(summary-icon) {
     font-size: 12px;
     color: #777;
     margin-top: 8px;
-    border-radius: 4px;
+    border-radius: 0;
 }
 
 a:not(header a) {
@@ -3455,7 +3455,7 @@ a:hover {
     background: rgba(255, 255, 255, 0.9);
     padding: 12px;
     margin-bottom: 16px;
-    border-radius: 4px;
+    border-radius: 0;
     border-bottom: 1px solid rgba(0, 0, 0, 0.1);
 }
 
@@ -3503,7 +3503,7 @@ a:hover {
     color: #ffffff;
     background: rgba(255, 255, 255, 0.1);
     border: 1px solid rgba(255, 255, 255, 0.2);
-    border-radius: 8px;
+    border-radius: 0;
     transition: all 0.2s ease;
     cursor: pointer;
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
@@ -3637,7 +3637,7 @@ sl-drawer:not(.cadastral-picker-drawer) sl-details::part(content) {
     bottom: 0;
     background-color: #aaa;
     transition: .3s;
-    border-radius: 34px;
+    border-radius: 0;
     box-shadow: inset 0 0 3px rgba(0, 0, 0, 0.2);
 }
 
@@ -3650,7 +3650,7 @@ sl-drawer:not(.cadastral-picker-drawer) sl-details::part(content) {
     bottom: 2px;
     background-color: white;
     transition: .3s;
-    border-radius: 50%;
+    border-radius: 0;
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
 }
 
@@ -3918,7 +3918,7 @@ input:checked+.toggle-slider:before {
     background: #111827;
     color: #f9fafb;
     padding: 8px;
-    border-radius: 4px;
+    border-radius: 0;
 }
 
 .layer-settings-content .tilejson-content {
@@ -4019,7 +4019,7 @@ input:checked+.toggle-slider:before {
     color: #d1d5db;
     background: #111827;
     padding: 0.375rem;
-    border-radius: 2px;
+    border-radius: 0;
     max-height: 100px;
     overflow-y: auto;
 }
@@ -4063,7 +4063,7 @@ input:checked+.toggle-slider:before {
 
 .vector-legend .legend-container::-webkit-scrollbar-thumb {
     background-color: rgba(0, 0, 0, 0.2);
-    border-radius: 3px;
+    border-radius: 0;
 }
 
 .vector-legend .legend-items {
@@ -4281,7 +4281,7 @@ sl-dropdown::part(panel) {
     border: 1px solid #374151;
     /* Gray-700 */
     box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
-    border-radius: 8px;
+    border-radius: 0;
     overflow: hidden;
 }
 
@@ -4471,7 +4471,7 @@ sl-menu-item.config-layer-item::part(base) {
     min-height: 48px;
     padding: 0.75rem 1rem;
     margin: 2px 0;
-    border-radius: 6px;
+    border-radius: 0;
 }
 
 /* Icon styling for config layer items */
@@ -4603,7 +4603,7 @@ sl-menu {
 .status-indicator {
     width: 8px;
     height: 8px;
-    border-radius: 50%;
+    border-radius: 0;
     flex-shrink: 0;
 }
 
@@ -4719,7 +4719,7 @@ sl-menu {
     background: linear-gradient(45deg, #22c55e, #16a34a);
     color: white;
     padding: 2px 6px;
-    border-radius: 4px;
+    border-radius: 0;
     font-size: 10px;
     font-weight: bold;
     text-transform: uppercase;
@@ -4769,7 +4769,7 @@ sl-menu {
 .bus-popup-content {
     background: linear-gradient(135deg, rgba(17, 24, 39, 0.98), rgba(31, 41, 55, 0.98));
     border: 1px solid rgba(34, 197, 94, 0.4);
-    border-radius: 8px;
+    border-radius: 0;
     box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
     backdrop-filter: blur(15px);
 }
@@ -4880,7 +4880,7 @@ sl-menu {
     display: inline-flex;
     align-items: center;
     padding: 4px 8px;
-    border-radius: 6px;
+    border-radius: 0;
     font-size: 0.75rem;
     font-weight: bold;
     cursor: pointer;
@@ -5123,7 +5123,7 @@ sl-menu {
 /* Layer action controls styling - Compact */
 .map-feature-control .layer-actions sl-dropdown sl-button::part(base) {
     font-size: 10px;
-    border-radius: 3px;
+    border-radius: 0;
     border: 1px solid rgba(0, 0, 0, 0.1);
     background: transparent;
     color: hsl(210, 2%, 47%);
@@ -5213,13 +5213,13 @@ sl-menu {
 .map-feature-control .features-content::-webkit-scrollbar-thumb,
 .map-feature-control .feature-inspector-table-content::-webkit-scrollbar-thumb {
     background-color: rgba(0, 0, 0, 0.2);
-    border-radius: 2px;
+    border-radius: 0;
 }
 
 /* Legend image styling - Minimal */
 .map-feature-control .legend-details img {
     transition: none;
-    border-radius: 3px;
+    border-radius: 0;
     border: 1px solid rgba(0, 0, 0, 0.1);
 }
 
@@ -5435,7 +5435,7 @@ sl-dialog::part(base) {
 
 sl-dialog::part(panel) {
     /* Document viewer appearance with rounded corners */
-    border-radius: 12px;
+    border-radius: 0;
     overflow: hidden;
     background-color: #374151;
 }
@@ -5479,7 +5479,7 @@ sl-dialog::part(overlay) {
 /* Dark theme for sl-details within dialogs */
 sl-dialog sl-details::part(base) {
     border: 1px solid #4b5563;
-    border-radius: 8px;
+    border-radius: 0;
     background-color: #1f2937;
     margin-bottom: 0.5rem;
 }
@@ -5558,7 +5558,7 @@ sl-dialog code {
     background-color: #1f2937;
     color: #e5e7eb;
     padding: 0.125rem 0.25rem;
-    border-radius: 0.25rem;
+    border-radius: 0;
     font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', 'Consolas', monospace;
 }
 
@@ -5566,7 +5566,7 @@ sl-dialog pre {
     background-color: #1f2937;
     color: #e5e7eb;
     padding: 1rem;
-    border-radius: 0.5rem;
+    border-radius: 0;
     overflow-x: auto;
 }
 
@@ -5603,7 +5603,7 @@ Styles moved from layer-settings.js
     height: auto;
     background-color: hsl(218, 12.30%, 30.40%);
     border: 1px solid #4b5563;
-    border-radius: 8px;
+    border-radius: 0;
 }
 
 .layer-settings-dialog::part(header) {
@@ -5672,7 +5672,7 @@ Styles moved from layer-settings.js
     background-color: #374151;
     color: #f9fafb;
     border: 1px solid #4b5563;
-    border-radius: 4px;
+    border-radius: 0;
     padding: 0.5rem;
 }
 
@@ -5680,7 +5680,7 @@ Styles moved from layer-settings.js
     background-color: #1f2937;
     border: 1px solid #4b5563;
     border-top: none;
-    border-radius: 0 0 4px 4px;
+    border-radius: 0;
     padding: 1rem;
 }
 
@@ -5688,7 +5688,7 @@ Styles moved from layer-settings.js
     background-color: #1f2937 !important;
     color: #f9fafb !important;
     border: 1px solid #4b5563;
-    border-radius: 4px;
+    border-radius: 0;
     padding: 1rem;
 }
 
@@ -5700,7 +5700,7 @@ Styles moved from layer-settings.js
     background-color: #1f2937 !important;
     color: #f9fafb !important;
     border: 1px solid #4b5563;
-    border-radius: 4px;
+    border-radius: 0;
     padding: 1rem;
 }
 
@@ -5708,7 +5708,7 @@ Styles moved from layer-settings.js
     background-color: #1f2937 !important;
     color: #f9fafb !important;
     border: 1px solid #4b5563;
-    border-radius: 8px;
+    border-radius: 0;
 }
 
 .layer-settings-dialog .text-sm {
@@ -5731,7 +5731,7 @@ Styles moved from layer-settings.js
     color: #e5e7eb;
     background-color: #1f2937;
     padding: 1rem;
-    border-radius: 4px;
+    border-radius: 0;
     border: 1px solid #4b5563;
 }
 
@@ -5739,7 +5739,7 @@ Styles moved from layer-settings.js
     background-color: #1f2937;
     color: #e5e7eb;
     padding: 0.125rem 0.25rem;
-    border-radius: 0.25rem;
+    border-radius: 0;
     font-size: 0.875rem;
     font-family: ui-monospace, SFMono-Regular, "SF Mono", Consolas, "Liberation Mono", Menlo, monospace;
 }
@@ -5787,7 +5787,7 @@ Styles moved from layer-settings.js
     background-color: transparent;
     color: #ffbf00;
     border: none;
-    border-radius: 4px;
+    border-radius: 0;
     padding: 4px 10px;
     font-size: 12px;
     font-weight: 600;
@@ -5863,7 +5863,7 @@ Styles moved from layer-settings.js
     background-color: transparent;
     color: #9ca3af;
     border: 1px solid #4b5563;
-    border-radius: 4px;
+    border-radius: 0;
     padding: 2px 8px;
     font-size: 11px;
     font-weight: 500;
@@ -5886,7 +5886,7 @@ Styles moved from layer-settings.js
 .layer-card {
     background: white;
     border: 1px solid #797979;
-    border-radius: 6px;
+    border-radius: 0;
     overflow: hidden;
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
     transition: box-shadow 0.2s ease;
@@ -6010,7 +6010,7 @@ Styles moved from layer-settings.js
 .opacity-panel {
     padding: 12px;
     background: white;
-    border-radius: 4px;
+    border-radius: 0;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
     width: 200px;
     border: 1px solid #e5e7eb;
@@ -6147,7 +6147,7 @@ Styles moved from layer-settings.js
     max-width: 100%;
     height: auto;
     display: block;
-    border-radius: 4px;
+    border-radius: 0;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
 }
 
@@ -6234,7 +6234,7 @@ sl-tab:hover::part(base) {
 .atlas-color-badge {
     width: 12px;
     height: 12px;
-    border-radius: 50%;
+    border-radius: 0;
     display: inline-block;
 }
 
@@ -6319,7 +6319,7 @@ body.map-export-open .map-console {
     right: 0;
     background: white;
     padding: 15px;
-    border-radius: 4px;
+    border-radius: 0;
     box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
     width: 300px !important;
     min-width: 300px !important;
@@ -6339,7 +6339,7 @@ body.map-export-open .map-console {
 .export-panel textarea {
     background: #fff;
     border: 1px solid #ccc;
-    border-radius: 3px;
+    border-radius: 0;
     padding: 4px;
 }
 
@@ -6351,7 +6351,7 @@ body.map-export-open .map-console {
     background: #000000 !important;
     color: white !important;
     border: none !important;
-    border-radius: 4px;
+    border-radius: 0;
     cursor: pointer;
     display: flex !important;
     align-items: center;
@@ -6486,7 +6486,7 @@ body.map-export-open .map-console {
     width: 22px;
     height: 22px;
     border: 2px solid #fff;
-    border-radius: 50%;
+    border-radius: 0;
     background: var(--route-color, #1da1f2);
     box-sizing: border-box;
     color: #fff;
@@ -6501,7 +6501,7 @@ body.map-export-open .map-console {
 
 .selection-popup .mapboxgl-popup-content {
     padding: 0 !important;
-    border-radius: 8px !important;
+    border-radius: 0 !important;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4) !important;
 }
 
@@ -6514,7 +6514,7 @@ body.map-export-open .map-console {
     padding: 12px 42px 12px 14px !important;
     background: rgba(17, 24, 39, 0.95) !important;
     border: 1px solid #374151 !important;
-    border-radius: 8px !important;
+    border-radius: 0 !important;
     box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35) !important;
     color: #f3f4f6 !important;
     max-width: 320px !important;
@@ -6538,7 +6538,7 @@ body.map-export-open .map-console {
     font-size: 18px;
     line-height: 32px;
     color: #9ca3af !important;
-    border-radius: 4px;
+    border-radius: 0;
 }
 
 .search-result-popup .mapboxgl-popup-close-button:hover {
@@ -6578,7 +6578,7 @@ body.map-export-open .map-console {
 
 .selection-popup ::-webkit-scrollbar-thumb {
     background: #475569;
-    border-radius: 3px;
+    border-radius: 0;
 }
 
 .selection-popup ::-webkit-scrollbar-thumb:hover {
@@ -6619,14 +6619,14 @@ body:not(.map-search-active) .cadastral-dropdown {
     padding: 4px 10px 4px 4px;
     max-width: min(280px, 60vw);
     background: rgba(255, 255, 255, 0.95);
-    border-radius: 0 8px 8px 0;
+    border-radius: 0;
     box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
     cursor: default;
 }
 
 .layer-compare-badge-thumb {
     flex: none;
-    border-radius: 5px !important;
+    border-radius: 0 !important;
 }
 
 .layer-compare-badge-text {
@@ -6669,7 +6669,7 @@ body:not(.map-search-active) .cadastral-dropdown {
     flex: none;
     width: 22px;
     height: 22px;
-    border-radius: 6px;
+    border-radius: 0;
     font-size: 14px;
     color: rgba(255, 255, 255, 0.72);
     cursor: pointer;
@@ -6698,7 +6698,7 @@ body:not(.map-search-active) .cadastral-dropdown {
     padding: 8px 10px;
     background: #374151;
     border: 1px solid #4b5563;
-    border-radius: 8px;
+    border-radius: 0;
     cursor: pointer;
     text-align: left;
     transition: background 0.2s, border-color 0.2s;
@@ -6764,4 +6764,13 @@ body:not(.map-search-active) .cadastral-dropdown {
 .selection-marker.marker-docked {
     transform: none !important;
     translate: none !important;
+}
+
+:root {
+    --sl-border-radius-small: 0;
+    --sl-border-radius-medium: 0;
+    --sl-border-radius-large: 0;
+    --sl-border-radius-x-large: 0;
+    --sl-border-radius-circle: 0;
+    --sl-border-radius-pill: 0;
 }

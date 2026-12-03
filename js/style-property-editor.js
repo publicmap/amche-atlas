@@ -903,32 +903,32 @@ function injectStyles() {
             color: #9ca3af; margin: 10px 0 4px; }
         .spe-colors-section .spe-section { margin-top: 0; }
         .spe-color-gallery { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
-        .spe-color-swatch { width: 28px; height: 28px; padding: 0; border: 1px solid #374151; border-radius: 6px;
+        .spe-color-swatch { width: 28px; height: 28px; padding: 0; border: 1px solid #374151; border-radius: 0;
             background: #0b1220; cursor: pointer; }
         .spe-color-swatch:hover { border-color: #6b7280; }
-        .spe-row { border-radius: 4px; padding: 8px 0; margin-bottom: 2px; }
+        .spe-row { border-radius: 0; padding: 8px 0; margin-bottom: 2px; }
         .spe-head { display: flex; align-items: center; gap: 6px; }
         .spe-name { font-family: 'Courier New', monospace; font-size: 11px; color: #e5e7eb; }
         .spe-spacer { flex: 1; }
         .spe-btn { font-size: 10px; font-family: 'Courier New', monospace; color: #9ca3af; background: transparent;
-            border: 1px solid #374151; border-radius: 4px; padding: 1px 5px; cursor: pointer; }
+            border: 1px solid #374151; border-radius: 0; padding: 1px 5px; cursor: pointer; }
         .spe-btn:hover { color: #fff; border-color: #6b7280; }
         .spe-active { color: #fff; background: #2563eb; border-color: #2563eb; }
         .spe-ref { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
         .spe-ref .spe-select { width: auto; flex: 1 1 120px; min-width: 0; }
         .spe-ref-preview { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
-        .spe-ref-chip { width: 16px; height: 16px; border-radius: 4px; border: 1px solid #374151; }
+        .spe-ref-chip { width: 16px; height: 16px; border-radius: 0; border: 1px solid #374151; }
         .spe-ref-broken { color: #fbbf24; font-style: normal; }
         .spe-remove:hover { color: #fff; background: #dc2626; border-color: #dc2626; }
         .spe-control { margin-top: 5px; }
         .spe-control-inline { display: flex; align-items: center; gap: 6px; }
-        .spe-input { background: #1f2937; border: 1px solid transparent; color: #f3f4f6; border-radius: 4px;
+        .spe-input { background: #1f2937; border: 1px solid transparent; color: #f3f4f6; border-radius: 0;
             padding: 4px 6px; font-size: 12px; width: 100%; }
         .spe-input:focus { outline: none; border-color: #3b82f6; }
         .spe-invalid { border-color: #ef4444; }
         .spe-json { min-height: 48px; font-family: 'Courier New', monospace; resize: vertical; }
         .spe-swatch { flex-shrink: 0; }
-        .spe-swatch::part(trigger) { width: 30px; height: 26px; border-radius: 6px; }
+        .spe-swatch::part(trigger) { width: 30px; height: 26px; border-radius: 0; }
         .spe-number { max-width: 120px; }
         .spe-note { font-size: 10px; color: #9ca3af; font-style: italic; }
         .spe-error { display: none; font-size: 10px; color: #f87171; margin-top: 3px; }
@@ -936,12 +936,12 @@ function injectStyles() {
         .spe-add { margin-top: 8px; }
         .spe-tabs { display: flex; flex-wrap: wrap; gap: 3px; margin-bottom: 12px; }
         .spe-tab { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; color: #9ca3af; background: transparent;
-            border: 1px solid transparent; border-radius: 6px; padding: 3px 8px; cursor: pointer; }
+            border: 1px solid transparent; border-radius: 0; padding: 3px 8px; cursor: pointer; }
         .spe-tab:hover { color: #fff; background: #1f2937; }
         .spe-tab-active { color: #fff; background: #2563eb; }
         .spe-tab-active:hover { background: #2563eb; }
         .spe-tab-empty:not(.spe-tab-active) { opacity: .45; }
-        .spe-tab-count { font-size: 9px; background: rgba(255,255,255,.14); border-radius: 8px; padding: 0 5px; }
+        .spe-tab-count { font-size: 9px; background: rgba(255,255,255,.14); border-radius: 0; padding: 0 5px; }
         .spe-flash { animation: spe-flash 1.6s ease-out; }
         @keyframes spe-flash { 0%, 30% { background: rgba(96,165,250,.2); } 100% { background: transparent; } }
     ` });

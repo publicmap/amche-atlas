@@ -24,7 +24,7 @@ function ensureStyles() {
         .layer-change-badge { position: absolute; top: 2px; right: 2px; background: #f59e0b;
             border: 1.5px solid #fff; box-shadow: 0 0 2px rgba(0,0,0,.6); cursor: pointer; padding: 0; z-index: 2; }
         .layer-change-badge:focus-visible { outline: 2px solid #fbbf24; outline-offset: 1px; }
-        .layer-change-tip { position: fixed; z-index: 10000; max-width: 280px; padding: 8px 10px; border-radius: 6px;
+        .layer-change-tip { position: fixed; z-index: 10000; max-width: 280px; padding: 8px 10px; border-radius: 0;
             background: #111827; color: #e5e7eb; border: 1px solid #374151; box-shadow: 0 6px 20px rgba(0,0,0,.45);
             font: 12px/1.4 -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
         .layer-change-tip button.layer-change-summary { display: flex; align-items: center; gap: 6px; width: 100%; padding: 0 0 6px;

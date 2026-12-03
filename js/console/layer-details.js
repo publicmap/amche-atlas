@@ -213,7 +213,7 @@ export class LayerDetails {
                 const label = el('label', '', control.label);
                 label.style.cssText = 'display:flex;flex-direction:column;gap:3px;font-size:11px;color:var(--console-ink-3);';
                 const select = el('select');
-                select.style.cssText = 'font-size:12px;padding:4px 6px;border-radius:6px;background:var(--console-raised);color:var(--console-ink);border:1px solid var(--console-line);';
+                select.style.cssText = 'font-size:12px;padding:4px 6px;border-radius: 0;background:var(--console-raised);color:var(--console-ink);border:1px solid var(--console-line);';
                 control.items.forEach(item => {
                     const option = el('option', '', item.label);
                     option.value = String(item.value);
@@ -244,7 +244,7 @@ export class LayerDetails {
             return input;
         });
         const bar = el('span');
-        const paint = () => { bar.style.cssText = `flex:1;height:10px;border-radius:5px;background:linear-gradient(90deg,${from.value},${to.value});`; };
+        const paint = () => { bar.style.cssText = `flex:1;height:10px;border-radius: 0;background:linear-gradient(90deg,${from.value},${to.value});`; };
         paint();
         const apply = () => {
             paint();

@@ -87,7 +87,7 @@ export class LayerLegend {
                 width: 20px;
                 height: 20px;
                 flex-shrink: 0;
-                border-radius: 3px;
+                border-radius: 0;
                 box-shadow: inset 0 0 0 1px rgba(255,255,255,0.12);
                 background: ${entry.color};
             `;
@@ -116,7 +116,7 @@ export class LayerLegend {
         container.className = 'legend-raster';
         container.style.cssText = `
             background: white;
-            border-radius: 4px;
+            border-radius: 0;
             padding: 8px;
         `;
 

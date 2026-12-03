@@ -149,7 +149,7 @@ export class LayerSettingsModal {
                         display: inline-block;
                         width: 8px; height: 8px;
                         background: #22c55e;
-                        border-radius: 50%;
+                        border-radius: 0;
                         animation: layer-live-pulse 1.5s ease-in-out infinite;
                         box-shadow: 0 0 4px #22c55e;
                     "></span>
@@ -473,7 +473,7 @@ export class LayerSettingsModal {
                             height: ${circleRadius * 2}px;
                             background-color: ${circleColor};
                             border: ${circleStrokeWidth}px solid ${circleStrokeColor};
-                            border-radius: 50%;
+                            border-radius: 0;
                             ${blurStyle}
                             ${opacityStyle}
                         "></div>
