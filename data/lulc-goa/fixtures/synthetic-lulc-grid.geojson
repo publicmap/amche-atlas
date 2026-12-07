@@ -1,0 +1,77 @@
+{
+  "type": "FeatureCollection",
+  "name": "synthetic-lulc-grid",
+  "synthetic": true,
+  "metadata": {
+    "synthetic": true,
+    "warning": "SYNTHETIC TEST FIXTURE ONLY — NOT REAL ESA WORLDCOVER DATA OR GOA LULC ESTIMATES.",
+    "crs": "EPSG:4326",
+    "taxonomy": "ESA WorldCover 10m 2021 v200"
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "properties": { "cell_id": "cell_a1", "lulc_class": 50, "class_name": "Built-up", "synthetic": true },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[[73.80, 15.48], [73.81, 15.48], [73.81, 15.49], [73.80, 15.49], [73.80, 15.48]]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": { "cell_id": "cell_a2", "lulc_class": 50, "class_name": "Built-up", "synthetic": true },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[[73.81, 15.48], [73.82, 15.48], [73.82, 15.49], [73.81, 15.49], [73.81, 15.48]]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": { "cell_id": "cell_a3", "lulc_class": 10, "class_name": "Tree cover", "synthetic": true },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[[73.80, 15.49], [73.81, 15.49], [73.81, 15.50], [73.80, 15.50], [73.80, 15.49]]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": { "cell_id": "cell_a4", "lulc_class": 80, "class_name": "Permanent water bodies", "synthetic": true },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[[73.81, 15.49], [73.82, 15.49], [73.82, 15.50], [73.81, 15.50], [73.81, 15.49]]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": { "cell_id": "cell_b1", "lulc_class": 40, "class_name": "Cropland", "synthetic": true },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[[73.82, 15.48], [73.83, 15.48], [73.83, 15.49], [73.82, 15.49], [73.82, 15.48]]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": { "cell_id": "cell_b2", "lulc_class": 95, "class_name": "Mangroves", "synthetic": true },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[[73.83, 15.48], [73.84, 15.48], [73.84, 15.49], [73.83, 15.49], [73.83, 15.48]]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": { "cell_id": "cell_b3", "lulc_class": 10, "class_name": "Tree cover", "synthetic": true },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[[73.82, 15.49], [73.83, 15.49], [73.83, 15.50], [73.82, 15.50], [73.82, 15.49]]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": { "cell_id": "cell_b4", "lulc_class": 0, "class_name": "NoData", "synthetic": true },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[[73.83, 15.49], [73.84, 15.49], [73.84, 15.50], [73.83, 15.50], [73.83, 15.49]]]
+      }
+    }
+  ]
+}
