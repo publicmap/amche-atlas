@@ -1,0 +1,59 @@
+{
+  "type": "FeatureCollection",
+  "name": "synthetic-urban-wards",
+  "synthetic": true,
+  "metadata": {
+    "synthetic": true,
+    "warning": "SYNTHETIC TEST FIXTURE ONLY — NOT REAL GOA CENSUS 2011 BOUNDARIES OR LULC ESTIMATES.",
+    "crs": "EPSG:4326",
+    "purpose": "Unit and CLI integration testing for scripts/lulc-goa/lulc-analyzer.mjs"
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "census_2011_code": "SYN-803246",
+        "name": "Synthetic Statutory Town Alpha",
+        "TRU": "Urban",
+        "town_type": "Statutory Town",
+        "district": "North Goa",
+        "synthetic": true
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [73.80, 15.48],
+            [73.82, 15.48],
+            [73.82, 15.50],
+            [73.80, 15.50],
+            [73.80, 15.48]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "census_2011_code": "SYN-626711",
+        "name": "Synthetic Census Town Beta",
+        "TRU": "Urban",
+        "town_type": "Census Town",
+        "district": "North Goa",
+        "synthetic": true
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [73.82, 15.48],
+            [73.84, 15.48],
+            [73.84, 15.50],
+            [73.82, 15.50],
+            [73.82, 15.48]
+          ]
+        ]
+      }
+    }
+  ]
+}
