@@ -80,6 +80,107 @@
       }
     },
     {
+      "title": "Bengaluru Metro Station Counts by GBA Ward (Nov 2026)",
+      "description": "Number of mapped Namma Metro station points within each of the 369 Greater Bengaluru Authority (GBA) wards as of November 2026 (59 wards with 1–3 stations; 310 wards with 0 stations). Measures station locations inside ward boundaries, not walking accessibility. Explore the <a href='https://lmo0317.github.io/modumath-probability-lab/bengaluru-metro-wards/?via=amche_atlas#q1' target='_blank' rel='noopener noreferrer'>ModuMath interactive view</a>.",
+      "legendImage": "assets/map-layers/bengaluru/bengaluru-metro-wards-legend.svg",
+      "type": "geojson",
+      "id": "bengaluru-metro-wards",
+      "url": "https://lmo0317.github.io/modumath-probability-lab/bengaluru-metro-wards/wards.geojson",
+      "attribution": "Derived by <a href='https://lmo0317.github.io/modumath-probability-lab/bengaluru-metro-wards/?via=amche_atlas#q1' target='_blank' rel='noopener noreferrer'>ModuMath</a> from © <a href='https://www.openstreetmap.org/copyright' target='_blank' rel='noopener noreferrer'>OpenStreetMap contributors</a> (ODbL 1.0) and OpenCity / Oorvani Foundation (CC0), via <a href='https://bharatlas.com/view/wards_bengaluru_gba' target='_blank' rel='noopener noreferrer'>bharatlas</a>. Licensed under <a href='https://opendatacommons.org/licenses/odbl/1-0/' target='_blank' rel='noopener noreferrer'>ODbL 1.0</a>.",
+      "initiallyChecked": false,
+      "bbox": "77.4598797,12.8334905,77.7840639,13.1426196",
+      "style": {
+        "fill-color": [
+          "match",
+          [
+            "get",
+            "station_points"
+          ],
+          0,
+          "#e1e8e4",
+          1,
+          "#87c8bf",
+          2,
+          "#328d91",
+          3,
+          "#14495b",
+          "#e1e8e4"
+        ],
+        "fill-opacity": 0.72,
+        "line-color": "#4b5563",
+        "line-width": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          10,
+          0.5,
+          14,
+          1.5
+        ],
+        "text-field": [
+          "step",
+          [
+            "zoom"
+          ],
+          "",
+          13,
+          [
+            "concat",
+            [
+              "to-string",
+              [
+                "get",
+                "ward_name"
+              ]
+            ],
+            "\n",
+            [
+              "to-string",
+              [
+                "get",
+                "ward_name_kn"
+              ]
+            ]
+          ]
+        ],
+        "text-size": [
+          "step",
+          [
+            "zoom"
+          ],
+          10,
+          14,
+          12
+        ],
+        "text-color": "#111827",
+        "text-halo-color": "#ffffff",
+        "text-halo-width": 1.5
+      },
+      "inspect": {
+        "id": "ward_name",
+        "title": "Ward",
+        "label": "ward_name",
+        "fields": [
+          "ward_name",
+          "ward_name_kn",
+          "corporation",
+          "ward_no",
+          "station_points"
+        ],
+        "fieldTitles": [
+          "Ward Name",
+          "Ward Name (Kannada)",
+          "Corporation",
+          "Ward No.",
+          "Metro Stations"
+        ]
+      }
+    },
+    {
       "title": "Bengaluru RMP 2015 PLU",
       "description": "Proposed Landuse composite map, from the Revised Master Plan 2015, prepared by BDA, for the Bengaluru region and <a href='http://www.uddkar.gov.in/sites/uddkar.gov.in/files/pdfs/final_approval-2015_orders_and_notifications.pdf'>notified by the Government of Karnataka</a>",
       "headerImage": "https://mapwarper.net/uploads/89029/thumb/1.01_-Petta.pdf.png-1.png",
