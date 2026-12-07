@@ -39,7 +39,9 @@ function makeManager({ rasterLayer, pixel }) {
     manager._clearHoverMarker = () => {};
     manager._clearAllMarkerHoverStates = () => {};
     manager._clearUnsavedMarkers = () => {};
-    manager.addMarker = vi.fn();
+    manager.addMarker = vi.fn(() => 'marker-1');
+    manager._appendInspectedFeatures = vi.fn();
+    manager._appendStyleInspection = vi.fn();
 
     return manager;
 }
@@ -52,7 +54,7 @@ const PLOTS_FEATURE = {
 };
 
 describe('MapMarkerManager._handleSelection raster merge', () => {
-    it('appends a raster inspection feature alongside a vector feature under the same click', async () => {
+    it('drops the marker at once and appends the raster inspection feature after', async () => {
         const regionalPlan = { id: '2021-regional-plan', type: 'tms' };
         const manager = makeManager({ rasterLayer: regionalPlan, pixel: [200, 120, 40, 255] });
 
@@ -61,9 +63,13 @@ describe('MapMarkerManager._handleSelection raster merge', () => {
         expect(manager.addMarker).toHaveBeenCalledTimes(1);
         const [lngLat, features] = manager.addMarker.mock.calls[0];
         expect(lngLat).toBe(PLOTS_FEATURE.lngLat);
-        expect(features).toHaveLength(2);
-        expect(features[0]).toBe(PLOTS_FEATURE);
-        expect(features[1]).toMatchObject({ layerId: '2021-regional-plan', featureId: '#c87828', isRasterInspection: true });
+        expect(features).toEqual([PLOTS_FEATURE]);
+
+        await vi.waitFor(() => expect(manager._appendInspectedFeatures).toHaveBeenCalled());
+        const [id, , extra] = manager._appendInspectedFeatures.mock.calls[0];
+        expect(id).toBe('marker-1');
+        expect(extra).toHaveLength(1);
+        expect(extra[0]).toMatchObject({ layerId: '2021-regional-plan', featureId: '#c87828', isRasterInspection: true });
     });
 
     it('passes the vector feature through unchanged when no raster layer is active', async () => {

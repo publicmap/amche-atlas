@@ -605,11 +605,13 @@ export class MapMarkerManager {
         docked.forEach(m => {
             m.marker.getElement().style.visibility = listed.includes(m) ? '' : 'hidden';
         });
-        const panelLeft = mainRect.left;
-        this._dockGeometry = { panelLeft, width: mainRect.width };
-        const width = `${Math.round(mainRect.width)}px`;
+        const railLeft = document.querySelector('.mapboxgl-ctrl-top-right')?.getBoundingClientRect().left || canvas.right - 52;
+        const dockWidth = Math.max(0, Math.min(mainRect.width, railLeft - canvas.left - 2 * MARKER_DOCK_GAP));
+        const panelLeft = railLeft - MARKER_DOCK_GAP - dockWidth;
+        this._dockGeometry = { panelLeft, width: dockWidth };
+        const width = `${Math.round(dockWidth)}px`;
 
-        let top = consoleEl.getBoundingClientRect().bottom + MARKER_DOCK_GAP;
+        let top = mainRect.top;
         this._dockLayout = { ordered: listed };
         const heights = listed.map(m => {
             const open = m.contentEl.querySelector('.marker-menu-body')?.style.display !== 'none';
@@ -723,8 +725,8 @@ export class MapMarkerManager {
         const x = pointer.clientX - canvas.left;
         const y = pointer.clientY - canvas.top;
         if (x < 0 || y < 0 || x > canvas.width || y > canvas.height) return null;
-        if (document.querySelector('.map-console')?.getBoundingClientRect().right > pointer.clientX
-            && Math.abs(pointer.clientX - (this._dockGeometry?.panelLeft ?? 0)) < (this._dockGeometry?.width ?? 0)) return null;
+        const dock = this._dockGeometry;
+        if (dock && pointer.clientX >= dock.panelLeft && pointer.clientX <= dock.panelLeft + dock.width) return null;
         const hits = this._map.queryRenderedFeatures([[x - 8, y - 8], [x + 8, y + 8]]);
         const ids = hits.map(f => f.properties?.kind === 'route' && f.properties?.routeId).filter(Boolean);
         return routeStore.routes.find(r => ids.includes(r.id) && !r.hidden && !r.markerIds.includes(m.id)) || null;
@@ -1174,8 +1176,8 @@ export class MapMarkerManager {
         // what's actually reported here, so raster inspection can't rely on
         // this being an empty click (see _handleEmptyMapClick) to ever run.
         // Append it alongside whatever vector feature(s) were found instead.
-        const rasterFeatures = await this._inspectRasterPixels(lngLat);
-        const markerId = this._addClickedMarker(lngLat, [...features, ...rasterFeatures]);
+        const markerId = this._addClickedMarker(lngLat, features);
+        this._appendRasterInspection(markerId, lngLat);
         this._appendStyleInspection(markerId, lngLat);
     }
 
@@ -1222,8 +1224,8 @@ export class MapMarkerManager {
         // layer info only, but the topmost active raster layer can still
         // label this pixel (a legendMap class, or the raw color as a
         // fallback — see _inspectRasterPixel).
-        const rasterFeatures = await this._inspectRasterPixels(lngLat);
-        const markerId = this._addClickedMarker(lngLat, rasterFeatures);
+        const markerId = this._addClickedMarker(lngLat, []);
+        this._appendRasterInspection(markerId, lngLat);
         this._appendStyleInspection(markerId, lngLat);
     }
 
@@ -1249,8 +1251,17 @@ export class MapMarkerManager {
         const markerData = this._markers.get(markerId);
         if (!markerData) return;
         const present = new Set(markerData.badgeFeatures.filter(f => f.isStyleInspection).map(f => f.layerId));
-        const extra = inspected.filter(f => !present.has(f.layerId));
-        if (!extra.length) return;
+        this._appendInspectedFeatures(markerId, lngLat, inspected.filter(f => !present.has(f.layerId)));
+    }
+
+    async _appendRasterInspection(markerId, lngLat) {
+        const extra = await this._inspectRasterPixels(lngLat);
+        this._appendInspectedFeatures(markerId, lngLat, extra);
+    }
+
+    _appendInspectedFeatures(markerId, lngLat, extra) {
+        const markerData = this._markers.get(markerId);
+        if (!markerData || !extra.length) return;
 
         const startIndex = markerData.badgeFeatures.length;
         markerData.badgeFeatures.push(...extra);

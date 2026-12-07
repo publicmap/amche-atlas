@@ -117,6 +117,12 @@ export class AtlasGroups {
         sections.forEach(section => this._paint(section, this._isOpen(section.dataset.atlas)));
         if (wasOpen) return;
         const target = sections.find(section => section.dataset.atlas === id);
-        requestAnimationFrame(() => target?.scrollIntoView({ block: 'start', behavior: 'smooth' }));
+        // Scrolls only Find's list: scrollIntoView would also move the console and the page
+        const body = this._host.closest('.console-find-body');
+        requestAnimationFrame(() => {
+            if (!target || !body) return;
+            const top = target.getBoundingClientRect().top - body.getBoundingClientRect().top + body.scrollTop;
+            body.scrollTo({ top, behavior: 'smooth' });
+        });
     }
 }

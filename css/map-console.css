@@ -288,6 +288,11 @@
     height: 36px;
 }
 
+/* The spinner is sized by its font-size (its ring is drawn in em), so it follows the icon's size */
+.map-console[data-mode="explore"] .map-control-bar-main .map-control-bar-spinner {
+    font-size: 36px;
+}
+
 .map-control-bar-head .map-control-bar-main {
     min-height: 38px;
     padding: 0 8px;

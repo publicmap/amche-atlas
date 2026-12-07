@@ -67,7 +67,10 @@ export class FindSections {
         });
         const active = this._tabs.get(open)?.tab;
         if (active && this.el.scrollWidth > this.el.clientWidth) {
-            active.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+            const bar = this.el.getBoundingClientRect();
+            const box = active.getBoundingClientRect();
+            if (box.left < bar.left) this.el.scrollLeft += box.left - bar.left;
+            else if (box.right > bar.right) this.el.scrollLeft += box.right - bar.right;
         }
     }
 }
