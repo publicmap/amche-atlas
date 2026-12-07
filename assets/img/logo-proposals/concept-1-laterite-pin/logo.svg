@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-labelledby="title desc">
+  <title id="title">Amche Atlas — Laterite Pin Concept</title>
+  <desc id="desc">A geometric laterite-terracotta map pin enclosing a four-arc coastal teal community ring and a central terracotta beacon, sized within the 30% corner-radius safe zone.</desc>
+
+  <!-- Primary laterite-terracotta map pin silhouette (safe-zone padded: x 96..416, y 54..458) -->
+  <path
+    d="M256 54C167.6 54 96 125.6 96 214c0 97.5 112.4 202.8 148.1 236.1a17.5 17.5 0 0 0 23.8 0C303.6 416.8 416 311.5 416 214c0-88.4-71.6-160-160-160z"
+    fill="#C8432B"
+  />
+
+  <!-- Subtle deeper laterite right-half facet for crisp geometric depth -->
+  <path
+    d="M256 54v400.6a17.4 17.4 0 0 0 11.9-4.5C303.6 416.8 416 311.5 416 214c0-88.4-71.6-160-160-160z"
+    fill="#B03620"
+  />
+
+  <!-- Warm sand-cream inner disc -->
+  <circle cx="256" cy="214" r="108" fill="#F7F1E3" />
+
+  <!-- Four-arc Konkan teal community ring (four collaborators around the shared map) -->
+  <g fill="none" stroke="#0E6E78" stroke-width="24" stroke-linecap="round">
+    <!-- Top-right arc -->
+    <path d="M277 141.1 A76 76 0 0 1 328.9 193" />
+    <!-- Bottom-right arc -->
+    <path d="M328.9 235 A76 76 0 0 1 277 286.9" />
+    <!-- Bottom-left arc -->
+    <path d="M235 286.9 A76 76 0 0 1 183.1 235" />
+    <!-- Top-left arc -->
+    <path d="M183.1 193 A76 76 0 0 1 235 141.1" />
+  </g>
+
+  <!-- Central laterite waypoint beacon -->
+  <circle cx="256" cy="214" r="34" fill="#C8432B" />
+</svg>
