@@ -1,0 +1,86 @@
+{
+  "responseHeader": {
+    "status": 0,
+    "QTime": 42,
+    "params": {
+      "q": "collection:gazetteofindia AND (\"MAP OF ECO-SENSITIVE ZONE\" OR \"BOUNDARY DESCRIPTION\" OR \"latitudes and longitudes\")",
+      "rows": "20",
+      "page": "1",
+      "output": "json"
+    }
+  },
+  "response": {
+    "numFound": 3,
+    "start": 0,
+    "docs": [
+      {
+        "identifier": "in.gazette.central.e.2019-08-05.210456",
+        "title": "The Gazette of India: Extraordinary — Part II, Section 3(ii) — Eco-Sensitive Zone Notification (2019-08-05)",
+        "date": "2019-08-05T00:00:00Z",
+        "publicdate": "2019-08-06T10:15:00Z",
+        "description": "Ministry of Environment, Forest and Climate Change notification declaring the Eco-Sensitive Zone around the Wildlife Sanctuary and National Park in Karnataka with MAP OF ECO-SENSITIVE ZONE, BOUNDARY DESCRIPTION, and List of geo-coordinates (12° 45' 18\" N, 75° 36' 42\" E).",
+        "subject": [
+          "Gazette of India",
+          "Eco-Sensitive Zone",
+          "Wildlife Sanctuary",
+          "National Park"
+        ],
+        "mediatype": "texts",
+        "format": [
+          "Text PDF",
+          "DjVuTXT",
+          "Single Page Processed JP2 ZIP"
+        ],
+        "collection": [
+          "gazetteofindia",
+          "opensource"
+        ],
+        "creator": "Ministry of Environment, Forest and Climate Change"
+      },
+      {
+        "identifier": "in.gazette.central.e.2017-08-10.178009",
+        "title": "The Gazette of India: Extraordinary — Part II, Section 3(ii) — Eco-Sensitive Zone Boundary & Geo-Coordinates (2017-08-10)",
+        "date": "2017-08-10T00:00:00Z",
+        "publicdate": "2017-08-11T08:30:00Z",
+        "description": "Final notification of Eco-Sensitive Zone around the Wildlife Sanctuary in Goa and Maharashtra including LATITUDE AND LONGITUDE OF PROMINENT LOCATIONS and boundary details (15.4909, 73.8278; 15° 22' 10\" N, 74° 12' 05\" E).",
+        "subject": [
+          "Gazette of India",
+          "Eco-Sensitive Zone",
+          "Wildlife Sanctuary"
+        ],
+        "mediatype": "texts",
+        "format": [
+          "Text PDF",
+          "DjVuTXT",
+          "Metadata"
+        ],
+        "collection": [
+          "gazetteofindia"
+        ],
+        "creator": "Ministry of Environment, Forest and Climate Change"
+      },
+      {
+        "identifier": "in.goa.egaz.2526-48.SI",
+        "title": "Official Gazette — Government of Goa, Series I No. 48 (2026-02-26)",
+        "date": "2026-02-26T00:00:00Z",
+        "publicdate": "2026-02-27T06:00:00Z",
+        "description": "Notification regarding land acquisition under Section 3A for National Highway NH-66 bypass road widening in Goa with boundary details covering Survey No. 45/2 and Sy. No. 112/1A.",
+        "subject": [
+          "Goa Official Gazette",
+          "Land Acquisition",
+          "National Highway"
+        ],
+        "mediatype": "texts",
+        "format": [
+          "Text PDF",
+          "Metadata"
+        ],
+        "collection": [
+          "gazetteofindia",
+          "gazetteofgoa"
+        ],
+        "creator": "Department of Printing and Stationery, Government of Goa"
+      }
+    ]
+  }
+}

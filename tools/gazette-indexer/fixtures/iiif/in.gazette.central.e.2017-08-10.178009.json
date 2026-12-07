@@ -1,0 +1,16 @@
+{
+  "@context": "http://iiif.io/api/presentation/2/context.json",
+  "@id": "https://iiif.archive.org/iiif/in.gazette.central.e.2017-08-10.178009/manifest.json",
+  "@type": "sc:Manifest",
+  "label": "The Gazette of India: Extraordinary (2017-08-10)",
+  "sequences": [
+    {
+      "@type": "sc:Sequence",
+      "canvases": [
+        { "@id": "https://iiif.archive.org/iiif/in.gazette.central.e.2017-08-10.178009/canvas/p0", "label": "Page 1" },
+        { "@id": "https://iiif.archive.org/iiif/in.gazette.central.e.2017-08-10.178009/canvas/p1", "label": "Page 2" },
+        { "@id": "https://iiif.archive.org/iiif/in.gazette.central.e.2017-08-10.178009/canvas/p2", "label": "Page 3 (Map Plate)" }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "@context": "http://iiif.io/api/presentation/2/context.json",
+  "@id": "https://iiif.archive.org/iiif/in.goa.egaz.2526-48.SI/manifest.json",
+  "@type": "sc:Manifest",
+  "label": "Official Gazette — Government of Goa, Series I No. 48",
+  "sequences": [
+    {
+      "@type": "sc:Sequence",
+      "canvases": [
+        { "@id": "https://iiif.archive.org/iiif/in.goa.egaz.2526-48.SI/canvas/p0", "label": "Page 1" },
+        { "@id": "https://iiif.archive.org/iiif/in.goa.egaz.2526-48.SI/canvas/p1", "label": "Page 2" }
+      ]
+    }
+  ]
+}

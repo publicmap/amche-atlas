@@ -1,0 +1,172 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://amche.in/schemas/gazette-indexer/record.schema.json",
+  "title": "Gazette of India Indexed Record",
+  "description": "Normalized discovery and indexing record for a Gazette of India notification hosted on the Internet Archive (collection:gazetteofindia).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "identifier",
+    "title",
+    "publication_date",
+    "gazette_series",
+    "source_url",
+    "iiif_manifest_url",
+    "allmaps_editor_url",
+    "format",
+    "geographic_references",
+    "extraction_status",
+    "indexed_at"
+  ],
+  "properties": {
+    "identifier": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Unique Internet Archive item identifier (e.g. in.gazette.central.e.2019-08-05.210456)."
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Human-readable title of the Gazette notification."
+    },
+    "publication_date": {
+      "type": ["string", "null"],
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "description": "ISO-8601 publication date (YYYY-MM-DD) when known, otherwise null."
+    },
+    "gazette_series": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Parsed Gazette series (e.g. Central Extraordinary, Central Weekly, Goa State Gazette)."
+    },
+    "source_url": {
+      "type": "string",
+      "pattern": "^https://archive\\.org/details/.+",
+      "description": "Canonical Internet Archive item page URL."
+    },
+    "iiif_manifest_url": {
+      "type": "string",
+      "pattern": "^https://iiif\\.archive\\.org/iiif/.+/manifest\\.json$",
+      "description": "Internet Archive IIIF Presentation API manifest URL."
+    },
+    "allmaps_editor_url": {
+      "type": "string",
+      "pattern": "^https://editor\\.allmaps\\.org/images\\?url=",
+      "description": "Pre-configured Allmaps Editor URL pointing to the IIIF manifest with Survey of India / OSM background."
+    },
+    "format": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "Available file formats reported by Internet Archive (e.g. Text PDF, DjVuTXT, Single Page Processed JP2 ZIP)."
+    },
+    "geographic_references": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "categories",
+        "matched_keywords",
+        "coordinates",
+        "states",
+        "survey_numbers",
+        "has_mappable_content"
+      ],
+      "properties": {
+        "categories": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "eco_sensitive_zone",
+              "wildlife_sanctuary",
+              "national_park",
+              "land_acquisition",
+              "public_infrastructure"
+            ]
+          },
+          "description": "High-level thematic mapping categories detected in the Gazette metadata/text."
+        },
+        "matched_keywords": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "High-signal mappable keywords matched from the Gazette text or metadata."
+        },
+        "coordinates": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "Extracted DMS or decimal geographic coordinate mentions."
+        },
+        "states": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "Detected Indian states or union territories."
+        },
+        "survey_numbers": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "Detected cadastral survey, plot, chalta, or khasra numbers."
+        },
+        "has_mappable_content": {
+          "type": "boolean",
+          "description": "True when at least one category, mappable keyword, coordinate, or survey number was detected."
+        }
+      }
+    },
+    "extraction_status": {
+      "type": "string",
+      "enum": [
+        "discovered",
+        "metadata_fetched",
+        "iiif_available",
+        "ready_for_georeferencing",
+        "error"
+      ],
+      "description": "Current pipeline stage for this Gazette item."
+    },
+    "indexed_at": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z$",
+      "description": "ISO-8601 UTC timestamp when this record was indexed."
+    },
+    "description": {
+      "type": ["string", "null"],
+      "description": "Optional raw description snippet from Archive.org."
+    },
+    "mediatype": {
+      "type": ["string", "null"],
+      "description": "Archive.org mediatype (typically texts)."
+    },
+    "page_count": {
+      "type": ["integer", "null"],
+      "minimum": 0,
+      "description": "Number of canvases/pages reported by the IIIF manifest when available."
+    },
+    "mapwarper_note": {
+      "type": ["string", "null"],
+      "description": "Guidance note for raster georeferencing via MapWarper / Amche Warper."
+    },
+    "error": {
+      "type": ["string", "null"],
+      "description": "Error message when extraction_status is error."
+    }
+  }
+}
