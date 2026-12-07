@@ -39,6 +39,7 @@ import { attachSwipeDelete } from './layer-swipe-delete.js';
 import { layerRow } from './console/find-browse.js';
 import { activeMapHistory, keepPlaces } from './active-map-history.js';
 import { isIncludingOutside } from './console/find-scope.js';
+import { AtlasGroups } from './console/atlas-groups.js';
 
 const THUMB_SIZE = 32;
 
@@ -52,6 +53,7 @@ export class LayerStackStrip {
         this._reorderTimer = null;
         this._draggedItem = null;
         this._footer = null;
+        this._groups = new AtlasGroups();
         this._open = false;
         // Maps with no features in view are listed only while Find includes outside the view
         this._showHidden = isIncludingOutside();
@@ -288,19 +290,25 @@ export class LayerStackStrip {
         if (moved) this._postOrder(stacks[0], stacks[1]);
 
         const rows = [];
-        sections.forEach((ids, section) => {
-            ids.forEach((id, index) => {
+        const buckets = new Map();
+        sections.forEach((ids) => {
+            ids.forEach((id) => {
                 const layer = byId.get(id);
                 const off = offIds.has(id);
                 const item = off ? this._createOffItem(layer, atlasId) : this._createItem(layer, { maskedId });
-                // The two groups meet at the first basemap, which carries the rule
-                if (section === 1 && index === 0 && sections[0].length) {
-                    item.classList.add('layer-stack-basemap-start');
-                }
-                this._el.appendChild(item);
+                const owner = layer._sourceAtlas || atlasId;
+                item.dataset.atlas = owner;
+                if (!buckets.has(owner)) buckets.set(owner, []);
+                buckets.get(owner).push(item);
                 if (id !== 'locations') rows.push({ layer, on: !off });
             });
         });
+        // Within an atlas's group the overlays meet the basemaps at a rule
+        buckets.forEach((items) => {
+            const first = items.findIndex(item => item.dataset.basemap === 'true');
+            if (first > 0) items[first].classList.add('layer-stack-basemap-start');
+        });
+        this._groups.mount(this._el, buckets, atlasId, { onDetails: () => this._controlBar?.find?.toggleAtlas() });
         const shownOrder = sections.flat();
         this._lastOrder.ids = [...shownOrder, ...this._lastOrder.ids.filter(id => !shownOrder.includes(id))];
         activeMapHistory.setOrder(atlasId, shownOrder.filter(id => id !== 'locations'));
@@ -573,6 +581,7 @@ export class LayerStackStrip {
 
         const sameSection = () => this._draggedItem &&
             this._draggedItem !== item &&
+            this._draggedItem.dataset.atlas === item.dataset.atlas &&
             this._draggedItem.dataset.basemap === item.dataset.basemap;
 
         // Which half of the row the pointer is in decides whether the dragged row
@@ -639,13 +648,25 @@ export class LayerStackStrip {
      * `reorder-layers` handler the arrows above use.
      */
     _commitDragOrder() {
-        const shownOverlays = [];
-        const shownBasemaps = [];
-        this._el.querySelectorAll('[data-layer-item]').forEach(el => {
-            if (el.dataset.off === 'true') return;
-            (el.dataset.basemap === 'true' ? shownBasemaps : shownOverlays).push(el.dataset.layerId);
+        const { overlays, basemaps } = LayerOrderManager.getInspectorDisplayOrder(this._getVisibleLayers({ withLocations: true }));
+        let overlayOrder = overlays.map(layer => layer.id);
+        let basemapOrder = basemaps.map(layer => layer.id);
+        // Each atlas's group reorders among its own slots in the stack
+        const merge = (full, shown) => {
+            const onScreen = new Set(shown);
+            let next = 0;
+            return full.map(id => (onScreen.has(id) ? shown[next++] : id));
+        };
+        this._el.querySelectorAll('.atlas-group').forEach(group => {
+            const shown = [[], []];
+            group.querySelectorAll('[data-layer-item]').forEach(el => {
+                if (el.dataset.off !== 'true') shown[el.dataset.basemap === 'true' ? 1 : 0].push(el.dataset.layerId);
+            });
+            overlayOrder = merge(overlayOrder, shown[0]);
+            basemapOrder = merge(basemapOrder, shown[1]);
         });
-        this._postOrder(shownOverlays, shownBasemaps);
+        this._post({ type: 'reorder-layers', overlayOrder, basemapOrder });
+        this._scheduleReorderRepaint();
     }
 
     /**

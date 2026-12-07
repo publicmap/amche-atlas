@@ -216,7 +216,7 @@ export function row({ thumb = null, title, star = null, note = '', meta = '', tr
     if (thumb) node.appendChild(thumb);
     const text = el('div', 'console-row-text');
     const titleEl = text.appendChild(el('div', 'console-row-title', title));
-    if (star) titleEl.prepend(star);
+    if (star) titleEl.append(star);
     if (note) titleEl.append(' ', el('span', 'console-row-note', note));
     if (meta) text.appendChild(el('div', 'console-row-meta', meta));
     node.appendChild(text);

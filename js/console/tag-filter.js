@@ -4,8 +4,8 @@
  * the first row offers the top-level tags with how many maps carry each;
  * picking one narrows the maps to it and opens a row with the next level
  * within it, and so on. Picking a chosen tag again steps back to its level.
- * The chips sit under the atlas picker; what is on the map is the search
- * field's eye filter (js/console/find-filters.js), not a chip.
+ * The chips sit under the atlas header, and in search results under each
+ * atlas's own row (js/console/find-results.js).
  */
 import { el } from './find-rows.js';
 
@@ -32,7 +32,7 @@ function tagCounts(layers, level) {
     return [...counts.entries()].sort((a, b) => a[0].localeCompare(b[0], undefined, { numeric: true, sensitivity: 'base' }));
 }
 
-function chip(label, count, selected, onClick, className = '') {
+export function chip(label, count, selected, onClick, className = '') {
     const node = el('button', `console-tag-chip ${className}`.trim() + (selected ? ' selected' : ''));
     node.type = 'button';
     node.setAttribute('aria-pressed', String(selected));

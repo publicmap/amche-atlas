@@ -7,11 +7,14 @@
  * (js/console/find-atlases.js), browsed by the atlases' tags alone - the
  * search field and its filters step aside.
  *
- * The search field narrows the list one of two ways (js/console/find-filters.js):
- * by default its filters keep the Map section to the maps on the map and every
- * section to the map view (js/console/find-scope.js); browsing by tag lists
- * every map instead, narrowed by the tag chips (js/console/tag-filter.js).
- * The filter toggles or the tag chips open under the search field.
+ * The tabs under the search field are icons: Places while searching,
+ * Locations, Routes, then one for each atlas with maps in the list (the index
+ * atlas first). The list groups maps under a sticky row for each atlas
+ * (js/console/atlas-groups.js); with no query that is the maps on the map and
+ * the current atlas's group is the one open, with a query every atlas with
+ * results is open and holds its own tag chips (js/console/tag-filter.js) over
+ * its results. Find's lists cover everything, not the map view alone
+ * (js/console/find-scope.js).
  *
  * With no query the Map section is the maps on the map - the layer stack strip
  * in stack order (js/layer-stack-strip.js) - or with the eye off the atlas's
@@ -20,16 +23,16 @@
  * locations are nested under their map (js/console/layer-features.js), and
  * picking a feature opens the layer editor on it (map-creator.html).
  */
+import { highlightMatches } from './find-highlight.js';
 import { el, sectionHeader, linkButton, hint } from './find-rows.js';
 import { watchLoading } from './layer-loading.js';
 import { atlasesForSelector, atlasName, atlasLayers, layerRow, layersGroupEye, activeIds, isLayerActive, switchAtlas, clearPreview } from './find-browse.js';
 import { scoped, layerBbox } from './find-scope.js';
 import { atlasCards, updateAtlasCards } from './atlas-cards.js';
 import { renderAtlases } from './find-atlases.js';
-import { ResultsRenderer, mapResults, locationResults, routeResults, placeResults, liveLayer, sameLayer } from './find-results.js';
+import { ResultsRenderer, resultsByAtlas, mapResults, locationResults, routeResults, placeResults, liveLayer, sameLayer } from './find-results.js';
 import { featureResults } from './find-features.js';
 import { FindSections } from './find-sections.js';
-import { FindFilters } from './find-filters.js';
 import { FeatureSync } from './feature-sync.js';
 import { tagFilterBar, filterByTags } from './tag-filter.js';
 import { ActiveMapsHeader } from './active-maps-header.js';
@@ -39,11 +42,13 @@ import { routeActions } from './route-actions.js';
 
 export const VIEWS = {
     places: { label: 'Places', icon: 'geo-alt' },
+    locations: { label: 'Locations', icon: 'pin-map' },
+    routes: { label: 'Routes', icon: 'signpost-split' },
     atlas: { label: 'Map', icon: 'map' }
 };
 
 // The type filters and views Find used to have, for callers that still name them
-const LEGACY_VIEWS = { all: 'atlas', atlases: 'atlas', maps: 'atlas', onmap: 'atlas', layers: 'atlas', locations: 'atlas', features: 'atlas', routes: 'atlas' };
+const LEGACY_VIEWS = { all: 'atlas', atlases: 'atlas', maps: 'atlas', onmap: 'atlas', layers: 'atlas', features: 'atlas' };
 const SPY_LOCK_MS = 700;
 const byTitle = (a, b) => (a.title || a.id).localeCompare(b.title || b.id, undefined, { numeric: true, sensitivity: 'base' });
 
@@ -54,7 +59,7 @@ function byGroup(routes) {
 }
 
 export function viewFor(name) {
-    return VIEWS[name] ? name : (LEGACY_VIEWS[name] || 'atlas');
+    return VIEWS[name] || String(name).startsWith('atlas:') ? name : (LEGACY_VIEWS[name] || 'atlas');
 }
 
 export class FindPanel {
@@ -95,6 +100,8 @@ export class FindPanel {
         this._spyLock = 0;
         this._query = '';
         this._tagPath = [];
+        this._tagPaths = new Map();
+        this._browseAll = false;
         this._atlasOpen = false;
         this._atlasTag = null;
         this._atlasKey = null;
@@ -139,25 +146,13 @@ export class FindPanel {
     /**
      * @param {HTMLElement} host - where Find's tabs, list and details go
      * @param {{searchEl?: HTMLElement, optionsEl?: HTMLElement}} options - searchEl
-     *   takes the filter buttons and optionsEl, under it, their toggles or tag chips
      */
     mount(host, { searchEl = null, optionsEl = null, stripEl = null, footerEl = null, onToggleHidden = null, map = null } = {}) {
         this._map = map || window.map;
         this._onToggleHidden = onToggleHidden;
         this.el = el('div', 'console-find');
-        this.filters = new FindFilters({
-            onChange: () => {
-                if (!this.filters.browsingTags) {
-                    this._tagPath = [];
-                    this._atlasTag = null;
-                }
-                this._scrollTarget = 'atlas';
-                this.render();
-            }
-        });
-        searchEl?.appendChild(this.filters.el);
         this._tagSlot = el('div', 'console-tag-slot');
-        optionsEl?.append(this.filters.row, this._tagSlot);
+        this._tagSlot.classList.add('when-find');
         this._strip = stripEl;
         this._onMap = el('section', 'console-section console-onmap');
         this._activeHead = new ActiveMapsHeader();
@@ -173,9 +168,9 @@ export class FindPanel {
             clearPreview();
             if (this._pendingRefresh) this.render();
         });
-        this._sectionsBar = new FindSections({ views: VIEWS, onOpen: (view) => this._scrollToSection(view, { smooth: true }) });
+        this._sectionsBar = new FindSections({ onOpen: (view) => this._openSection(view) });
         this._main = el('div', 'console-find-main');
-        this._main.append(this._sectionsBar.mount(), this._body);
+        this._main.append(this._sectionsBar.mount(), this._tagSlot, this._body);
 
         this.details = new LayerDetails({
             onBack: () => this.closeDetails(),
@@ -198,6 +193,12 @@ export class FindPanel {
     _context() {
         return {
             track: (node, item) => this._track(node, item),
+            query: () => this._query,
+            tagPath: (atlasId) => this._tagPaths.get(atlasId) || [],
+            setTagPath: (atlasId, path) => {
+                this._tagPaths.set(atlasId, path);
+                this.render();
+            },
             featureSync: this.featureSync,
             expanded: this._expanded,
             toggle: (key) => {
@@ -286,7 +287,6 @@ export class FindPanel {
     _setAtlasOpen(open) {
         this._atlasOpen = open;
         this._atlasKey = null;
-        this.filters?.setAtlasMode(open);
         this.el?.classList.toggle('atlas-mode', open);
         this._onAtlasToggle?.(open);
     }
@@ -355,8 +355,12 @@ export class FindPanel {
         const next = (query || '').trim();
         if (next === this._query) return;
         this.closeDetails();
+        if (!next !== !this._query) {
+            this._tagPaths.clear();
+            this._tagPath = [];
+        }
         this._query = next;
-        this.filters.setSearching(!!next);
+        this.el?.closest('.map-console')?.classList.toggle('searching', !!next);
         this._expanded.clear();
         if (!next) this._sections = [];
         this._scrollTarget = 'top';
@@ -415,8 +419,12 @@ export class FindPanel {
 
         this.counts = counts;
         if (!q) this.decorateOnMap();
-        this.filters.sync({ inactive: maps.inactive, outside: routes.hidden + locations.hidden + places.hidden + maps.hidden });
-        this._sectionsBar.sync(this._view, counts, !!q);
+        else highlightMatches(this._content, q);
+        this._tabs = [
+            ...(places.items.length ? [{ id: 'places', ...VIEWS.places, count: places.items.length }] : []),
+            ...(typeof maps.tabs === 'function' ? maps.tabs() : maps.tabs)
+        ];
+        this._sectionsBar.sync(this._tabs, this._tabFor(this._view), !!q);
         this._restoreScroll(scrollTop);
         this.onEntriesChanged?.(this._entries);
     }
@@ -456,9 +464,8 @@ export class FindPanel {
         this.onEntriesChanged?.(this._entries);
     }
 
-    /** Browsing by tag, the chips for the maps about to be listed; returns them narrowed to the chosen tags. */
+    /** The chips for the maps about to be listed, always shown for the maps about to be listed; returns them narrowed to the chosen tags. */
     _tagFilter(items, layerOf = item => item) {
-        if (!this.filters.browsingTags) return items;
         const layers = items.map(layerOf);
         while (this._tagPath.length && !filterByTags(layers, this._tagPath).length) this._tagPath.pop();
         const bar = tagFilterBar(layers, this._tagPath, (path) => {
@@ -478,34 +485,29 @@ export class FindPanel {
         const atlasId = window.layerRegistry?.getCurrentAtlas() || 'index';
         const active = activeIds();
         const atlas = scoped(atlasLayers(atlasId), layer => ({ bbox: layerBbox(layer) }));
-        if (!this.filters.activeOnly) {
-            const shown = this._tagFilter(atlas.shown).sort(byTitle);
+        const tagged = this._tagFilter(atlas.shown);
+        if (this._browseAll || this._tagPath.length) {
+            const shown = [...tagged].sort(byTitle);
             const label = this._tagPath.length ? this._tagPath.join(' › ') : `Maps in ${atlasName(atlasId)}`;
             return {
                 count: shown.length, hidden: atlas.hidden, inactive: 0,
+                tabs: () => [{ id: `atlas:${atlasId}`, ...this._atlasTab(atlasId), count: shown.length }],
                 build: (c) => this._listLayers(c, label, shown, { active, outside: atlas.outside, empty: 'None of this atlas’s maps are in this view.' })
             };
         }
-        const onMap = this._tagFilter(this._onMapLayers);
-        const inactive = filterByTags(atlas.shown, this._tagPath).filter(layer => !isLayerActive(layer, active)).length;
-        if (!this._tagPath.length) {
-            return {
-                count: this._onMapLayers.length - this._onMapHidden, hidden: this._onMapHidden, inactive,
-                build: (c) => {
-                    this._activeHead.sync(atlasId);
-                    c.appendChild(this._onMap);
-                    if (!this._activeHead.count) {
-                        const empty = hint('Nothing is on the map yet. ');
-                        empty.appendChild(linkButton(`Browse the maps in ${atlasName(atlasId)}`, () => this._showAllMaps()));
-                        c.appendChild(empty);
-                    }
-                }
-            };
-        }
-        const inView = scoped(onMap, layer => ({ bbox: layerBbox(layer) }));
+        const inactive = atlas.shown.filter(layer => !isLayerActive(layer, active)).length;
         return {
-            count: inView.shown.length, hidden: inView.hidden, inactive,
-            build: (c) => this._listLayers(c, `On the map › ${this._tagPath.join(' › ')}`, inView.shown, { active, outside: inView.outside })
+            count: this._onMapLayers.length - this._onMapHidden, hidden: this._onMapHidden, inactive,
+            tabs: () => this._browseTabs(),
+            build: (c) => {
+                this._activeHead.sync(atlasId);
+                c.appendChild(this._onMap);
+                if (!this._activeHead.count) {
+                    const empty = hint('Nothing is on the map yet. ');
+                    empty.appendChild(linkButton(`Browse the maps in ${atlasName(atlasId)}`, () => this._showAllMaps()));
+                    c.appendChild(empty);
+                }
+            }
         };
     }
 
@@ -520,11 +522,18 @@ export class FindPanel {
         const locationGroup = locations.length ? [{ layer: liveLayer('locations') || { id: 'locations', title: 'Locations' }, features: locations }] : [];
         const routeGroups = [...this._onMapRoutes].map(([id, routes]) => ({ layer: liveLayer(id) || { id, title: id }, features: routes, routes: true }));
         const mapGroups = searched.groups.filter(group => group.layer.id !== 'locations' && !this._onMapRoutes.has(group.layer.id));
-        const groups = this._tagFilter([...routeGroups, ...locationGroup, ...mapGroups], group => group.layer);
+        const found = [...routeGroups, ...locationGroup, ...mapGroups];
+        const tabs = [
+            ...(locations.length ? [{ id: 'locations', ...VIEWS.locations, count: locations.length }] : []),
+            ...(routeGroups.length ? [{ id: 'routes', ...VIEWS.routes, count: routeGroups.reduce((n, group) => n + group.features.length, 0) }] : []),
+            ...resultsByAtlas(found).map(({ id, groups }) => ({ id: `atlas:${id}`, ...this._atlasTab(id), count: groups.length }))
+        ];
+        const groups = found;
         return {
             count: links + entries.length + groups.length,
             hidden: searched.hidden,
             inactive: 0,
+            tabs,
             build: (c) => {
                 this._results.links(c, this._sections);
                 if (entries.length) {
@@ -588,7 +597,7 @@ export class FindPanel {
     }
 
     _showAllMaps() {
-        this.filters.activeOnly = false;
+        this._browseAll = true;
         this._scrollTarget = 'atlas';
         this.render();
     }
@@ -605,23 +614,83 @@ export class FindPanel {
         this._followScroll();
     }
 
+    /** An atlas's tab: its name, and its icon. */
+    _atlasTab(id) {
+        const meta = window.layerRegistry?.getAtlasMetadata(id);
+        return { label: atlasName(id), icon: 'map', image: meta?.icon || null };
+    }
+
+    /** With no query: Locations, Routes and a tab for each atlas group in the list. */
+    _browseTabs() {
+        const locations = this._onMapItems.get('locations')?.length || 0;
+        const routes = [...this._onMapRoutes.values()].reduce((n, list) => n + list.length, 0);
+        const groups = [...this._onMap.querySelectorAll('.atlas-group')].map(group => ({
+            id: group.dataset.section,
+            ...this._atlasTab(group.dataset.atlas),
+            count: group.querySelectorAll('[data-layer-item]').length
+        }));
+        return [
+            ...(locations ? [{ id: 'locations', ...VIEWS.locations, count: locations }] : []),
+            ...(routes ? [{ id: 'routes', ...VIEWS.routes, count: routes }] : []),
+            ...groups
+        ];
+    }
+
+    /** The tab a section name stands for: the current atlas's for the whole list, else the first. */
+    _tabFor(view) {
+        const ids = (this._tabs || []).map(tab => tab.id);
+        const current = `atlas:${window.layerRegistry?.getCurrentAtlas?.() || 'index'}`;
+        if (ids.includes(view)) return view;
+        return ids.includes(current) ? current : (ids[0] || view);
+    }
+
+    /** What a tab scrolls to: a section, or for Locations and Routes the layer's row. */
+    _sectionNode(view) {
+        const target = this._tabFor(view);
+        if (target === 'locations' || target === 'routes') {
+            const ids = target === 'locations' ? ['locations'] : [...this._onMapRoutes.keys()];
+            return [...this._content.querySelectorAll('[data-layer-id]')].find(node => ids.includes(node.dataset.layerId)) || null;
+        }
+        return this._content.querySelector(`[data-section="${CSS.escape(target)}"]`) || this._content.querySelector(`[data-section="${view}"]`);
+    }
+
+    _topOf(node) {
+        return node.getBoundingClientRect().top - this._body.getBoundingClientRect().top + this._body.scrollTop;
+    }
+
+    /** A tab was clicked: open the atlas group it belongs to, then scroll there. */
+    _openSection(view) {
+        const node = this._sectionNode(view);
+        this._view = this._tabFor(view);
+        this._sectionsBar.setActive(this._view);
+        if (!node) return;
+        const group = node.closest('.atlas-group');
+        const closed = group && !group.classList.contains('open');
+        if (closed) group.querySelector(':scope > .atlas-group-head')?.click();
+        if (node === group && closed) {
+            this._spyLock = Date.now() + SPY_LOCK_MS;
+            return;
+        }
+        setTimeout(() => this._scrollToSection(view, { smooth: true }), closed ? 60 : 0);
+    }
+
     _scrollToSection(view, { smooth = false } = {}) {
-        const group = this._content.querySelector(`[data-section="${view}"]`);
-        this._view = view;
-        this._sectionsBar.setActive(view);
-        if (!group) return;
+        const node = this._sectionNode(view);
+        this._view = this._tabFor(view);
+        this._sectionsBar.setActive(this._view);
+        if (!node) return;
         this._spyLock = Date.now() + SPY_LOCK_MS;
-        this._body.scrollTo({ top: group.offsetTop, behavior: smooth ? 'smooth' : 'auto' });
+        this._body.scrollTo({ top: this._topOf(node), behavior: smooth ? 'smooth' : 'auto' });
     }
 
     /** The tab of the section at the top of the list. */
     _followScroll() {
         if (Date.now() < this._spyLock) return;
-        const groups = [...this._content.querySelectorAll('[data-section]')];
+        const groups = [...this._content.querySelectorAll('[data-section^="atlas:"], [data-section="places"]')];
         if (!groups.length) return;
         const top = this._body.scrollTop + 12;
         let current = groups[0];
-        groups.forEach(group => { if (group.offsetTop <= top) current = group; });
+        groups.forEach(group => { if (this._topOf(group) <= top) current = group; });
         if (current.dataset.section === this._view) return;
         this._view = current.dataset.section;
         this._sectionsBar.setActive(this._view);

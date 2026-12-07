@@ -10,7 +10,6 @@ import { el, row, eyeButton, setEyeState, layerThumb, deleteButton, eyesState, s
 import { pendingState, setPending, eyeKey, trackEye, isLayerLoading, markLoading } from './layer-loading.js';
 import { matchRank } from './find-rank.js';
 import { viewBbox, bboxInView, parseBbox, isIncludingOutside, bboxDistance } from './find-scope.js';
-import { layerZoomButton } from './layer-zoom.js';
 import { starButton } from './layer-star.js';
 
 const browser = () => window.browserControl;
@@ -147,10 +146,8 @@ export function layerRow(layer, { active = activeIds(), on, meta = null, note = 
     const title = layer.title || layer.name || layer.id;
     const trailing = el('span', 'console-row-actions');
     const shown = on === undefined ? isLayerActive(layer, active) : on;
-    trailing.append(
-        onRemove && !shown ? deleteButton(`Remove ${title} from Active Maps`, onRemove) : layerZoomButton(layer, { outside }),
-        layerEye(layer, { active, on: shown })
-    );
+    if (onRemove && !shown) trailing.appendChild(deleteButton(`Remove ${title} from Active Maps`, onRemove));
+    trailing.appendChild(layerEye(layer, { active, on: shown }));
     const node = row({
         thumb: thumb || layerThumb(layer),
         title,

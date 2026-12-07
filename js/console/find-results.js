@@ -9,8 +9,11 @@
  * Every list is scoped to the view (js/console/find-scope.js); what lies
  * outside is either left out and counted, or listed with a zoom button.
  */
+import { snippet } from './find-highlight.js';
 import { el, sectionHeader, row, iconThumb, chevron, moreRow, deleteButton, geometryIcon } from './find-rows.js';
-import { layerRow, layerMeta, layersGroupEye, atlasName, activeIds } from './find-browse.js';
+import { layerRow, layerMeta, activeIds, plainText } from './find-browse.js';
+import { atlasHead } from './atlas-groups.js';
+import { tagFilterBar, filterByTags } from './tag-filter.js';
 import { nestResults } from './layer-features.js';
 import { scoped, layerBbox, routeBbox, zoomButton, bboxInView, distanceInView } from './find-scope.js';
 import { byRank, matchRank } from './find-rank.js';
@@ -115,6 +118,23 @@ export function placeResults(sections, term = '') {
     return { ...scope, shown, items, outside: new Set(items.filter(item => !inside.has(item))) };
 }
 
+/** The atlas a result belongs to: its map's, else the one on the map (the locations layer, routes). */
+export function atlasOfGroup(group) {
+    return group.layer._sourceAtlas || window.layerRegistry?.getCurrentAtlas?.() || 'index';
+}
+
+/** Results by atlas: the index atlas first, then the others as their results come. */
+export function resultsByAtlas(groups) {
+    const byAtlas = new Map();
+    groups.forEach(group => {
+        const id = atlasOfGroup(group);
+        byAtlas.set(id, [...(byAtlas.get(id) || []), group]);
+    });
+    return [...byAtlas.entries()]
+        .sort(([a], [b]) => (b === 'index') - (a === 'index'))
+        .map(([id, own]) => ({ id, groups: own }));
+}
+
 /**
  * Renders into Find. `ctx` carries Find's own hooks: track(node, item) for
  * keyboard order, featureSync (js/console/feature-sync.js), expanded/toggle
@@ -127,22 +147,43 @@ export class ResultsRenderer {
         this.ctx = ctx;
     }
 
-    maps(container, { groups, outside }, { label = 'Maps', key = 'maps', source = 'all atlases' } = {}) {
+    /**
+     * Map results grouped under a row for each atlas they come from, in the
+     * form of the default list (js/console/atlas-groups.js): the atlas's row,
+     * its own tag chips, then its maps. `ctx.tagPath(atlasId)` and
+     * `ctx.setTagPath(atlasId, path)` hold each atlas's chosen tags.
+     */
+    maps(container, { groups, outside }, { key = 'maps' } = {}) {
         if (!groups.length) return 0;
-        const section = el('section', 'console-section');
-        section.appendChild(sectionHeader({
-            label,
-            count: groups.length,
-            extras: [el('span', '', source)],
-            eye: layersGroupEye(() => groups.map(group => group.layer), `the ${groups.length === 1 ? 'map' : `${groups.length} maps`} found`)
-        }));
         const active = activeIds();
-        this._limited(section, key, groups, ({ layer, features, routes }) => {
-            const parent = this.ctx.track(layerRow(layer, { active, meta: layerMeta(layer) || atlasName(layer._sourceAtlas), outside: outside.has(layer) }), { layer });
-            return this.nest(parent, layer, features, { routes });
+        resultsByAtlas(groups).forEach(({ id, groups: own }) => {
+            const path = this.ctx.tagPath(id);
+            const layers = own.map(group => group.layer);
+            const shown = filterByTags(own, path, group => group.layer);
+            const section = el('section', 'atlas-group open');
+            section.dataset.atlas = id;
+            section.dataset.section = `atlas:${id}`;
+            section.appendChild(atlasHead(id, `${own.length} result${own.length === 1 ? '' : 's'}`, 'div'));
+            const bar = tagFilterBar(layers, path, (next) => this.ctx.setTagPath(id, next));
+            if (bar) section.appendChild(bar);
+            const body = el('div', 'atlas-group-body');
+            this._limited(body, `${key}:${id}`, shown, ({ layer, features, routes }) => {
+                const parent = this.ctx.track(layerRow(layer, { active, meta: this._mapMeta(layer), outside: outside.has(layer) }), { layer });
+                parent.dataset.layerId = layer.id;
+                return this.nest(parent, layer, features, { routes });
+            });
+            section.appendChild(body);
+            container.appendChild(section);
         });
-        container.appendChild(section);
         return groups.length;
+    }
+
+    /** A map's tags, or - when its description is what matched - the words around the match. */
+    _mapMeta(layer) {
+        const tags = layerMeta(layer);
+        const query = this.ctx.query?.() ?? '';
+        const hit = (layer.tags || []).join(' ').toLowerCase().includes(query.toLowerCase()) ? '' : snippet(plainText(layer.description), query);
+        return hit || tags;
     }
 
     /** A map row's results nested under it: features, a routes layer's routes, or the locations layer's locations. */

@@ -240,6 +240,11 @@
     border-top: 1px solid var(--console-line);
 }
 
+/* In Find the atlas rows of the list (js/console/atlas-groups.js) stand in for the label, so the search field is followed by the tabs */
+.map-console[data-mode="find"]:not(.picking-atlas) .console-atlas-bar {
+    display: none;
+}
+
 /* Atlas mode: the atlas's details come before the atlases' tag chips */
 .map-console.picking-atlas .console-atlas-bar {
     order: 1;
@@ -641,12 +646,12 @@
     --switch-knob: 9px;
 }
 
-/* Starred maps (js/starred-layers.js): the star before a map's title
+/* Starred maps (js/starred-layers.js): the star after a map's title
    (js/console/layer-star.js) */
 .console-row-star {
     display: inline-grid;
     place-items: center;
-    margin: 0 5px 0 0;
+    margin: 0 0 0 5px;
     padding: 0;
     border: 0;
     background: transparent;
@@ -5184,4 +5189,149 @@ body.console-find .marker-docked {
 /* Mapbox logo keeps its default padding from the map edge */
 .mapboxgl-ctrl-bottom-left .mapboxgl-ctrl {
     margin: 0 0 10px 10px;
+}
+
+.console-hit {
+    background: rgba(250, 204, 21, 0.35);
+    color: inherit;
+    border-radius: 2px;
+    padding: 0 1px;
+    box-shadow: 0 0 0 1px rgba(250, 204, 21, 0.25);
+}
+
+/* Find, not in atlas mode: the label opens the atlas list, so it points on */
+.console-atlas-go {
+    display: none;
+    margin-left: auto;
+    flex-shrink: 0;
+    font-size: 16px;
+    opacity: 0.75;
+}
+
+.map-console[data-mode="find"]:not(.picking-atlas) .console-atlas-go {
+    display: block;
+}
+
+.map-console[data-mode="find"] .map-control-bar-main:hover .console-atlas-go {
+    opacity: 1;
+}
+
+/* Find's atlas groups (js/console/atlas-groups.js): each atlas's row sticks to the top of the list while its group is in view */
+.atlas-group-head {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 40px;
+    padding: 4px 12px;
+    box-sizing: border-box;
+    border: 0;
+    border-top: 1px solid var(--console-line);
+    border-bottom: 1px solid var(--console-line);
+    background-color: var(--console-raised);
+    background-image: linear-gradient(90deg, rgba(17, 24, 39, 0.92), rgba(17, 24, 39, 0.72)), var(--head-image, none);
+    background-size: cover;
+    background-position: center;
+    color: var(--console-ink);
+    text-align: left;
+}
+
+button.atlas-group-head {
+    cursor: pointer;
+}
+
+.atlas-group-text {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.atlas-group-name {
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.3;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.atlas-group-count {
+    font-size: 11px;
+    color: var(--console-ink-2);
+}
+
+.atlas-group-chevron {
+    flex-shrink: 0;
+    transition: transform 0.15s;
+}
+
+.atlas-group.open > .atlas-group-head .atlas-group-chevron {
+    transform: rotate(90deg);
+}
+
+.atlas-group-body[hidden] {
+    display: none;
+}
+
+.atlas-group > .console-tagbar {
+    margin: 0;
+    padding: 0 12px;
+}
+
+.atlas-basemaps {
+    padding: 6px 12px 8px;
+}
+
+.atlas-basemaps-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--console-ink-2);
+    padding-bottom: 4px;
+}
+
+.atlas-basemap-list {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.atlas-basemap-card {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 6px;
+    border: 1px solid var(--console-line);
+    cursor: pointer;
+    font-size: 11.5px;
+}
+
+.atlas-basemap-card:hover {
+    background: var(--console-raised);
+}
+
+/* Section tabs are icons: the atlas's own, with its count */
+.console-tab-image {
+    width: 16px;
+    height: 16px;
+    object-fit: cover;
+}
+
+.atlas-group-details {
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    color: var(--console-ink-2);
+    cursor: pointer;
+}
+
+.atlas-group-details:hover {
+    color: var(--console-ink);
 }

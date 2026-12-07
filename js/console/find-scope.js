@@ -1,13 +1,10 @@
 /**
- * Find's view scope (js/console/find-panel.js): every list is limited to what
- * lies in the current map view unless the in-view filter in the search field
- * (js/console/find-filters.js) is off. The
- * choice is remembered per viewer and also decides whether picking an atlas
- * turns on its default maps that lie outside the view
- * (MapBrowserControl.switchAtlasLive).
- *
- * Things outside the view keep a zoom button, so the list says where they are
- * and one click takes the map there.
+ * Find's view scope (js/console/find-panel.js): Find's lists cover everything,
+ * not just the current map view. What lies outside the view is marked
+ * (`outside`) and keeps a zoom button, so the list says where it is and one
+ * click takes the map there. The in-view choice (setIncludeOutside) remains
+ * for the atlas list, and decides whether picking an atlas turns on its default
+ * maps that lie outside the view (MapBrowserControl.switchAtlasLive).
  */
 import { el, icon } from './find-rows.js';
 import { haversineDistanceMeters } from '../geo-distance-utils.js';
@@ -27,14 +24,6 @@ let includeOutside = load();
 
 export function isIncludingOutside() {
     return includeOutside;
-}
-
-// Browsing by tag lists every map wherever it lies, without changing the
-// viewer's own choice (js/console/find-filters.js)
-let browseAll = false;
-
-export function setBrowseAll(on) {
-    browseAll = !!on;
 }
 
 export function setIncludeOutside(on) {
@@ -189,7 +178,5 @@ export function scoped(items, where) {
         const inView = !target || (target.inView ?? (target.bbox ? bboxInView(target.bbox, view) : pointInView(target.lngLat, view)));
         (inView ? inside : outside).push(item);
     });
-    return includeOutside || browseAll
-        ? { shown: items, outside: new Set(outside), hidden: 0 }
-        : { shown: inside, outside: new Set(), hidden: outside.length };
+    return { shown: items, outside: new Set(outside), hidden: 0 };
 }

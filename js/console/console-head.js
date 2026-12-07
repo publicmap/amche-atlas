@@ -55,7 +55,9 @@ export class ConsoleHead {
         const back = el('span', 'console-atlas-back');
         this._backFrom = el('span', 'console-crumb-from', 'Maps');
         back.append(icon('arrow-left'), this._backFrom, el('span', 'console-crumb-sep', '›'));
-        this.atlas.append(back, wrap, text);
+        const go = icon('chevron-right');
+        go.classList.add('console-atlas-go');
+        this.atlas.append(back, wrap, text, go);
         this.atlas.addEventListener('click', actions.onAtlas);
 
         const close = button('console-btn console-close-btn when-find', 'x-lg', 'Close ( Esc )');
