@@ -1,0 +1,62 @@
+import { LayerOrderManager } from '../layer-order-manager.js';
+import { atlasName, atlasLayers, isLayerActive } from '../console/find-browse.js';
+
+export const DATA_TAB = 'data';
+export const atlasTab = (id) => `atlas:${id}`;
+export const tabAtlas = (tab) => (tab?.startsWith('atlas:') ? tab.slice(6) : null);
+
+export function currentAtlas() {
+    return window.layerRegistry?.getCurrentAtlas?.() || 'index';
+}
+
+export function indexAtlas() {
+    return window.layerRegistry?._indexAtlasId || 'index';
+}
+
+export function activeLayers() {
+    const groups = window.layerControl?._state?.groups || [];
+    const urlManager = window.urlManager;
+    if (!urlManager) return [];
+    const visible = [];
+    groups.forEach((group, index) => {
+        if (group.id === 'locations' || !urlManager.isGroupActive(index)) return;
+        const registryLayer = window.layerRegistry?.getLayer?.(group.id, null, true);
+        visible.push(registryLayer ? { ...registryLayer, ...group } : group);
+    });
+    return LayerOrderManager.mapOrderToUrlOrder(visible);
+}
+
+export function ownerOf(layer) {
+    return layer._sourceAtlas || currentAtlas();
+}
+
+/** Atlas ids in tab order: index, the current atlas, then each atlas the active maps come from, in stack order. */
+export function atlasOrder(layers = activeLayers()) {
+    const ids = [indexAtlas(), currentAtlas(), ...layers.map(ownerOf)];
+    return [...new Set(ids)].filter(id => window.layerRegistry?.getAtlasMetadata(id));
+}
+
+export function atlasCounts(layers = activeLayers()) {
+    const counts = new Map();
+    layers.forEach(layer => counts.set(ownerOf(layer), (counts.get(ownerOf(layer)) || 0) + 1));
+    return counts;
+}
+
+const seen = new Map();
+
+/** An atlas's ribbon (the selected tab's): its maps that are on or start on, plus any switched off since, so they can be switched back. */
+const keyOf = (layer) => layer._prefixedId || layer.id;
+
+export function ribbonLayers(layers = activeLayers(), atlas = currentAtlas()) {
+    const remembered = seen.get(atlas) || new Set();
+    seen.set(atlas, remembered);
+    const byKey = new Map();
+    atlasLayers(atlas).forEach(layer => byKey.set(keyOf(layer), layer));
+    layers.filter(layer => ownerOf(layer) === atlas).forEach(layer => byKey.set(keyOf(layer), { ...byKey.get(keyOf(layer)), ...layer }));
+    const list = [...byKey.values()].filter(layer =>
+        layer.id !== 'locations' && (layer.initiallyChecked || isLayerActive(layer) || remembered.has(keyOf(layer))));
+    list.forEach(layer => remembered.add(keyOf(layer)));
+    return list;
+}
+
+export { atlasName, atlasLayers };

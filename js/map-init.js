@@ -47,6 +47,8 @@ import { keepDrapedLayersBelow } from './maplibre-drape-order.js';
 import { installRouteBadgeImages } from './search/route-badge.js';
 import { guardFeatureQueries } from './safe-feature-query.js';
 import { watchCameraTarget } from './camera-target.js';
+import { footerEnabled } from './footer/footer-flag.js';
+import { MapFooter } from './footer/map-footer.js';
 
 export class MapInitializer {
     // Note: location-based atlas selection is owned by SplashScreenManager
@@ -1048,6 +1050,7 @@ export class MapInitializer {
             // at the start of Find's map actions.
             new ShareViewPanel().mount(map, { button: window.mapConsole?.shareButton });
             new RouteNavigation(map);
+            if (footerEnabled()) window.mapFooter = new MapFooter(), window.mapFooter.mount(map);
 
             // Bottom-right, in stacking order from the corner up: attribution
             // sits lowest, then a row of the scale card, which carries the

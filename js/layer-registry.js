@@ -1126,8 +1126,8 @@ export class LayerRegistry {
             return null;
         }
 
-        const feature = geojson.features[0];
-        if (!feature.geometry || !feature.geometry.coordinates) {
+        const feature = geojson.features.find(f => f?.geometry?.type !== 'Point');
+        if (!feature?.geometry || !feature.geometry.coordinates) {
             return null;
         }
 

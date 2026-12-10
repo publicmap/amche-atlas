@@ -1,0 +1,336 @@
+/* Map footer (js/footer/map-footer.js, ?footer=1): status bar under the map.
+   The map takes what the footer leaves; the footer is at most 60% of the screen. */
+body.has-footer > .flex-grow {
+    flex: 1 1 0;
+    height: auto;
+    min-height: 40dvh;
+}
+
+.map-footer {
+    position: relative;
+    z-index: 10001;
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    max-height: 60dvh;
+    background: var(--console-surface);
+    color: var(--console-ink);
+    border-top: 1px solid var(--console-line-strong);
+    font: 13px/1.3 system-ui, -apple-system, sans-serif;
+}
+
+.footer-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    border-bottom: 1px solid var(--console-line);
+    overscroll-behavior: contain;
+}
+
+.footer-body[hidden] {
+    display: none;
+}
+
+.footer-ribbon {
+    flex: 0 0 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--console-raised);
+    border-top: 1px solid var(--console-line);
+}
+
+.footer-ribbon.is-expanded {
+    flex: 0 1 auto;
+}
+
+.footer-ribbon-list {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: var(--console-surface);
+    border-bottom: 1px solid var(--console-line);
+}
+
+.footer-ribbon-row {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+}
+
+.footer-ribbon-chips {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    gap: 6px;
+    padding: 6px 8px;
+    overflow-x: auto;
+    scrollbar-width: thin;
+}
+
+.footer-ribbon-more {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin: 0 8px 0 0;
+    padding: 4px 10px;
+    background: var(--console-surface);
+    color: var(--console-ink);
+    border: 1px solid var(--console-line-strong);
+    cursor: pointer;
+    font: inherit;
+}
+
+.footer-ribbon-more:hover {
+    background: var(--console-hover);
+}
+
+.footer-chip {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 220px;
+    padding: 2px 4px 2px 2px;
+    background: var(--console-surface);
+    border: 1px solid var(--console-line);
+}
+
+.footer-chip .console-thumb {
+    flex: 0 0 auto;
+}
+
+.footer-chip-title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.footer-bar {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: stretch;
+    border-top: 1px solid var(--console-line);
+}
+
+.footer-tabs {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    align-items: stretch;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.footer-search {
+    flex: 0 1 280px;
+    min-width: 120px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 12px;
+    color: var(--console-ink-2);
+    border-right: 1px solid var(--console-line);
+    cursor: text;
+}
+
+.footer-search:focus-within {
+    background: var(--console-hover);
+    box-shadow: inset 0 2px 0 var(--console-blue);
+}
+
+.footer-search-input {
+    flex: 1;
+    min-width: 0;
+    padding: 8px 0;
+    background: transparent;
+    color: var(--console-ink);
+    border: 0;
+    outline: 0;
+    font: inherit;
+    font-weight: 600;
+}
+
+.footer-search-input::placeholder {
+    color: var(--console-ink);
+    opacity: 1;
+}
+
+.footer-search-input:focus::placeholder {
+    color: var(--console-ink-3);
+}
+
+.footer-tab {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    max-width: 240px;
+    padding: 8px 12px;
+    background: transparent;
+    color: var(--console-ink-2);
+    border: 0;
+    border-top: 2px solid transparent;
+    cursor: pointer;
+    text-align: left;
+}
+
+.footer-tab:hover {
+    background: var(--console-hover);
+}
+
+.footer-tab-data {
+    margin-left: auto;
+}
+
+.footer-tab .console-thumb {
+    width: 22px;
+    height: 22px;
+}
+
+.footer-tab-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.footer-tab-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--console-ink);
+    font-weight: 600;
+}
+
+.footer-tab-count {
+    color: var(--console-ink-3);
+    font-size: 11px;
+}
+
+.footer-tab.is-current {
+    border-top-color: var(--console-amber);
+    background: var(--console-amber-soft);
+}
+
+.footer-tab.is-last {
+    background: var(--console-raised);
+    box-shadow: inset 0 -2px 0 var(--console-line-strong);
+}
+
+.footer-tab.is-open {
+    background: var(--console-hover);
+    border-top-color: var(--console-amber);
+}
+
+.footer-panel-head {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    background: var(--console-raised);
+    border-bottom: 1px solid var(--console-line);
+}
+
+.footer-panel-title {
+    flex: 1;
+    font-weight: 700;
+}
+
+.footer-panel-count,
+.footer-note-text {
+    color: var(--console-ink-3);
+}
+
+.footer-note {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 12px;
+}
+
+.footer-note-title {
+    font-weight: 700;
+}
+
+@media (max-width: 480px) {
+    .footer-tab {
+        max-width: 160px;
+        padding: 8px;
+    }
+}
+
+.footer-rows {
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    border-bottom: 1px solid var(--console-line);
+}
+
+.footer-rows[hidden] {
+    display: none;
+}
+
+.footer-row {
+    display: flex;
+    align-items: stretch;
+    border-bottom: 1px solid var(--console-line);
+}
+
+.footer-row:last-child {
+    border-bottom: 0;
+}
+
+.footer-row-label {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 108px;
+    padding: 0 12px;
+    color: var(--console-ink-3);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.footer-row-count {
+    color: var(--console-ink-3);
+    font-weight: 400;
+}
+
+.footer-row-tabs {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.footer-tab-small {
+    padding: 5px 10px;
+    gap: 6px;
+}
+
+.footer-tab-small .footer-tab-label {
+    font-weight: 500;
+}
+
+.footer-hosted {
+    padding: 8px;
+}
+
+.footer-hosted .marker-content {
+    margin: 0 auto;
+}
+
+.footer-route .route-card {
+    max-width: 720px;
+    margin: 0 auto;
+}

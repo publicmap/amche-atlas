@@ -56,6 +56,35 @@
           ],
           "type": "Polygon"
         }
+      },
+      {
+        "type": "Feature",
+        "properties": { "name": "Panaji", "description": "Capital city", "url": "layers=panaji-drone-survey-2024,panaji-footpath-survey,panaji-tree-survey#15.5/15.4909/73.8278" },
+        "geometry": { "type": "Point", "coordinates": [73.8278, 15.4909] }
+      },
+      {
+        "type": "Feature",
+        "properties": {
+          "name": "Butani Slope",
+          "description": "Site contours and drainage, with the missing contour in the plan, in 3D",
+          "url": "?atlas=goa&layers=locations,bhutani-site-contours,bhutani-site-drainage,mapbox-satellite&terrain=1.5&markers=Missing_Contour_in_Plan(73.889919,15.39872,@410x45)#16.01/15.399878/73.88946/-96.9/57"
+        },
+        "geometry": { "type": "Point", "coordinates": [73.889709, 15.398545] }
+      },
+      {
+        "type": "Feature",
+        "properties": { "name": "Margao", "zoom": 14, "description": "Commercial hub of South Goa" },
+        "geometry": { "type": "Point", "coordinates": [73.95, 15.27] }
+      },
+      {
+        "type": "Feature",
+        "properties": { "name": "Vasco da Gama", "zoom": 14, "description": "Port town" },
+        "geometry": { "type": "Point", "coordinates": [73.833, 15.398] }
+      },
+      {
+        "type": "Feature",
+        "properties": { "name": "Mapusa", "zoom": 14, "description": "North Goa market town" },
+        "geometry": { "type": "Point", "coordinates": [73.809, 15.591] }
       }
     ]
   },

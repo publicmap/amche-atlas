@@ -22,6 +22,7 @@ export const URL_API_PARAMS = [
     'compare',
     'mask',
     'terrain',
+    'footer',
     'animate',
     'fog',
     'wireframe',

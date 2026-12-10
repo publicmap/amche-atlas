@@ -28,6 +28,7 @@ import { resolveLocalizedProperty } from './locale-text-field.js';
 import { localeManager } from './locale-manager.js';
 import { LocationPins, pinSvg } from './location-pins.js';
 import { setActiveRouteBadge } from './search/route-badge.js';
+import { hostPanel, releasePanel, layoutForFooter } from './footer/marker-hosting.js';
 import { isLegendHtml, legendHtmlElement } from './legend-html.js';
 
 // These thumbnails are written into rows that are buttons themselves, and a button can't hold one (the change badge)
@@ -329,7 +330,7 @@ export class MapMarkerManager {
         if (this._onOutsidePress) return;
         this._onOutsidePress = (e) => {
             if (!this._selectedMarkerId) return;
-            if (e.target.closest?.('.selection-marker, .location-pin')) return;
+            if (e.target.closest?.('.selection-marker, .location-pin, .map-footer')) return;
             // The shortcut menu (route-from/route-to among its items) lives
             // outside the marker's own DOM, so a press on it would otherwise
             // read as "outside" and deselect - discarding an unsaved marker
@@ -573,9 +574,21 @@ export class MapMarkerManager {
      * card in Find shows them - unless one is selected or still unsaved; their
      * points and labels stay on the map.
      */
+    hostMarkerPanel(markerId, host) {
+        return hostPanel(this, markerId, host);
+    }
+
+    releaseMarkerPanel(markerId) {
+        releasePanel(this, markerId);
+    }
+
     _layoutDockedPanels() {
         const container = this._map?.getCanvasContainer?.();
         if (!container) return;
+        if (this._footerHosting) {
+            layoutForFooter(this, container);
+            return;
+        }
         this._markers.forEach((m, id) => {
             if (m.role === 'route-waypoint' && !m.docked && !m.undockedByUser && m.contentEl
                 && !markerRegistry.get(m.urlId)?.offset) this._dockMarkerPanel(id);
@@ -4524,6 +4537,7 @@ export class MapMarkerManager {
             this._syncMarkerContent(el, id);
         });
         this._locationPins?.sync();
+        window.dispatchEvent(new CustomEvent('markers-changed'));
     }
 
     /**
@@ -4552,7 +4566,7 @@ export class MapMarkerManager {
         // exports whatever is live in the DOM (see _prepareMarkerCloneForExport
         // in map-export-control.js), so a pinned marker's feature details are
         // exported exactly as they render here.
-        const pinned = !!this._markers.get(markerId)?.pinned;
+        const pinned = !!this._markers.get(markerId)?.pinned || !!this._markers.get(markerId)?.hosted;
         const show = selected || hovered || pinned;
 
         if (!show && markerId && el.dataset.idEditing !== '1' && !this._markers.get(markerId)?.saved) {
@@ -5916,6 +5930,7 @@ export class MapMarkerManager {
         this._updateSelectionLayer();
 
         this._markerAddedListeners.forEach(cb => cb(markerId, lngLat));
+        window.dispatchEvent(new CustomEvent('markers-changed'));
 
         return markerId;
     }
@@ -6554,6 +6569,10 @@ export class MapMarkerManager {
             }
         });
 
+        if (markerData.hosted) {
+            markerData.contentEl?.remove();
+            markerData.hosted = null;
+        }
         markerData.marker.remove();
         markerData.dockObserver?.disconnect();
         this._markers.delete(markerId);
@@ -6566,6 +6585,7 @@ export class MapMarkerManager {
 
         // Update selection layer
         this._updateSelectionLayer();
+        window.dispatchEvent(new CustomEvent('markers-changed'));
 
         if (!silent) markerData.onRemove?.();
     }

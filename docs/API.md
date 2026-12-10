@@ -251,6 +251,14 @@ The cutout is generated at runtime by `js/map-mask-manager.js` and written into 
 - When no polygons are loaded for the target layer, nothing is masked rather than everything — a full-world mask would just blank the map.
 - Toggle it from the UI with **Mask** on a layer's details page in the console's Find, or switch it off from the mask cell beside the layer's thumbnail in the console's On the map list.
 
+### `footer`
+
+The map footer, on by default: a status bar at the bottom of the screen (`js/footer/map-footer.js`). From the left it holds a search field, which is not a tab but a filter - it shows the place in view, and when it is focused and typed in it narrows the maps, locations and routes the tabs list (Enter carries the words on to Find); then a tab for the index atlas, the current atlas and every other atlas the maps on the map come from, and Data. Above the bar a ribbon holds the maps of the selected atlas tab - those that are on or start on - with their switches, and its **More** button opens that atlas's whole list. At the top of the footer a **Locations** row and a **Routes** row hold a tab for each location and route; a location's tab opens its panel in the footer (a click on the map opens the new location's), a route's tab its route card. The map shrinks to fit the open section (the footer is at most 60% of the screen, the map at least 40%); a click on the map folds it, and the tab stays marked as the last one. The current atlas's tab is always marked, and starts as the last selection with every section folded. The console is unchanged while this is in preview, but the top-right dock for location panels is not used with the footer on.
+
+**Format:** `?footer=0` turns it off, `?footer=1` back on. The choice is kept in this browser, so the parameter is only needed once.
+
+**Example:** `?atlas=goa&footer=0`
+
 ### `terrain`
 
 Control 3D terrain visualization and exaggeration level.
@@ -886,6 +894,46 @@ The example above is equivalent to this URL:
 - **Atlas config.** The `markers` and `routes` JSON for every location and route the link carries, one per line, with a **Copy** button. Paste it at the top level of the atlas file, such as `config/goa.atlas.json`, in place of any `markers`/`routes` already there, and open a pull request. Once merged, the locations show for everyone who opens that atlas.
 
 The conversion both ways is `js/atlas-pins.js`: `atlasMarkersParam()` / `atlasRouteShorthands()` on load (called from `js/map-init.js`; `js/url-manager.js` reads the result as `window.amche.atlasMarkersParam` when there is no `?markers=`), and `atlasPinsJson()` for the save page.
+
+#### Atlas places (pins in the atlas `geojson`)
+
+An atlas can list places worth jumping to - the major towns of a region, the offices a guide refers to - as **Point features in its top-level `geojson`**, next to the polygon that gives its extent. They are not on the map until picked: they appear in the footer's **Locations** row while that atlas's tab is selected, after any locations from the URL (`?markers=`) or the atlas's own [`markers`](#atlas-level-markers-and-routes), and clicking one flies to it and drops a saved location there, which then opens as any location does.
+
+```json
+"geojson": {
+  "type": "FeatureCollection",
+  "features": [
+    { "type": "Feature", "properties": {}, "geometry": { "type": "Polygon", "coordinates": [[ … ]] } },
+    { "type": "Feature", "properties": { "name": "Panaji", "url": "layers=panaji-footpath-survey,panaji-tree-survey#15.5/15.4909/73.8278" }, "geometry": { "type": "Point", "coordinates": [73.8278, 15.4909] } },
+    { "type": "Feature", "properties": { "name": "Margao", "zoom": 15 }, "geometry": { "type": "Point", "coordinates": [73.95, 15.27] } }
+  ]
+}
+```
+
+| Property | Type | Notes |
+|---|---|---|
+| `name` | string | Required. The label of the tab and of the saved location. A Point without one is ignored. |
+| `id` | string | Optional. The location's id in `?markers=`; defaults to `name` with spaces as `_`. Same character rules as a [`markers`](#markers) id. |
+| `description` | string | Optional. A line of text describing the place. |
+| `zoom` | number | Optional. The zoom to fly to; never lower than the current zoom. Default 14. Ignored when `bbox` is set. |
+| `bbox` | string | Optional. `west,south,east,north`. The map fits this box instead of flying to `zoom`. |
+| `url` | string | Optional. A saved view for the place - see below. |
+
+**`url`.** Either an app link or any other link:
+- **App link** - a query string such as `layers=plots,panaji-drone-survey-2024`, with or without a leading `?` or `&`, optionally ending in a camera hash `#zoom/lat/lng[/bearing[/pitch]]`; or a full link to this app (same host, or `amche.in`). It *extends* what is on the map and never takes anything away: layers that are off are switched on, layers already on stay as they are, and a layer entry with changes of its own, such as `{"id":"plots","opacity":0.5}` (see [`layers`](#layers)), is added with them. Also read: [`markers`](#markers) (added if no location has that id yet; they are drawn on the map only, with no tab in the Locations row, and are removed again when another location is selected) and [`terrain`](#terrain). Other parameters are ignored. The camera hash replaces `zoom`/`bbox`.
+- **Another atlas** - a link with `atlas=` other than the current atlas is just opened, in this tab, like any other link.
+- **Any other link** (`https://…` on another host) opens in a new tab.
+
+When an app link has `markers`, those are drawn instead of a location on the point itself, so the place stays in the row and picking it again re-applies the view.
+
+**Address.** Picking a place rewrites the camera hash to the place's name as a slug, `#panaji`, `#butani-slope` (lowercase, non-letters to `-`), once the camera has arrived - until the map is moved, when Mapbox's own position hash takes over again. A link such as `?atlas=goa#panaji` opens the atlas and selects that place. Because `#name` is also how a map is linked (`#plots` opens that map), a map with the same id as a place wins; give places names that aren't map ids.
+
+**Undoing.** The maps a place's view switched on are switched off again, and its `markers` removed, when another location is selected. Changes of terrain and customised maps stay.
+
+- Points are skipped when the atlas's extent is worked out from the polygon, so they may lie anywhere.
+- A place already on the map as a location (same id) is not listed again.
+- The row shows the places of the selected atlas tab, so switching tabs swaps them; locations from the URL stay in the row whichever tab is selected.
+- Code: `js/footer/atlas-places.js`. Needs the footer ([`footer`](#footer)); `markers` remain the way to load pins on the map at start.
 
 #### Route networks in a Google Sheet
 
