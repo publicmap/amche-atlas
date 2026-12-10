@@ -18,7 +18,7 @@ export function locationItems() {
     const manager = markerManager();
     if (!manager) return [];
     return [...manager._markers.entries()]
-        .filter(([, m]) => m.contentEl && !m.routeHidden && !m.viewOnly)
+        .filter(([, m]) => m.contentEl && m.saved && !m.routeHidden && !m.viewOnly)
         .map(([id, m]) => ({
             id: locTab(id),
             icon: icon('geo-alt-fill'),
@@ -39,11 +39,14 @@ export function routeItems() {
 /** A row above the status bar: its name and a tab for each feature. */
 export function featureRow(name, iconName, items, makeTab) {
     const row = el('div', 'footer-row');
-    const label = el('span', 'footer-row-label');
-    label.append(icon(iconName), el('span', '', name), el('span', 'footer-row-count', String(items.length)));
     const tabs = el('div', 'footer-row-tabs');
     tabs.append(...items.map(makeTab));
-    row.append(label, tabs);
+    if (items.length) {
+        const label = el('span', 'footer-row-label');
+        label.append(icon(iconName), el('span', '', name), el('span', 'footer-row-count', String(items.length)));
+        row.appendChild(label);
+    }
+    row.appendChild(tabs);
     return row;
 }
 

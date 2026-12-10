@@ -23,7 +23,7 @@ export function filterByTags(layers, path, layerOf = layer => layer) {
 }
 
 /** The tags at `level` among `layers`, with their counts, in alphabetical order. */
-function tagCounts(layers, level) {
+export function tagCounts(layers, level) {
     const counts = new Map();
     layers.forEach(layer => {
         const tag = tagsOf(layer)[level];

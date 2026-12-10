@@ -14,7 +14,7 @@ export function layerMatches(layer, query) {
 
 /**
  * The footer's search: not a tab but a filter for whatever the tabs list. It
- * sits at the start of the status bar showing the place in view; focusing it
+ * leads the ribbon's tag bar showing the place in view; focusing it
  * opens the last section, typing narrows the maps, locations and routes
  * listed, Esc clears it and Enter carries the words to Find.
  */

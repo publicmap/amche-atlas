@@ -24,6 +24,8 @@ export class LayerRegistry {
         // time (cheap — this list stays small — and idempotent, since it always
         // overwrites the same computed variant key).
         this._pendingCrossAtlasOverrides = [];
+        this._atlasChildren = new Map();
+        this._atlasParents = new Map();
         this._knownAtlases = new Set(); // every local + external atlas id declared in index.atlas.json
     }
 
@@ -121,6 +123,7 @@ export class LayerRegistry {
 
         // Wait for all eager atlas fetches to complete (whether successful or not)
         const atlasResults = await Promise.allSettled(atlasPromises);
+        atlasResults.push(...await this._loadChildAtlases(atlasResults, collectionBase));
 
         // Process all successfully loaded atlas configurations
         for (const result of atlasResults) {
@@ -163,6 +166,40 @@ export class LayerRegistry {
             return null;
         }
         return Array.isArray(result.json.atlases) ? result.json.atlases : null;
+    }
+
+    /**
+     * An atlas's own `atlases` array names its child atlases (docs/API.md "Child
+     * atlases"). They are fetched with the rest, and known before any atlas is
+     * registered, so a layer id that begins with a child's id reads as that atlas's.
+     */
+    async _loadChildAtlases(results, collectionBase) {
+        const children = [];
+        for (const result of results) {
+            const value = result.status === 'fulfilled' ? result.value : null;
+            if (!value?.success || !Array.isArray(value.config?.atlases)) continue;
+            const ids = [];
+            for (const entry of value.config.atlases) {
+                const parsed = this._parseAtlasEntry(entry, collectionBase);
+                if (!parsed || this._knownAtlases.has(parsed.atlasId)) continue;
+                this._knownAtlases.add(parsed.atlasId);
+                ids.push(parsed.atlasId);
+                children.push(parsed);
+            }
+            if (ids.length) this._atlasChildren.set(value.atlasId, ids);
+        }
+        for (const [parent, ids] of this._atlasChildren) ids.forEach(id => this._atlasParents.set(id, parent));
+        return Promise.allSettled(children.map(entry => this._fetchAtlasConfig(entry.atlasId, entry.url, entry.baseUrl)));
+    }
+
+    /** The atlas a child atlas belongs to, or null. */
+    getAtlasParent(atlasId) {
+        return this._atlasParents.get(atlasId) || null;
+    }
+
+    /** The child atlases an atlas declares, in order. */
+    getAtlasChildren(atlasId) {
+        return this._atlasChildren.get(atlasId) || [];
     }
 
     /**
@@ -1168,7 +1205,7 @@ export class LayerRegistry {
 
     /**
      * Find the smallest-area local atlas whose bbox contains the given point.
-     * Excludes the 'index' atlas and external (cross-repo) atlases, since
+     * Excludes the 'index' atlas, child atlases and external (cross-repo) atlases, since
      * those shouldn't be auto-suggested purely because a point falls inside
      * their bbox. Shared by SplashScreenManager's location-based atlas
      * detection and the "you've panned outside this atlas" prompt in
@@ -1182,7 +1219,7 @@ export class LayerRegistry {
         let best = null;
         for (const [atlasId, metadata] of this._atlasMetadata.entries()) {
             if (atlasId === 'index' || atlasId === excludeAtlasId) continue;
-            if (!metadata.bbox || metadata.isExternal) continue;
+            if (!metadata.bbox || metadata.isExternal || this._atlasParents.has(atlasId)) continue;
             if (!this.isPointInAtlasBbox(atlasId, lng, lat)) continue;
             const [w, s, e, n] = metadata.bbox;
             const area = (e - w) * (n - s);

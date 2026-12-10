@@ -15,7 +15,6 @@ body.has-footer > .flex-grow {
     max-height: 60dvh;
     background: var(--console-surface);
     color: var(--console-ink);
-    border-top: 1px solid var(--console-line-strong);
     font: 13px/1.3 system-ui, -apple-system, sans-serif;
 }
 
@@ -23,7 +22,6 @@ body.has-footer > .flex-grow {
     flex: 1 1 auto;
     min-height: 0;
     overflow-y: auto;
-    border-bottom: 1px solid var(--console-line);
     overscroll-behavior: contain;
 }
 
@@ -37,7 +35,6 @@ body.has-footer > .flex-grow {
     display: flex;
     flex-direction: column;
     background: var(--console-raised);
-    border-top: 1px solid var(--console-line);
 }
 
 .footer-ribbon.is-expanded {
@@ -50,7 +47,6 @@ body.has-footer > .flex-grow {
     overflow-y: auto;
     overscroll-behavior: contain;
     background: var(--console-surface);
-    border-bottom: 1px solid var(--console-line);
 }
 
 .footer-ribbon-row {
@@ -78,7 +74,6 @@ body.has-footer > .flex-grow {
     padding: 4px 10px;
     background: var(--console-surface);
     color: var(--console-ink);
-    border: 1px solid var(--console-line-strong);
     cursor: pointer;
     font: inherit;
 }
@@ -91,28 +86,97 @@ body.has-footer > .flex-grow {
     flex: 0 0 auto;
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    max-width: 220px;
-    padding: 2px 4px 2px 2px;
+    gap: 8px;
+    max-width: 260px;
+    padding: 3px 8px 3px 3px;
     background: var(--console-surface);
-    border: 1px solid var(--console-line);
 }
 
 .footer-chip .console-thumb {
     flex: 0 0 auto;
 }
 
-.footer-chip-title {
+.footer-chip-text {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.footer-chip-title,
+.footer-chip-attrib {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+}
+
+.footer-chip-attrib {
+    font-size: 10.5px;
+    line-height: 1.3;
+    color: var(--console-ink-3);
+}
+
+.footer-chip-attrib a {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-color: var(--console-line-strong);
+}
+
+.footer-chip-attrib a:hover {
+    color: var(--console-ink);
+}
+
+/* In the footer a map's switch is a checkbox, the square sibling of the atlas tab's radio */
+.map-footer .console-eye {
+    width: 18px;
+    height: 18px;
+    border: 0;
+    border-radius: 3px;
+    background: transparent;
+    outline: 2px solid var(--console-amber);
+    outline-offset: -2px;
+}
+
+.map-footer .console-eye::before {
+    display: none;
+    left: 50%;
+    width: 4px;
+    height: 9px;
+    border-radius: 0;
+    background: transparent;
+    border: solid var(--console-amber-ink);
+    border-width: 0 2px 2px 0;
+    transform: translate(-50%, -60%) rotate(45deg);
+}
+
+.map-footer .console-eye:hover {
+    background: rgba(255, 191, 0, 0.25);
+}
+
+.map-footer .console-eye.on {
+    background: var(--console-amber);
+}
+
+.map-footer .console-eye.on::before,
+.map-footer .console-eye.on:hover::before {
+    display: block;
+    background: transparent;
+    transform: translate(-50%, -60%) rotate(45deg);
+}
+
+.map-footer .console-eye.part::before {
+    display: block;
+    width: 8px;
+    height: 2px;
+    border: 0;
+    background: var(--console-amber);
+    transform: translate(-50%, -50%);
 }
 
 .footer-bar {
     flex: 0 0 auto;
     display: flex;
     align-items: stretch;
-    border-top: 1px solid var(--console-line);
 }
 
 .footer-tabs {
@@ -132,8 +196,8 @@ body.has-footer > .flex-grow {
     gap: 8px;
     padding: 0 12px;
     color: var(--console-ink-2);
-    border-right: 1px solid var(--console-line);
     cursor: text;
+    align-self: stretch;
 }
 
 .footer-search:focus-within {
@@ -147,7 +211,6 @@ body.has-footer > .flex-grow {
     padding: 8px 0;
     background: transparent;
     color: var(--console-ink);
-    border: 0;
     outline: 0;
     font: inherit;
     font-weight: 600;
@@ -171,8 +234,6 @@ body.has-footer > .flex-grow {
     padding: 8px 12px;
     background: transparent;
     color: var(--console-ink-2);
-    border: 0;
-    border-top: 2px solid transparent;
     cursor: pointer;
     text-align: left;
 }
@@ -209,19 +270,154 @@ body.has-footer > .flex-grow {
     font-size: 11px;
 }
 
-.footer-tab.is-current {
-    border-top-color: var(--console-amber);
-    background: var(--console-amber-soft);
+/* The selected tab: a solid amber tab, running up into the tag band of its ribbon */
+.footer-tab.is-selected {
+    background: var(--console-amber);
+    color: var(--console-amber-ink);
 }
+
+.footer-tab.is-selected:hover {
+    background: color-mix(in srgb, var(--console-amber) 88%, white);
+}
+
+.footer-tab.is-selected .footer-tab-label {
+    color: var(--console-amber-ink);
+    font-weight: 800;
+}
+
+.footer-tab.is-selected .footer-tab-count {
+    color: var(--console-amber-ink);
+    opacity: 0.75;
+}
+
+.footer-tab.is-selected .console-thumb {
+    outline: 2px solid var(--console-amber-ink);
+    outline-offset: 1px;
+}
+
+
+
 
 .footer-tab.is-last {
     background: var(--console-raised);
     box-shadow: inset 0 -2px 0 var(--console-line-strong);
 }
 
-.footer-tab.is-open {
+/* The active atlas, when not the selected tab: its name stays strong beside its filled radio */
+.footer-tab.is-current:not(.is-selected) .footer-tab-label {
+    color: var(--console-ink);
+    font-weight: 700;
+}
+
+.footer-tab:not(.is-selected):not(.is-current) .footer-tab-label {
+    color: var(--console-ink-2);
+    font-weight: 500;
+}
+
+.footer-tab.is-nearby .footer-tab-label {
+    color: var(--console-ink-3);
+    font-weight: 400;
+}
+
+.footer-tab.is-nearby .console-thumb {
+    opacity: 0.7;
+}
+
+
+
+.footer-tagbar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 8px 6px;
+}
+
+.footer-tagbar-tags {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: inherit;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.footer-ribbon-list[hidden] {
+    display: none;
+}
+
+.footer-tagbar .footer-search {
+    flex: 0 1 240px;
+    min-width: 110px;
+    align-self: center;
+    padding: 0 8px;
+    gap: 6px;
+    font-size: 11.5px;
+    line-height: 20px;
+    border-radius: 10px;
+    background: rgba(0, 0, 0, 0.22);
+}
+
+.footer-tagbar .footer-search:focus-within {
+    box-shadow: inset 0 0 0 1px var(--console-blue);
+}
+
+.footer-tagbar .footer-search-input {
+    padding: 0;
+    font-weight: 500;
+}
+
+.footer-ribbon .footer-search {
+    background: rgba(26, 20, 5, 0.12);
+    color: var(--console-amber-ink);
+}
+
+.footer-ribbon .footer-search:focus-within {
+    background: rgba(255, 255, 255, 0.55);
+    box-shadow: inset 0 0 0 1px var(--console-amber-ink);
+}
+
+.footer-ribbon .footer-search-input,
+.footer-ribbon .footer-search-input::placeholder {
+    color: var(--console-amber-ink);
+}
+
+.footer-tagchip {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    background: var(--console-surface);
+    color: var(--console-ink-2);
+    cursor: pointer;
+    font: inherit;
+    white-space: nowrap;
+}
+
+.footer-tagchip:hover {
     background: var(--console-hover);
-    border-top-color: var(--console-amber);
+}
+
+.footer-tagchip.is-selected {
+    background: var(--console-ink);
+    color: var(--console-surface);
+}
+
+.footer-tagchip-count {
+    color: var(--console-ink-3);
+    font-size: 11px;
+}
+
+.footer-tag-divider {
+    flex: 0 0 1px;
+    align-self: stretch;
+    background: var(--console-line-strong);
+}
+
+.footer-ribbon-count {
+    align-self: center;
+    color: var(--console-ink-3);
 }
 
 .footer-panel-head {
@@ -233,7 +429,6 @@ body.has-footer > .flex-grow {
     gap: 8px;
     padding: 8px 12px;
     background: var(--console-raised);
-    border-bottom: 1px solid var(--console-line);
 }
 
 .footer-panel-title {
@@ -269,7 +464,6 @@ body.has-footer > .flex-grow {
     flex: 0 0 auto;
     display: flex;
     flex-direction: column;
-    border-bottom: 1px solid var(--console-line);
 }
 
 .footer-rows[hidden] {
@@ -279,11 +473,23 @@ body.has-footer > .flex-grow {
 .footer-row {
     display: flex;
     align-items: stretch;
-    border-bottom: 1px solid var(--console-line);
 }
 
 .footer-row:last-child {
-    border-bottom: 0;
+}
+
+.footer-row-dyn {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    align-items: stretch;
+}
+
+.footer-row-host:empty {
+    display: none;
+}
+
+.footer-row-first {
 }
 
 .footer-row-label {
@@ -333,4 +539,140 @@ body.has-footer > .flex-grow {
 .footer-route .route-card {
     max-width: 720px;
     margin: 0 auto;
+}
+
+.footer-menu {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 60px;
+    background: transparent;
+    color: var(--console-ink);
+    cursor: pointer;
+    font-size: 28px;
+}
+
+.footer-menu:hover {
+    background: var(--console-hover);
+}
+
+/* Hierarchy, bottom to top: atlas tabs, the layers they hold, then locations and routes. No rules between
+   them: each level is told apart by its fill, and the active atlas's amber runs from its tab up into the
+   tag band, so the two read as one piece. */
+.map-footer { background: var(--console-surface); }
+.footer-rows { background: var(--console-raised); }
+.footer-ribbon { background: var(--console-raised); }
+.footer-bar { background: var(--console-surface); }
+
+.footer-tab { border-radius: 0 0 10px 10px; box-shadow: none; }
+.footer-tab.is-last { background: var(--console-raised); box-shadow: none; }
+.footer-tab.is-selected { background: var(--console-amber); box-shadow: none; }
+.footer-tabs .footer-tab, .footer-tabs .footer-tab.is-current { margin-top: 0; padding-top: 8px; }
+.footer-tab-small { border-radius: 0; }
+
+.footer-tagbar {
+    gap: 4px;
+    padding: 2px 8px;
+    background: var(--console-hover);
+}
+
+/* One amber band from the selected tab up to its maps, paling a step at each level away from the tab */
+.footer-ribbon {
+    --band-tags: color-mix(in srgb, var(--console-amber) 80%, white);
+    --band-maps: color-mix(in srgb, var(--console-amber) 60%, white);
+}
+.footer-ribbon .footer-tagbar { background: var(--band-tags); }
+.footer-ribbon .footer-ribbon-row { background: var(--band-maps); }
+.footer-ribbon .footer-ribbon-count { color: var(--console-amber-ink); }
+
+.footer-tagchip {
+    padding: 0 7px;
+    font-size: 11.5px;
+    line-height: 20px;
+    background: rgba(255, 255, 255, 0.07);
+    border-radius: 10px;
+}
+
+.footer-tagchip:hover { background: rgba(255, 255, 255, 0.16); }
+.footer-tagchip.is-selected { background: var(--console-ink); color: var(--console-surface); }
+
+.footer-ribbon .footer-tagchip {
+    background: rgba(26, 20, 5, 0.12);
+    color: var(--console-amber-ink);
+}
+
+.footer-ribbon .footer-tagchip:hover { background: rgba(26, 20, 5, 0.22); }
+.footer-ribbon .footer-tagchip.is-selected { background: var(--console-amber-ink); color: var(--console-amber); }
+.footer-ribbon .footer-tagchip-count { color: inherit; opacity: 0.7; }
+
+.footer-chip { background: var(--console-surface); }
+.footer-ribbon-list { background: var(--console-surface); }
+
+.footer-tab, .footer-tagchip, .footer-ribbon-more, .footer-search-input, .footer-menu, .footer-tab-title {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+}
+
+.footer-tab-select {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    cursor: pointer;
+    color: var(--console-amber-ink);
+    background: transparent;
+    outline: 2px solid currentColor;
+    outline-offset: -2px;
+}
+
+.footer-tab:not(.is-selected) .footer-tab-select {
+    color: var(--console-amber);
+}
+
+.footer-tab-select:not(.is-on):hover {
+    background: rgba(26, 20, 5, 0.18);
+}
+
+.footer-tab-select.is-on {
+    cursor: default;
+}
+
+.footer-tab-select.is-on::after {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.footer-tab-total {
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 2px;
+    color: var(--console-ink-3);
+    font-size: 11px;
+    line-height: 18px;
+}
+
+.footer-tab.is-selected .footer-tab-total {
+    color: var(--console-amber-ink);
+}
+
+.footer-tab-sub {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.footer-tab-sub .footer-tab-total {
+    align-self: auto;
 }

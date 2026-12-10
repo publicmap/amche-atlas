@@ -10,6 +10,7 @@ import { ZoomToParam } from './zoom-to-param.js';
 import { LayerStackStrip } from './layer-stack-strip.js';
 import { LayerOrderManager } from './layer-order-manager.js';
 import { atlasPinsUrl } from './atlas-pins.js';
+import { moveToAtlasIfOutside } from './atlas-view.js';
 import { rememberAtlas, restoreAtlas } from './atlas-memory.js';
 import { activeMapHistory } from './active-map-history.js';
 import { FeatureDrawTool } from './feature-draw.js';
@@ -843,15 +844,15 @@ export class MapBrowserControl {
     // `viewBbox` is the view the atlas opens onto: a default map whose own
     // bbox lies outside it is left off (and remembered in _skippedDefaults,
     // which Find turns on when its scope is widened to include outside the view).
-    switchAtlasLive(newAtlasId, { viewBbox = null } = {}) {
+    switchAtlasLive(newAtlasId, { viewBbox = null, restore = true } = {}) {
         if (!window.layersInitialized) {
             const waiting = this._pendingAtlasSwitch !== undefined;
-            this._pendingAtlasSwitch = { atlasId: newAtlasId, viewBbox };
+            this._pendingAtlasSwitch = { atlasId: newAtlasId, viewBbox, restore };
             if (!waiting) {
                 window.addEventListener('layersInitialized', () => {
                     const pending = this._pendingAtlasSwitch;
                     delete this._pendingAtlasSwitch;
-                    this.switchAtlasLive(pending.atlasId, { viewBbox: pending.viewBbox });
+                    this.switchAtlasLive(pending.atlasId, { viewBbox: pending.viewBbox, restore: pending.restore });
                 }, { once: true });
             }
             return;
@@ -860,8 +861,11 @@ export class MapBrowserControl {
         // The atlas being left is remembered as it is; one left before comes
         // back as it was, its link's settings and all (js/atlas-memory.js)
         if (newAtlasId !== previousAtlasId) {
+            moveToAtlasIfOutside(this._map, window.layerRegistry?.getAtlasMetadata(newAtlasId), {
+                resetOrientation: newAtlasId === (window.layerRegistry?._indexAtlasId || 'index')
+            });
             rememberAtlas(previousAtlasId);
-            if (restoreAtlas(newAtlasId, window.mapConsole?.snapshot?.() ? { atlas: !!window.mapConsole.find?.atlasOpen } : null)) return;
+            if (restore && restoreAtlas(newAtlasId, window.mapConsole?.snapshot?.() ? { atlas: !!window.mapConsole.find?.atlasOpen } : null)) return;
         }
         const newDefaults = new Set(this._getAtlasDefaultLayerIds(newAtlasId));
         // An atlas without default maps of its own opens on its maps in the view
@@ -876,7 +880,8 @@ export class MapBrowserControl {
                 || window.layerRegistry?.getLayer(id)?._sourceAtlas === previousAtlasId;
             if (!belongsToPreviousAtlas) return;
 
-            if (!newDefaults.has(id) || this._isLayerOutOfView(id)) {
+            const kept = newDefaults.has(id) || newDefaults.has(window.layerRegistry?.getLayer(id)?._prefixedId);
+            if (!kept || this._isLayerOutOfView(id)) {
                 this._handleLayerToggle(id, false);
             }
         });
@@ -1916,7 +1921,8 @@ export class MapBrowserControl {
 
         const params = new URLSearchParams(window.location.search);
 
-        if (atlasId) {
+        // The index atlas is what a link opens on without `atlas`, so it is not written
+        if (atlasId && resolvedAtlasId !== (window.layerRegistry?._indexAtlasId || 'index')) {
             params.set('atlas', atlasId);
         } else {
             params.delete('atlas');

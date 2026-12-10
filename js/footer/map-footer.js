@@ -1,27 +1,27 @@
 /**
  * The map footer (on unless ?footer=0, js/footer/footer-flag.js): a status bar
- * below the map - a search field that filters what the tabs list (not a tab
- * itself), then a tab for the index atlas, the current atlas and each
- * atlas the maps on the map come from, then Data - with the section a tab
- * opens above it. The map shrinks to make room: the footer is never taller
- * than 60% of the screen, the map never shorter than 40%. A click on the map
- * folds the open section but the tab stays marked as the last one, so one
- * click brings it back. The current atlas's tab is always marked, with a
- * ribbon of its maps and their switches over the bar, whose More button
- * opens the atlas's whole list.
+ * below the map - a search field (first in the tag bar) that filters what the tabs list, then a tab
+ * for the index atlas, the current atlas, each atlas the maps on the map come
+ * from and the atlases in view, then Data - with the section a tab opens above
+ * it and the selected atlas's ribbon of maps. The map shrinks to make room (the
+ * footer is at most 60% of the screen, the map at least 40%). A click on the
+ * map turns it to inspect mode (js/footer/inspect-sheet.js) until closed.
  */
 import { el, icon, imageThumb } from '../console/find-rows.js';
 import { placeLine } from '../map-search-toggle.js';
 import {
-    DATA_TAB, atlasTab, tabAtlas, currentAtlas, activeLayers, atlasOrder, atlasCounts, ribbonLayers, atlasName
+    DATA_TAB, atlasTab, tabAtlas, currentAtlas, activeLayers, atlasOrder, nearbyAtlases, atlasCounts, atlasName, atlasLayers
 } from './footer-data.js';
-import { atlasPanel, dataPanel, ribbonChip } from './footer-panels.js';
-import { placeItems, openPlace, tabPlace, syncPlaceLayers, openPlaceFromHash } from './atlas-places.js';
-import { FooterSearch, matches, layerMatches } from './footer-search.js';
+import { dataPanel } from './footer-panels.js';
+import { FooterRibbon } from './footer-ribbon.js';
+import { menuButton } from './footer-menu.js';
+import { activeMark, selectControl, totalLine, placesLine } from './tab-actions.js';
+import { placeItems, openPlace, tabPlace, syncPlaceLayers, openPlaceFromHash, atlasPlaces } from './atlas-places.js';
+import { FooterSearch, matches } from './footer-search.js';
+import { InspectSheet } from './inspect-sheet.js';
 import {
     locTab, tabLocation, tabRoute, markerManager, locationItems, routeItems, featureRow, locationPanel, routePanel, releaseRoute
 } from './footer-rows.js';
-
 const EVENTS = ['layersInitialized', 'layer-toggled', 'urlUpdated', 'atlasChanged', 'routes-changed', 'marker-saved'];
 const CLICK_WINDOW_MS = 400;
 const AUTO_OPEN_GUARD_MS = 150;
@@ -39,13 +39,23 @@ export class MapFooter {
         this.el = el('div', 'map-footer');
         this._body = el('div', 'footer-body');
         this._rows = el('div', 'footer-rows');
-        this._ribbon = el('div', 'footer-ribbon');
+        this._locRow = el('div', 'footer-row footer-row-first');
+        this._locDyn = el('div', 'footer-row-dyn');
+        this._locRow.append(this._locDyn);
+        this._routesHost = el('div', 'footer-row-host');
+        this._rows.append(this._locRow, this._routesHost);
+        this._ribbonCtl = new FooterRibbon((force) => {
+            if (force) this._signature = '';
+            this.render();
+        }, this._search.el);
+        this._ribbon = this._ribbonCtl.el;
         this._bar = el('div', 'footer-bar');
         this._tabsEl = el('div', 'footer-tabs');
         this._tabsEl.setAttribute('role', 'tablist');
-        this._bar.append(this._search.el, this._tabsEl);
+        this._bar.append(menuButton(), this._tabsEl);
         this._body.setAttribute('role', 'tabpanel');
-        this.el.append(this._rows, this._body, this._ribbon, this._bar);
+        this._inspect = new InspectSheet({ onExit: () => { this._signature = ''; this.render(); } });
+        this.el.append(this._inspect.el, this._rows, this._body, this._ribbon, this._bar);
     }
 
     mount(map) {
@@ -55,11 +65,10 @@ export class MapFooter {
         this._atlas = currentAtlas();
         this._expanded = null;
         this._last = atlasTab(this._atlas);
-        this._more = false;
         this._selectedAtlas = this._atlas;
-        openPlaceFromHash(this._atlas);
-        window.addEventListener('hashchange', () => openPlaceFromHash(currentAtlas()));
-        window.addEventListener('atlasChanged', () => openPlaceFromHash(currentAtlas()));
+        const openHash = () => openPlaceFromHash(currentAtlas());
+        openHash();
+        ['hashchange', 'atlasChanged'].forEach(name => window.addEventListener(name, openHash));
 
         this._onChange = () => {
             clearTimeout(this._timer);
@@ -73,9 +82,7 @@ export class MapFooter {
             if (this._last === old) this._last = atlasTab(this._atlas);
             this._onChange();
         };
-        this._onLocation = (e) => {
-            this._search.setPlace(placeLine(e.detail?.address) || 'This view');
-        };
+        this._onLocation = (e) => this._search.setPlace(placeLine(e.detail?.address) || 'This view');
         EVENTS.forEach(name => window.addEventListener(name, this._onChange));
         window.addEventListener('atlasChanged', this._onAtlas);
         window.addEventListener('mapLocationChanged', this._onLocation);
@@ -84,8 +91,7 @@ export class MapFooter {
         map.on('click', (e) => this._onMapClick(e));
         map.on('idle', this._onChange);
 
-        this._observer = new ResizeObserver(() => this._fit());
-        this._observer.observe(this.el);
+        (this._observer = new ResizeObserver(() => this._fit())).observe(this.el);
         this.render();
         this._fit();
     }
@@ -103,14 +109,19 @@ export class MapFooter {
         const layers = activeLayers();
         const counts = atlasCounts(layers);
         const tabs = [];
-        atlasOrder(layers).forEach(id => {
+        const shown = atlasOrder(layers);
+        [...shown, ...nearbyAtlases(shown)].forEach((id) => {
             const meta = window.layerRegistry.getAtlasMetadata(id);
             tabs.push({
                 id: atlasTab(id),
                 icon: imageThumb(meta?.icon || null, 'map'),
                 label: atlasName(id),
                 count: counts.get(id) || 0,
-                active: id === this._atlas
+                total: atlasLayers(id).length,
+                places: atlasPlaces(id).length,
+                active: id === this._atlas,
+                selectable: id !== this._atlas && id === this._selectedAtlas,
+                nearby: !shown.includes(id)
             });
         });
         tabs.push({ id: DATA_TAB, icon: icon('database'), label: 'Data', className: 'footer-tab-data' });
@@ -123,12 +134,23 @@ export class MapFooter {
         node.dataset.tab = tab.id;
         node.setAttribute('role', 'tab');
         const text = el('span', 'footer-tab-text');
-        text.appendChild(el('span', 'footer-tab-label', tab.label));
-        if (tab.count) text.appendChild(el('span', 'footer-tab-count', `${tab.count} on`));
+        const title = el('span', 'footer-tab-title');
+        title.appendChild(el('span', 'footer-tab-label', tab.count ? `${tab.label} (${tab.count})` : tab.label));
+        text.appendChild(title);
         node.append(tab.icon, text);
         node.classList.toggle('is-current', !!tab.active);
+        node.classList.toggle('is-nearby', !!tab.nearby);
+        if (tab.id.startsWith('atlas:')) {
+            const sub = el('span', 'footer-tab-sub');
+            sub.appendChild(totalLine(tab.total));
+            if (tab.places) sub.appendChild(placesLine(tab.places));
+            text.appendChild(sub);
+            if (tab.active) title.appendChild(activeMark());
+            else if (tab.selectable) title.appendChild(selectControl(tabAtlas(tab.id)));
+        }
         if (tab.small) node.classList.add('footer-tab-small');
         node.addEventListener('click', () => this.toggle(tab.id));
+        if (tabAtlas(tab.id)) node.addEventListener('dblclick', () => window.browserControl?.switchAtlasLive(tabAtlas(tab.id), { restore: false }));
         return node;
     }
 
@@ -137,38 +159,36 @@ export class MapFooter {
             openPlace(id);
             return;
         }
+        if (tabAtlas(id)) {
+            this._selectedAtlas = tabAtlas(id);
+            this._last = id;
+            this._expanded = null;
+            this._ribbonCtl.list = false;
+            this._signature = '';
+            this.render();
+            return;
+        }
         this._expanded = this._expanded === id ? null : id;
-        if (this._expanded) this._more = false;
         if (this._expanded) this._last = this._expanded;
-        if (tabAtlas(this._expanded)) this._selectedAtlas = tabAtlas(this._expanded);
         this._signature = '';
         this.render();
     }
 
     _searchFocused() {
-        if (this._expanded || this._more) return;
+        if (this._expanded) return;
         const last = this._last && this._last !== DATA_TAB ? this._last : atlasTab(this._atlas);
-        this.toggle(last);
+        if (tabAtlas(last) || !last) this._ribbonCtl.setList(true);
+        else this.toggle(last);
     }
 
     _setQuery(value) {
-        this._query = value.trim();
-        this._signature = '';
-        this.render();
-    }
-
-    toggleMore() {
-        this._more = !this._more;
-        if (this._more) this._expanded = null;
-        this._signature = '';
+        [this._query, this._signature] = [value.trim(), ''];
         this.render();
     }
 
     collapse() {
-        if (!this._expanded && !this._more) return false;
-        this._expanded = null;
-        this._more = false;
-        this._signature = '';
+        if (!this._expanded) return false;
+        [this._expanded, this._signature] = [null, ''];
         this.render();
         return true;
     }
@@ -177,14 +197,16 @@ export class MapFooter {
         if (tabLocation(id)) return locationPanel(tabLocation(id));
         if (tabRoute(id)) return routePanel(tabRoute(id), () => this.collapse());
         if (id === DATA_TAB) return dataPanel(this._query);
-        const atlas = tabAtlas(id);
-        return atlas ? atlasPanel(atlas, this._query) : null;
+        return null;
     }
 
     render() {
+        const entered = this._inspect.sync();
+        this.el.classList.toggle('is-inspecting', this._inspect.active);
+        if (entered) this._holdPoint(this._map.project(entered.lngLat), entered.lngLat);
         const layers = activeLayers();
         const tabs = this._tabs();
-        const ribbon = ribbonLayers(layers, this._selectedAtlas).filter(layer => layerMatches(layer, this._query));
+        const ribbon = this._ribbonCtl.layers(layers, this._selectedAtlas, this._query);
         const rows = this._rowItems();
         const shown = { locations: rows.locations.filter(t => matches(this._query, t.label)), routes: rows.routes.filter(t => matches(this._query, t.label)) };
         const featureTabs = [...rows.locations, ...rows.routes];
@@ -193,24 +215,22 @@ export class MapFooter {
         const signature = [
             tabs.map(t => `${t.id}:${t.label}:${t.count || 0}:${t.active ? 1 : 0}`).join('|'),
             featureTabs.map(t => `${t.id}:${t.label}`).join('|'),
-            ribbon.map(l => l._prefixedId || l.id).join(','), this._selectedAtlas, this._more, this._query, this._expanded, this._last, this._atlas
+            this._ribbonCtl.key, this._selectedAtlas, this._query, this._expanded, this._last, this._atlas
         ].join('#');
         if (signature === this._signature) return;
         this._signature = signature;
 
         this._tabsEl.replaceChildren(...tabs.map(tab => this._tab(tab)));
-        const rowNodes = [
-            shown.locations.length && featureRow('Locations', 'geo-alt', shown.locations, item => this._tab({ ...item, small: true })),
-            shown.routes.length && featureRow('Routes', 'signpost-split', shown.routes, item => this._tab({ ...item, small: true }))
-        ].filter(Boolean);
-        this._rows.replaceChildren(...rowNodes);
-        this._rows.hidden = !rowNodes.length;
+        const small = item => this._tab({ ...item, small: true });
+        this._locDyn.replaceChildren(...featureRow('Locations', 'geo-alt', shown.locations, small).childNodes);
+        this._routesHost.replaceChildren(...(shown.routes.length ? [featureRow('Routes', 'signpost-split', shown.routes, small)] : []));
         this.el.querySelectorAll('.footer-tab').forEach(node => {
             node.classList.toggle('is-open', node.dataset.tab === this._expanded);
-            node.classList.toggle('is-last', node.dataset.tab === this._last && !this._expanded);
+            node.classList.toggle('is-selected', node.dataset.tab === this._expanded || node.dataset.tab === atlasTab(this._selectedAtlas));
+            node.classList.toggle('is-last', node.dataset.tab === this._last && !this._expanded && !tabAtlas(node.dataset.tab));
             node.setAttribute('aria-selected', node.dataset.tab === this._expanded ? 'true' : 'false');
         });
-        this._renderRibbon(ribbon);
+        this._ribbonCtl.render(ribbon, this._selectedAtlas === this._atlas);
 
         const manager = markerManager();
         manager?._markers.forEach((m, id) => { if (m.hosted) manager.releaseMarkerPanel(id); });
@@ -221,22 +241,6 @@ export class MapFooter {
         this._body.replaceChildren(...(panel ? [panel] : []));
         this._body.hidden = !panel;
         this.el.classList.toggle('is-open', !!panel);
-    }
-
-    _renderRibbon(ribbon) {
-        const chips = el('div', 'footer-ribbon-chips');
-        chips.append(...ribbon.map(ribbonChip));
-        const more = el('button', 'footer-ribbon-more');
-        more.type = 'button';
-        more.setAttribute('aria-expanded', String(this._more));
-        more.append(el('span', '', this._more ? 'Less' : 'More'), icon(this._more ? 'chevron-down' : 'chevron-up'));
-        more.addEventListener('click', () => this.toggleMore());
-        const row = el('div', 'footer-ribbon-row');
-        row.append(chips, more);
-        const nodes = this._more ? [el('div', 'footer-ribbon-list'), row] : [row];
-        if (this._more) nodes[0].appendChild(atlasPanel(this._selectedAtlas, this._query));
-        this._ribbon.classList.toggle('is-expanded', this._more);
-        this._ribbon.replaceChildren(...nodes);
     }
 
     _markersChanged() {
@@ -262,7 +266,7 @@ export class MapFooter {
 
     _onMapClick(e) {
         this._lastClick = { point: e.point, lngLat: e.lngLat, t: performance.now() };
-        if ((!this._expanded && !this._more) || performance.now() - (this._autoAt || 0) < AUTO_OPEN_GUARD_MS) return;
+        if (!this._expanded || performance.now() - (this._autoAt || 0) < AUTO_OPEN_GUARD_MS) return;
         this.collapse();
         this._holdPoint(e.point, e.lngLat);
     }
@@ -273,8 +277,7 @@ export class MapFooter {
         const height = this._map.getContainer().clientHeight;
         const target = { x: point.x, y: Math.min(point.y, height * HOLD_MAX_Y) };
         const now = this._map.project(lngLat);
-        const dx = now.x - target.x;
-        const dy = now.y - target.y;
+        const [dx, dy] = [now.x - target.x, now.y - target.y];
         if (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5) this._map.panBy([dx, dy], { animate: false });
     }
 

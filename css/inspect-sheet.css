@@ -1,0 +1,188 @@
+/* Inspect mode (js/footer/inspect-sheet.js): a map click replaces the footer's rows, ribbon and tabs
+   with what each map on the map says about that point. */
+.map-footer.is-inspecting > :not(.inspect-sheet) {
+    display: none !important;
+}
+
+.inspect-sheet {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    max-height: 45dvh;
+    background: var(--console-surface);
+}
+
+.inspect-sheet[hidden] {
+    display: none;
+}
+
+.inspect-head {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 8px 8px 14px;
+    background: var(--console-raised);
+}
+
+.inspect-head > sl-icon {
+    flex: 0 0 auto;
+    font-size: 16px;
+    color: var(--console-amber);
+}
+
+.inspect-place {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.inspect-place-name {
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.inspect-place-sub {
+    font-size: 11.5px;
+    color: var(--console-ink-3);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-variant-numeric: tabular-nums;
+}
+
+.inspect-actions {
+    flex: 0 0 auto;
+    display: flex;
+    gap: 2px;
+}
+
+.inspect-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    background: transparent;
+    color: var(--console-ink);
+    font: inherit;
+    cursor: pointer;
+}
+
+.inspect-action:hover:not(:disabled) {
+    background: var(--console-hover);
+}
+
+.inspect-action:disabled {
+    color: var(--console-amber);
+    cursor: default;
+}
+
+.inspect-close .inspect-action-label {
+    display: none;
+}
+
+.inspect-cards {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(240px, 300px);
+    align-items: start;
+    gap: 1px;
+    overflow: auto;
+    overscroll-behavior: contain;
+    background: var(--console-line);
+}
+
+.inspect-card {
+    align-self: stretch;
+    padding: 8px 12px 10px;
+    background: var(--console-surface);
+}
+
+.inspect-card-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-bottom: 4px;
+    font-weight: 600;
+}
+
+.inspect-card-title {
+    flex: 1 1 auto;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.inspect-card-count {
+    font-size: 11px;
+    color: var(--console-ink-3);
+}
+
+.inspect-feature + .inspect-feature {
+    margin-top: 6px;
+    padding-top: 6px;
+    border-top: 2px solid var(--console-line);
+}
+
+.inspect-feature .feature-row:last-child {
+    border-bottom: 0 !important;
+}
+
+.inspect-field {
+    font-size: 11.5px;
+    color: var(--console-ink-3);
+}
+
+.inspect-value {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 0;
+}
+
+.inspect-swatch {
+    flex: 0 0 auto;
+    width: 14px;
+    height: 14px;
+    border: 1px solid var(--console-line);
+}
+
+.inspect-missing {
+    padding: 10px 14px;
+    font-size: 12px;
+    color: var(--console-ink-3);
+    background: var(--console-surface);
+}
+
+.inspect-missing {
+    flex: 0 0 auto;
+    border-top: 1px solid var(--console-line);
+}
+
+@media (max-width: 640px) {
+    .inspect-sheet {
+        max-height: 55dvh;
+    }
+
+    .inspect-cards {
+        grid-auto-flow: row;
+        grid-auto-columns: auto;
+        grid-template-columns: 1fr;
+    }
+
+    .inspect-action-label {
+        display: none;
+    }
+}
+
+.inspect-feature .feature-row-value .inspect-swatch {
+    display: inline-block;
+    vertical-align: -2px;
+    margin-right: 6px;
+}

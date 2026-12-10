@@ -1,5 +1,5 @@
 import { LayerOrderManager } from '../layer-order-manager.js';
-import { atlasName, atlasLayers, isLayerActive } from '../console/find-browse.js';
+import { atlasName, atlasLayers, isLayerActive, atlasesForSelector } from '../console/find-browse.js';
 
 export const DATA_TAB = 'data';
 export const atlasTab = (id) => `atlas:${id}`;
@@ -30,10 +30,19 @@ export function ownerOf(layer) {
     return layer._sourceAtlas || currentAtlas();
 }
 
-/** Atlas ids in tab order: index, the current atlas, then each atlas the active maps come from, in stack order. */
+/** Atlas ids in tab order: index, the current atlas (after its parent atlas, if it is a child), then each atlas the active maps come from, in stack order. */
 export function atlasOrder(layers = activeLayers()) {
-    const ids = [indexAtlas(), currentAtlas(), ...layers.map(ownerOf)];
+    const parent = window.layerRegistry?.getAtlasParent?.(currentAtlas());
+    const ids = [indexAtlas(), ...(parent ? [parent] : []), currentAtlas(), ...layers.map(ownerOf)];
     return [...new Set(ids)].filter(id => window.layerRegistry?.getAtlasMetadata(id));
+}
+
+/** The atlases whose area meets the map's view, smallest first, as Find's atlas list orders them - those not already in `shown`. */
+export function nearbyAtlases(shown = []) {
+    const skip = new Set(shown);
+    return atlasesForSelector().entries
+        .filter(entry => entry.inView && !skip.has(entry.id))
+        .map(entry => entry.id);
 }
 
 export function atlasCounts(layers = activeLayers()) {

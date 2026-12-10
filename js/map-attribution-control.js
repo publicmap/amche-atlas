@@ -20,9 +20,6 @@ export class MapAttributionControl {
         this._address = null;
         this._place = null;
 
-        this._locationLinkEl = null;
-        this._locationLinkTextEl = null;
-
         this._contentEl = null;
         this._toggleEl = null;
         this._expanded = false;
@@ -113,7 +110,6 @@ export class MapAttributionControl {
         this._locationName = locationName;
         this._address = address;
         this._place = place;
-        this._updateAttribution();
         window.dispatchEvent(new CustomEvent('mapLocationChanged', { detail: { address } }));
     }
 
@@ -262,43 +258,10 @@ export class MapAttributionControl {
             : `[${this._hiddenCount} more source${this._hiddenCount === 1 ? '' : 's'}...]`;
     }
 
-    _ensureLocationLinkEl() {
-        if (this._locationLinkEl) return;
-
-        const a = document.createElement('a');
-        a.className = 'osm-attribution-link attrib-item';
-        a.target = '_blank';
-        a.rel = 'noopener noreferrer';
-        a.title = 'Edit on the OpenStreetMap Project';
-
-        const img = document.createElement('img');
-        img.src = 'https://upload.wikimedia.org/wikipedia/commons/b/b0/Openstreetmap_logo.svg';
-        img.alt = 'OSM';
-        img.width = 14;
-        img.height = 14;
-        img.style.cssText = 'display: inline-block; vertical-align: middle; margin-right: 3px;';
-
-        const strong = document.createElement('strong');
-
-        a.appendChild(img);
-        a.appendChild(strong);
-
-        this._locationLinkEl = a;
-        this._locationLinkTextEl = strong;
-    }
-
-    _updateLocationLinkEl() {
-        const center = this._map.getCenter();
-        const zoom = this._map.getZoom();
-        const lat = center.lat.toFixed(6);
-        const lng = center.lng.toFixed(6);
-        const zoomRounded = Math.round(zoom);
-
-        this._locationLinkEl.href = `https://www.openstreetmap.org/search?lat=${lat}&lon=${lng}&zoom=${zoomRounded}`;
-        this._locationLinkEl.dataset.lat = lat;
-        this._locationLinkEl.dataset.lon = lng;
-        this._locationLinkEl.dataset.zoom = String(zoomRounded);
-        this._locationLinkTextEl.textContent = this._locationName;
+    /** With the map footer on, a map's credit is on its own card there, so only basemaps are credited here. */
+    _creditedHere(layer) {
+        if (!document.body.classList.contains('has-footer')) return true;
+        return [].concat(layer?.tags || []).includes('basemap');
     }
 
     /**
@@ -442,7 +405,7 @@ export class MapAttributionControl {
                 // Only add attributions for visible config layers
                 // Also verify that the config layer actually has visible style layers (not just pattern matches)
                 this._layerAttributions.forEach(({ attribution, title, layer }, layerId) => {
-                    if (attribution && attribution.trim() && visibleConfigLayers.has(layerId)) {
+                    if (attribution && attribution.trim() && visibleConfigLayers.has(layerId) && this._creditedHere(layer)) {
                         // Double-check: verify at least one style layer with this config ID is actually visible
                         const hasVisibleStyleLayer = style.layers.some(styleLayer => {
                             const visibility = this._map.getLayoutProperty(styleLayer.id, 'visibility');
@@ -462,7 +425,7 @@ export class MapAttributionControl {
                 });
             }
 
-            if (attributionLabels.size === 0 && !this._locationName) {
+            if (attributionLabels.size === 0) {
                 this._container.innerHTML = '';
                 this._contentEl = null;
                 this._toggleEl = null;
@@ -498,21 +461,10 @@ export class MapAttributionControl {
                 processed.push(`<span class="${itemClass}" data-attrib-idx="${idx}"><span class="attrib-main">${thumbHtml}<span class="attrib-label">${esc(label)}: </span>${tempDiv.innerHTML.trim()}</span>${actionsHtml}</span>`);
             });
 
-            // Rebuild the static (source) attribution items inside the content wrapper.
-            // The location link is a persistent DOM subtree (see _ensureLocationLinkEl)
-            // so its <img> isn't destroyed/recreated on every tile-load event —
-            // this prevents the OSM logo from flashing and from being refetched.
             this._ensureContentStructure();
             this._contentEl.innerHTML = processed.join('');
 
-            if (this._locationName) {
-                this._ensureLocationLinkEl();
-                this._updateLocationLinkEl();
-                this._contentEl.insertBefore(this._locationLinkEl, this._contentEl.firstChild);
-            }
-
-            const totalCount = processed.length + (this._locationName ? 1 : 0);
-            this._hiddenCount = Math.max(0, totalCount - 1);
+            this._hiddenCount = Math.max(0, processed.length - 1);
             this._toggleEl.style.display = this._hiddenCount > 0 ? '' : 'none';
             this._applyExpandedState();
         } catch (error) {

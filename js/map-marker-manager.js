@@ -1293,6 +1293,7 @@ export class MapMarkerManager {
         this._attachMarkerSummaryHandlers(el, markerData.badgeFeatures, lngLat, startIndex);
         this._showInlineInspections(el, markerData.badgeFeatures, startIndex);
         this._syncMarkerLeader(el);
+        window.dispatchEvent(new CustomEvent('marker-inspected', { detail: { markerId } }));
     }
 
     /** A layer's own table (an Earth Engine app's grid point results) is shown open under its row, without a click. */
@@ -2790,6 +2791,7 @@ export class MapMarkerManager {
                 if (!current) return;
                 current.address = address;
                 this._renderMarkerAddress(current);
+                window.dispatchEvent(new CustomEvent('marker-inspected', { detail: { markerId } }));
                 this.nameStopFromAddress(markerId);
                 this._updateSelectionLayer();
             })
