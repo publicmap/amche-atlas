@@ -255,10 +255,10 @@ export class MapAttributionControl {
         this._container.classList.toggle('is-expanded', this._expanded);
         this._toggleEl.textContent = this._expanded
             ? '[x]'
-            : `[${this._hiddenCount} more source${this._hiddenCount === 1 ? '' : 's'}...]`;
+            : `+ ${this._hiddenCount} more data source${this._hiddenCount === 1 ? '' : 's'}`;
     }
 
-    /** With the map footer on, a map's credit is on its own card there, so only basemaps are credited here. */
+    /** With the map footer on, a map's credit is on its own card there, so only basemaps show here until the list is expanded. */
     _creditedHere(layer) {
         if (!document.body.classList.contains('has-footer')) return true;
         return [].concat(layer?.tags || []).includes('basemap');
@@ -405,7 +405,7 @@ export class MapAttributionControl {
                 // Only add attributions for visible config layers
                 // Also verify that the config layer actually has visible style layers (not just pattern matches)
                 this._layerAttributions.forEach(({ attribution, title, layer }, layerId) => {
-                    if (attribution && attribution.trim() && visibleConfigLayers.has(layerId) && this._creditedHere(layer)) {
+                    if (attribution && attribution.trim() && visibleConfigLayers.has(layerId)) {
                         // Double-check: verify at least one style layer with this config ID is actually visible
                         const hasVisibleStyleLayer = style.layers.some(styleLayer => {
                             const visibility = this._map.getLayoutProperty(styleLayer.id, 'visibility');
@@ -419,7 +419,7 @@ export class MapAttributionControl {
                         });
 
                         if (hasVisibleStyleLayer) {
-                            attributionLabels.set(layerId, { label: title || layerId, layer, attribution });
+                            attributionLabels.set(layerId, { label: title || layerId, layer, attribution, more: !this._creditedHere(layer) });
                         }
                     }
                 });
@@ -436,7 +436,8 @@ export class MapAttributionControl {
             const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
             const processed = [];
             this._itemLayers = [];
-            attributionLabels.forEach(({ label, layer, attribution }) => {
+            let more = 0;
+            attributionLabels.forEach(({ label, layer, attribution, more: inMore }) => {
                 // One line per layer: rewrite any links in-place rather than splitting
                 // them into separate items, so a multi-link attribution still reads as
                 // a single labeled entry.
@@ -457,14 +458,15 @@ export class MapAttributionControl {
                 this._itemLayers.push(layer || null);
                 const thumbHtml = layer ? this._buildThumbnailHTML(layer) : '';
                 const actionsHtml = layer ? this._buildActionsHTML() : '';
-                const itemClass = layer ? 'attrib-item has-actions' : 'attrib-item';
+                if (inMore) more++;
+                const itemClass = ['attrib-item', layer && 'has-actions', inMore && 'is-more'].filter(Boolean).join(' ');
                 processed.push(`<span class="${itemClass}" data-attrib-idx="${idx}"><span class="attrib-main">${thumbHtml}<span class="attrib-label">${esc(label)}: </span>${tempDiv.innerHTML.trim()}</span>${actionsHtml}</span>`);
             });
 
             this._ensureContentStructure();
             this._contentEl.innerHTML = processed.join('');
 
-            this._hiddenCount = Math.max(0, processed.length - 1);
+            this._hiddenCount = document.body.classList.contains('has-footer') ? more : Math.max(0, processed.length - 1);
             this._toggleEl.style.display = this._hiddenCount > 0 ? '' : 'none';
             this._applyExpandedState();
         } catch (error) {

@@ -2522,6 +2522,18 @@ body {
     content: ' | ';
 }
 
+.mapboxgl-ctrl-attrib:not(.is-expanded) .attrib-item.is-more {
+    display: none;
+}
+
+.mapboxgl-ctrl-attrib:not(.is-expanded) .attrib-item:has(~ .attrib-item:not(.is-more))::after {
+    content: ' | ';
+}
+
+.mapboxgl-ctrl-attrib:not(.is-expanded) .attrib-item:not(:has(~ .attrib-item:not(.is-more)))::after {
+    content: '';
+}
+
 .mapboxgl-ctrl-attrib.is-expanded .attrib-item::after {
     content: '';
 }

@@ -58,9 +58,10 @@ export function createMapboxPlaceProvider({ accessToken, language = 'en' } = {})
      * @param {Object} options
      * @param {string} [options.proximity] - "lng,lat"
      * @param {string} [options.types]
+     * @param {string} [options.bbox] - "west,south,east,north", to find places only within it
      * @param {(items: object[]) => void} options.onResult - called only if this query is still current
      */
-    function search(query, { proximity, types, onResult }) {
+    function search(query, { proximity, types, bbox, onResult }) {
         pendingQuery = query
         clearTimeout(debounceTimeout)
         if (abortController) abortController.abort()
@@ -81,6 +82,7 @@ export function createMapboxPlaceProvider({ accessToken, language = 'en' } = {})
             })
             if (proximity) params.set('proximity', proximity)
             if (types) params.set('types', types)
+            if (bbox) params.set('bbox', bbox)
 
             doFetch(`${SUGGEST_URL}?${params.toString()}`, { signal: controller.signal })
                 .then(res => res.json())

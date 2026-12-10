@@ -37,17 +37,7 @@ body.has-footer > .flex-grow {
     background: var(--console-raised);
 }
 
-.footer-ribbon.is-expanded {
-    flex: 0 1 auto;
-}
 
-.footer-ribbon-list {
-    flex: 1 1 auto;
-    min-height: 0;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    background: var(--console-surface);
-}
 
 .footer-ribbon-row {
     flex: 0 0 auto;
@@ -65,22 +55,7 @@ body.has-footer > .flex-grow {
     scrollbar-width: thin;
 }
 
-.footer-ribbon-more {
-    flex: 0 0 auto;
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    margin: 0 8px 0 0;
-    padding: 4px 10px;
-    background: var(--console-surface);
-    color: var(--console-ink);
-    cursor: pointer;
-    font: inherit;
-}
 
-.footer-ribbon-more:hover {
-    background: var(--console-hover);
-}
 
 .footer-chip {
     flex: 0 0 auto;
@@ -114,16 +89,6 @@ body.has-footer > .flex-grow {
     font-size: 10.5px;
     line-height: 1.3;
     color: var(--console-ink-3);
-}
-
-.footer-chip-attrib a {
-    color: inherit;
-    text-decoration: underline;
-    text-decoration-color: var(--console-line-strong);
-}
-
-.footer-chip-attrib a:hover {
-    color: var(--console-ink);
 }
 
 /* In the footer a map's switch is a checkbox, the square sibling of the atlas tab's radio */
@@ -342,13 +307,10 @@ body.has-footer > .flex-grow {
     scrollbar-width: none;
 }
 
-.footer-ribbon-list[hidden] {
-    display: none;
-}
 
 .footer-tagbar .footer-search {
-    flex: 0 1 240px;
-    min-width: 110px;
+    flex: 0 0 auto;
+    width: clamp(200px, 24vw, 300px);
     align-self: center;
     padding: 0 8px;
     gap: 6px;
@@ -368,18 +330,22 @@ body.has-footer > .flex-grow {
 }
 
 .footer-ribbon .footer-search {
-    background: rgba(26, 20, 5, 0.12);
+    background: #fff;
     color: var(--console-amber-ink);
+    box-shadow: 0 0 0 1px rgba(26, 20, 5, 0.18);
 }
 
 .footer-ribbon .footer-search:focus-within {
-    background: rgba(255, 255, 255, 0.55);
-    box-shadow: inset 0 0 0 1px var(--console-amber-ink);
+    background: #fff;
+    box-shadow: 0 0 0 2px var(--console-amber-ink);
 }
 
-.footer-ribbon .footer-search-input,
-.footer-ribbon .footer-search-input::placeholder {
+.footer-ribbon .footer-search-input {
     color: var(--console-amber-ink);
+}
+
+.footer-ribbon .footer-search-input::placeholder {
+    color: rgba(26, 20, 5, 0.6);
 }
 
 .footer-tagchip {
@@ -577,10 +543,10 @@ body.has-footer > .flex-grow {
     background: var(--console-hover);
 }
 
-/* One amber band from the selected tab up to its maps, paling a step at each level away from the tab */
+/* One amber band from the selected tab up through its maps to the filters, paling a step at each level away from the tab */
 .footer-ribbon {
-    --band-tags: color-mix(in srgb, var(--console-amber) 80%, white);
-    --band-maps: color-mix(in srgb, var(--console-amber) 60%, white);
+    --band-maps: color-mix(in srgb, var(--console-amber) 80%, white);
+    --band-tags: color-mix(in srgb, var(--console-amber) 60%, white);
 }
 .footer-ribbon .footer-tagbar { background: var(--band-tags); }
 .footer-ribbon .footer-ribbon-row { background: var(--band-maps); }
@@ -606,8 +572,34 @@ body.has-footer > .flex-grow {
 .footer-ribbon .footer-tagchip.is-selected { background: var(--console-amber-ink); color: var(--console-amber); }
 .footer-ribbon .footer-tagchip-count { color: inherit; opacity: 0.7; }
 
-.footer-chip { background: var(--console-surface); }
-.footer-ribbon-list { background: var(--console-surface); }
+/* The map cards sit in the band rather than on it: amber-ink tints, the checkbox drawn in ink like the selected tab's radio */
+.footer-ribbon-row .footer-chip {
+    background: rgba(26, 20, 5, 0.06);
+    color: var(--console-amber-ink);
+    box-shadow: inset 0 0 0 1px rgba(26, 20, 5, 0.14);
+    transition: background 0.12s ease;
+}
+.footer-ribbon-row .footer-chip:hover { background: rgba(26, 20, 5, 0.12); }
+.footer-ribbon-row .footer-chip:has(.console-eye.on) {
+    background: rgba(255, 255, 255, 0.55);
+    box-shadow: inset 0 0 0 1px rgba(26, 20, 5, 0.22);
+}
+.footer-ribbon-row .footer-chip:has(.console-eye.on):hover { background: rgba(255, 255, 255, 0.75); }
+.footer-ribbon-row .footer-chip:not(:has(.console-eye.on)) .footer-chip-title { opacity: 0.72; }
+.footer-ribbon-row .footer-chip { cursor: pointer; }
+.footer-ribbon-row .footer-chip-title { font-weight: 600; align-self: flex-start; max-width: 100%; }
+.footer-ribbon-row .footer-chip-title:hover { text-decoration: underline; }
+.footer-ribbon-row .footer-chip .console-thumb { cursor: pointer; }
+.footer-ribbon-row .footer-chip .console-thumb:hover { box-shadow: 0 0 0 2px var(--console-amber-ink); }
+.footer-ribbon-row .footer-chip-attrib { color: rgba(26, 20, 5, 0.62); }
+.footer-ribbon-row .footer-chip .console-thumb { box-shadow: 0 0 0 1px rgba(26, 20, 5, 0.18); }
+
+.footer-ribbon-row .console-eye { outline-color: var(--console-amber-ink); }
+.footer-ribbon-row .console-eye:hover { background: rgba(26, 20, 5, 0.12); }
+.footer-ribbon-row .console-eye.on { background: var(--console-amber-ink); }
+.footer-ribbon-row .console-eye.on::before,
+.footer-ribbon-row .console-eye.on:hover::before { border-color: var(--console-amber); }
+
 
 .footer-tab, .footer-tagchip, .footer-ribbon-more, .footer-search-input, .footer-menu, .footer-tab-title {
     display: flex;
@@ -676,3 +668,186 @@ body.has-footer > .flex-grow {
 .footer-tab-sub .footer-tab-total {
     align-self: auto;
 }
+
+/* Emphasis: the maps that are on and the active atlas lead; the filters recede.
+   Maps that are on are solid ink cards in the band, maps that are off are only outlined. */
+.footer-ribbon-row .footer-chip {
+    background: transparent;
+    box-shadow: inset 0 0 0 1px rgba(26, 20, 5, 0.22);
+}
+.footer-ribbon-row .footer-chip:hover { background: rgba(26, 20, 5, 0.08); }
+.footer-ribbon-row .footer-chip:not(:has(.console-eye.on)) .footer-chip-title { opacity: 0.8; font-weight: 500; }
+.footer-ribbon-row .footer-chip:not(:has(.console-eye.on)) .footer-chip-attrib { color: rgba(26, 20, 5, 0.55); }
+.footer-ribbon-row .footer-chip:not(:has(.console-eye.on)) .console-thumb { opacity: 0.75; }
+
+.footer-ribbon-row .footer-chip:has(.console-eye.on) {
+    background: var(--console-amber-ink);
+    color: #fff;
+    box-shadow: 0 1px 3px rgba(26, 20, 5, 0.35);
+}
+.footer-ribbon-row .footer-chip:has(.console-eye.on):hover { background: color-mix(in srgb, var(--console-amber-ink) 85%, white); }
+.footer-ribbon-row .footer-chip:has(.console-eye.on) .footer-chip-title { font-weight: 700; }
+.footer-ribbon-row .footer-chip:has(.console-eye.on) .footer-chip-attrib { color: rgba(255, 255, 255, 0.62); }
+.footer-ribbon-row .footer-chip:has(.console-eye.on) .console-thumb { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.25); }
+.footer-ribbon-row .footer-chip:has(.console-eye.on) .console-thumb:hover { box-shadow: 0 0 0 2px var(--console-amber); }
+.footer-ribbon-row .footer-chip .console-eye.on { background: var(--console-amber); outline-color: var(--console-amber); }
+.footer-ribbon-row .footer-chip .console-eye.on::before,
+.footer-ribbon-row .footer-chip .console-eye.on:hover::before { border-color: var(--console-amber-ink); }
+
+/* The filters: plain text on the band, only the chosen one filled */
+.footer-ribbon .footer-tagchip {
+    background: transparent;
+    color: rgba(26, 20, 5, 0.72);
+    font-weight: 500;
+}
+.footer-ribbon .footer-tagchip:hover { background: rgba(26, 20, 5, 0.1); color: var(--console-amber-ink); }
+.footer-ribbon .footer-tagchip.is-selected { background: var(--console-amber-ink); color: var(--console-amber); font-weight: 600; }
+.footer-ribbon .footer-tagchip-count { opacity: 0.6; }
+.footer-ribbon .footer-tag-divider { background: rgba(26, 20, 5, 0.2); }
+
+/* The active atlas when another tab is selected: an amber rule over its tab and an amber name */
+.footer-tab.is-current:not(.is-selected) {
+    box-shadow: inset 0 3px 0 var(--console-amber);
+}
+.footer-tab.is-current:not(.is-selected) .footer-tab-label { color: var(--console-amber-ink); }
+.footer-tab.is-current:not(.is-selected) .console-thumb { outline: 2px solid var(--console-amber); outline-offset: 1px; }
+
+/* Atlas tabs: white unless selected (amber), with no ink ring round the selected tab's icon */
+.footer-tabs { gap: 2px; }
+.footer-tab.is-selected .console-thumb { outline: none; }
+.footer-tabs .footer-tab:not(.is-selected) { background: #fff; color: #1f2937; }
+.footer-tabs .footer-tab:not(.is-selected):hover { background: #f3f4f6; }
+.footer-tabs .footer-tab:not(.is-selected):not(.is-current) .footer-tab-label { color: #374151; }
+.footer-tabs .footer-tab.is-nearby:not(.is-selected) .footer-tab-label { color: #6b7280; }
+.footer-tabs .footer-tab:not(.is-selected) .footer-tab-total { color: #6b7280; }
+.footer-tabs .footer-tab:not(.is-selected) .footer-tab-select { color: var(--console-amber-ink); }
+.footer-tabs .footer-tab:not(.is-selected) .footer-tab-select.is-on::after { background: var(--console-amber); box-shadow: 0 0 0 1px var(--console-amber-ink); }
+
+/* The footer search's result rows (js/footer/search-rows.js): Places from the geocoder and the Survey row with its own field */
+.footer-search-rows { display: flex; flex-direction: column; }
+.footer-search-rows .footer-row[hidden] { display: none; }
+.footer-result .footer-tab-text { display: flex; flex-direction: column; min-width: 0; }
+.footer-result-sub {
+    font-size: 10.5px;
+    color: var(--console-ink-3);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 220px;
+}
+.footer-row-note {
+    align-self: center;
+    padding: 0 12px;
+    font-size: 12px;
+    color: var(--console-ink-3);
+}
+
+/* Add Data and Export Data: actions at the far end of the tabs */
+.footer-tabs .footer-tab-action[data-tab="action:add"] { margin-left: auto; }
+.footer-tabs .footer-tab-action sl-icon { font-size: 18px; }
+.footer-tabs .footer-tab-action .footer-tab-label { font-weight: 600; }
+
+/* While searching, an atlas tab names its first matching map under the atlas's name */
+.footer-tab-top {
+    max-width: 180px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 11px;
+    line-height: 18px;
+    color: #6b7280;
+}
+.footer-tab.is-selected .footer-tab-top { color: var(--console-amber-ink); opacity: 0.8; }
+
+/* The search fields' clear (×) button: a full-size round target instead of the browser's tiny one */
+.footer-search-input::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    margin-left: 6px;
+    border-radius: 50%;
+    cursor: pointer;
+    background: rgba(26, 20, 5, 0.75) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 4.5l7 7M11.5 4.5l-7 7' stroke='white' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") center / 12px no-repeat;
+}
+.footer-search-input::-webkit-search-cancel-button:hover {
+    background-color: var(--console-amber-ink);
+}
+
+/* Sy No.: the search's survey number mode, a pill at the field's end that fills when on */
+.footer-search-mode {
+    flex: 0 0 auto;
+    margin-right: -4px;
+    padding: 0 7px;
+    border-radius: 7px;
+    font: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 16px;
+    white-space: nowrap;
+    cursor: pointer;
+    background: transparent;
+    color: var(--console-amber-ink);
+    box-shadow: inset 0 0 0 1px rgba(26, 20, 5, 0.3);
+}
+.footer-search-mode[hidden] { display: none; }
+.footer-search-mode:hover { background: rgba(26, 20, 5, 0.08); }
+.footer-search-mode.is-on { background: var(--console-amber-ink); color: var(--console-amber); box-shadow: none; }
+.footer-tagbar .footer-search.is-survey { width: clamp(260px, 30vw, 360px); }
+
+/* Sy No. mode: a card for each plot found, in place of the maps */
+.footer-plot-card {
+    border: 0;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    color: inherit;
+}
+.footer-plot-card > sl-icon { flex: 0 0 auto; font-size: 18px; }
+
+/* Search result pins (js/footer/result-pins.js): a dot and its label, lit with their ribbon card */
+.footer-result-pin {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    font: inherit;
+}
+.footer-result-pin-dot {
+    flex: 0 0 auto;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--console-amber);
+    box-shadow: 0 0 0 2px var(--console-amber-ink), 0 1px 4px rgba(0, 0, 0, 0.4);
+    transition: transform 0.12s ease;
+}
+.footer-result-pin-label {
+    padding: 1px 6px;
+    border-radius: 6px;
+    font-size: 11.5px;
+    font-weight: 600;
+    line-height: 16px;
+    white-space: nowrap;
+    color: var(--console-amber-ink);
+    background: rgba(255, 255, 255, 0.92);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+.footer-result-pin.is-hover .footer-result-pin-dot,
+.footer-result-pin.is-selected .footer-result-pin-dot { transform: scale(1.35); }
+.footer-result-pin.is-hover .footer-result-pin-label,
+.footer-result-pin.is-selected .footer-result-pin-label { background: var(--console-amber-ink); color: var(--console-amber); }
+.footer-ribbon-row .footer-result-card.is-hover { background: rgba(255, 255, 255, 0.75); }
+.footer-ribbon-row .footer-result-card.is-selected { background: var(--console-amber-ink); color: #fff; }
+.footer-ribbon-row .footer-result-card.is-selected .footer-chip-attrib { color: rgba(255, 255, 255, 0.7); }
+
+/* The checkbox leading the ribbon: hides all the atlas's maps at once */
+.footer-ribbon-row .footer-atlas-toggle {
+    flex: 0 0 auto;
+    align-self: center;
+    margin: 0 6px 0 10px;
+}
+.footer-ribbon-row .footer-atlas-toggle:disabled { opacity: 0.35; cursor: default; }

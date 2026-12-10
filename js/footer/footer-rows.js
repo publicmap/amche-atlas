@@ -23,6 +23,7 @@ export function locationItems() {
             id: locTab(id),
             icon: icon('geo-alt-fill'),
             label: manager.savedLabel(id) || coordinates(m.lngLat),
+            lngLat: m.lngLat,
             saved: !!m.saved
         }));
 }

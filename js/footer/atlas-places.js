@@ -35,7 +35,7 @@ export function placeItems(atlasId) {
     const taken = new Set([...(manager?._markers.values() || [])].map(m => m.urlId));
     return atlasPlaces(atlasId)
         .filter(p => !taken.has(p.id))
-        .map(p => ({ id: placeTab(atlasId, p.id), icon: icon('geo-alt'), label: p.name, place: true }));
+        .map(p => ({ id: placeTab(atlasId, p.id), icon: icon('geo-alt'), label: p.name, place: true, lngLat: [p.lng, p.lat] }));
 }
 
 /** Drop a saved location on the place and fly to it; returns the new location's tab. */

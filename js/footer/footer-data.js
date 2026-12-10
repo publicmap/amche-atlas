@@ -1,7 +1,8 @@
 import { LayerOrderManager } from '../layer-order-manager.js';
 import { atlasName, atlasLayers, isLayerActive, atlasesForSelector } from '../console/find-browse.js';
+import { matches, layerMatches } from './footer-search.js';
+import { atlasInScope, layerInScope } from './search-scope.js';
 
-export const DATA_TAB = 'data';
 export const atlasTab = (id) => `atlas:${id}`;
 export const tabAtlas = (tab) => (tab?.startsWith('atlas:') ? tab.slice(6) : null);
 
@@ -66,6 +67,21 @@ export function ribbonLayers(layers = activeLayers(), atlas = currentAtlas()) {
         layer.id !== 'locations' && (layer.initiallyChecked || isLayerActive(layer) || remembered.has(keyOf(layer))));
     list.forEach(layer => remembered.add(keyOf(layer)));
     return list;
+}
+
+/**
+ * The atlases a search finds - by name, area or description, or by any of their maps, kept to the view
+ * when the search is (js/footer/search-scope.js) - each with how many of its maps match and the first
+ * of them; the current atlas first, then those with most matches.
+ */
+export function searchAtlases(query, current = currentAtlas()) {
+    const found = (window.layerRegistry?.getAllAtlasMetadata() || []).map(([id, meta]) => {
+        const hits = atlasLayers(id).filter(layer => layerMatches(layer, query) && layerInScope(layer));
+        const named = matches(query, meta?.name, id, meta?.areaOfInterest, meta?.description);
+        return { id, maps: hits.length, top: hits[0]?.title || hits[0]?.id || '', named, inScope: atlasInScope(id) };
+    }).filter(a => a.id === current || (a.inScope && (a.maps || a.named)));
+    found.sort((a, b) => (b.id === current) - (a.id === current) || b.named - a.named || b.maps - a.maps);
+    return new Map(found.map(a => [a.id, a]));
 }
 
 export { atlasName, atlasLayers };
