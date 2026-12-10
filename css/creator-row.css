@@ -1,0 +1,70 @@
+/* The layer editor docked in the map footer (js/creator-row-layout.js): a row of columns */
+body.layout-row #page-body {
+    display: flex;
+    flex-direction: row;
+    align-items: stretch;
+    padding: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior: contain;
+}
+
+body.layout-row .row-col,
+body.layout-row #edit-tab:not(.hidden) > .step {
+    flex: 0 0 360px;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    border-right: 1px solid var(--c-line);
+}
+
+body.layout-row .row-col {
+    padding: 10px 12px 16px;
+}
+
+body.layout-row .row-col-layer {
+    flex-basis: 400px;
+}
+
+body.layout-row .row-col-feature:has(> #feature-card[style*="none"]),
+body.layout-row .row-col:empty {
+    display: none;
+}
+
+body.layout-row #feature-card {
+    margin: 0;
+    border: 0;
+    padding: 0;
+}
+
+body.layout-row #edit-tab:not(.hidden) {
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: row;
+    gap: 0;
+    margin: 0;
+}
+
+body.layout-row #edit-tab > .step {
+    border-top: 0;
+}
+
+body.layout-row #edit-tab > .step:has(.step-body .style-mode-tabs) {
+    flex-basis: 440px;
+}
+
+body.layout-row .layer-options {
+    margin-bottom: 10px;
+}
+
+body.layout-row .config-panel {
+    margin: 0;
+}
+
+@media (max-width: 640px) {
+    body.layout-row .row-col,
+    body.layout-row #edit-tab:not(.hidden) > .step {
+        flex-basis: min(360px, 88vw);
+    }
+}

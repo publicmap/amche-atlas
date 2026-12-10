@@ -1,7 +1,7 @@
 import { el, icon } from '../console/find-rows.js';
 
 /**
- * Show locations (N), after the footer's search: shows or hides the Locations row. A search turns
+ * Locations (N), after the footer's search: shows or hides the Locations row. A search turns
  * it on until the search is cleared, which puts back what it was before.
  */
 export class LocationsToggle {
@@ -12,7 +12,7 @@ export class LocationsToggle {
         this.el = el('button', 'footer-tagchip footer-locations-toggle');
         this.el.type = 'button';
         this._count = el('span', 'footer-tagchip-count');
-        this.el.append(icon('geo-alt'), el('span', '', 'Show locations'), this._count);
+        this.el.append(icon('geo-alt'), el('span', '', 'Locations'), this._count);
         this.el.addEventListener('click', () => {
             this._on = !this._on;
             this._paint();

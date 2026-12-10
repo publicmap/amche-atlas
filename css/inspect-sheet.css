@@ -1,6 +1,7 @@
 /* Inspect mode (js/footer/inspect-sheet.js): a map click replaces the footer's rows, ribbon and tabs
-   with what each map on the map says about that point. */
-.map-footer.is-inspecting > :not(.inspect-sheet) {
+   with what each map on the map says about that point. Built from the footer's own parts: the bar is
+   the locations row, the cards sit in the layer ribbon's amber band, each led by its map's chip. */
+.map-footer.is-inspecting > :not(.inspect-sheet):not(.layer-sheet) {
     display: none !important;
 }
 
@@ -16,112 +17,179 @@
     display: none;
 }
 
-.inspect-head {
+/* The bar: the locations row, with the point as its selected tab */
+.inspect-bar {
     flex: 0 0 auto;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 8px 8px 8px 14px;
     background: var(--console-raised);
 }
 
-.inspect-head > sl-icon {
-    flex: 0 0 auto;
-    font-size: 16px;
-    color: var(--console-amber);
-}
-
-.inspect-place {
-    flex: 1 1 auto;
+.inspect-bar .footer-row-label {
     min-width: 0;
-    display: flex;
-    flex-direction: column;
 }
 
-.inspect-place-name {
-    font-weight: 600;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+.inspect-point {
+    max-width: min(420px, 50vw);
 }
 
-.inspect-place-sub {
-    font-size: 11.5px;
-    color: var(--console-ink-3);
+.inspect-point .footer-tab-label {
+    color: inherit;
+    font-weight: 700;
+}
+
+.inspect-point-sub {
+    font-size: 10.5px;
+    line-height: 1.3;
+    opacity: 0.75;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
     font-variant-numeric: tabular-nums;
 }
 
-.inspect-actions {
-    flex: 0 0 auto;
-    display: flex;
-    gap: 2px;
-}
-
 .inspect-action {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 6px 10px;
-    background: transparent;
-    color: var(--console-ink);
     font: inherit;
-    cursor: pointer;
+    border: 0;
 }
 
-.inspect-action:hover:not(:disabled) {
-    background: var(--console-hover);
+.inspect-action .footer-tab-label {
+    color: var(--console-ink);
+    font-weight: 500;
 }
 
 .inspect-action:disabled {
-    color: var(--console-amber);
     cursor: default;
+}
+
+.inspect-action:disabled,
+.inspect-action:disabled .footer-tab-label {
+    color: var(--console-amber);
+}
+
+.inspect-action:disabled:hover {
+    background: transparent;
+}
+
+.inspect-bar-fill {
+    flex: 1 1 auto;
+}
+
+.inspect-close {
+    padding: 5px 12px;
 }
 
 .inspect-close .inspect-action-label {
     display: none;
 }
 
+/* The band: the layer ribbon's, its filter row naming what is here and what is not */
+.inspect-ribbon {
+    flex: 1 1 auto;
+    min-height: 0;
+}
+
+.inspect-tagbar {
+    flex: 0 0 auto;
+    min-height: 24px;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.inspect-tagbar-label {
+    flex: 0 0 auto;
+    padding: 0 4px;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--console-amber-ink);
+    white-space: nowrap;
+}
+
+.footer-ribbon .inspect-missing-chip {
+    cursor: default;
+    opacity: 0.7;
+    box-shadow: inset 0 0 0 1px rgba(26, 20, 5, 0.25);
+}
+
+.footer-ribbon .inspect-missing-chip:hover {
+    background: transparent;
+    color: rgba(26, 20, 5, 0.72);
+}
+
+/* The cards: each map's chip grown down into a panel of what it says here */
 .inspect-cards {
     flex: 1 1 auto;
     min-height: 0;
-    display: grid;
-    grid-auto-flow: column;
-    grid-auto-columns: minmax(240px, 300px);
-    align-items: start;
-    gap: 1px;
-    overflow: auto;
+    align-items: stretch;
+}
+
+.inspect-cards.footer-ribbon-row {
+    display: flex;
+    gap: 8px;
+    padding: 6px 8px 8px;
+    overflow-x: auto;
+    overflow-y: hidden;
     overscroll-behavior: contain;
-    background: var(--console-line);
+    scrollbar-width: thin;
 }
 
 .inspect-card {
-    align-self: stretch;
-    padding: 8px 12px 10px;
-    background: var(--console-surface);
-}
-
-.inspect-card-head {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding-bottom: 4px;
-    font-weight: 600;
-}
-
-.inspect-card-title {
-    flex: 1 1 auto;
+    flex: 0 0 300px;
+    width: 300px;
     min-width: 0;
-    white-space: nowrap;
+    min-height: 0;
     overflow: hidden;
-    text-overflow: ellipsis;
+    display: flex;
+    flex-direction: column;
+    background: var(--console-surface);
+    box-shadow: 0 1px 3px rgba(26, 20, 5, 0.35);
+}
+
+.inspect-card > .footer-chip {
+    flex: 0 0 auto;
+    display: flex;
+    min-width: 0;
+    max-width: none;
 }
 
 .inspect-card-count {
+    flex: 0 0 auto;
+    padding: 0 6px;
+    border-radius: 8px;
     font-size: 11px;
+    line-height: 16px;
+    background: rgba(255, 255, 255, 0.16);
+}
+
+.inspect-card-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: 6px 12px 10px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    transition: opacity 0.12s ease;
+}
+
+/* A map switched off from its card: the card stays, dimmed, its chip in the card's own light ink */
+.inspect-card:not(:has(.console-eye.on)) {
+    opacity: 0.6;
+    box-shadow: none;
+}
+
+.footer-ribbon-row .inspect-card > .footer-chip:not(:has(.console-eye.on)) {
+    color: var(--console-ink);
+    box-shadow: inset 0 -1px 0 var(--console-line);
+}
+
+.footer-ribbon-row .inspect-card > .footer-chip:not(:has(.console-eye.on)) .footer-chip-title {
+    opacity: 1;
+}
+
+.footer-ribbon-row .inspect-card > .footer-chip:not(:has(.console-eye.on)) .footer-chip-attrib {
     color: var(--console-ink-3);
+}
+
+.footer-ribbon-row .inspect-card .console-eye:not(.on) {
+    outline-color: var(--console-amber);
 }
 
 .inspect-feature + .inspect-feature {
@@ -153,16 +221,10 @@
     border: 1px solid var(--console-line);
 }
 
-.inspect-missing {
-    padding: 10px 14px;
-    font-size: 12px;
-    color: var(--console-ink-3);
-    background: var(--console-surface);
-}
-
-.inspect-missing {
-    flex: 0 0 auto;
-    border-top: 1px solid var(--console-line);
+.inspect-feature .feature-row-value .inspect-swatch {
+    display: inline-block;
+    vertical-align: -2px;
+    margin-right: 6px;
 }
 
 @media (max-width: 640px) {
@@ -170,19 +232,53 @@
         max-height: 55dvh;
     }
 
-    .inspect-cards {
-        grid-auto-flow: row;
-        grid-auto-columns: auto;
-        grid-template-columns: 1fr;
+    .inspect-cards.footer-ribbon-row {
+        flex-direction: column;
+        overflow-x: hidden;
+        overflow-y: auto;
     }
 
-    .inspect-action-label {
+    .inspect-card {
+        flex: 0 0 auto;
+    }
+
+    .inspect-card-body {
+        overflow: visible;
+    }
+
+    .inspect-action-label,
+    .inspect-bar .footer-row-label span {
         display: none;
     }
 }
 
-.inspect-feature .feature-row-value .inspect-swatch {
-    display: inline-block;
-    vertical-align: -2px;
-    margin-right: 6px;
+/* Layer inspect mode (js/footer/layer-sheet.js): the layer editor as one full-width row */
+.map-footer.is-layer-inspecting > :not(.layer-sheet) {
+    display: none !important;
+}
+
+.layer-sheet {
+    flex: 0 0 auto;
+    display: flex;
+    height: 50dvh;
+    border-top: 1px solid var(--console-line-strong);
+}
+
+.layer-sheet[hidden] {
+    display: none;
+}
+
+.layer-sheet > * {
+    position: relative !important;
+    inset: auto !important;
+    width: 100% !important;
+    height: 100% !important;
+    border: 0 !important;
+    box-shadow: none !important;
+}
+
+@media (max-width: 640px) {
+    .layer-sheet {
+        height: 60dvh;
+    }
 }

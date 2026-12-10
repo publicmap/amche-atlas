@@ -11,7 +11,8 @@ export function attributionLine(html) {
     return line;
 }
 
-export function ribbonChip(layer) {
+/** A map's chip: its thumbnail and title open the layer editor (or `onOpen`), anywhere else shows or hides it. */
+export function ribbonChip(layer, { onOpen = () => window.browserControl?.openLayerEditor(layer) } = {}) {
     const chip = el('span', 'footer-chip');
     const text = el('span', 'footer-chip-text');
     text.appendChild(el('span', 'footer-chip-title', layer.title || layer.id));
@@ -21,7 +22,7 @@ export function ribbonChip(layer) {
     chip.title = `${layer.title || layer.id}: click to show or hide`;
     chip.addEventListener('click', (e) => {
         if (e.target.closest('.console-eye')) return;
-        if (e.target.closest('.console-thumb, .footer-chip-title')) window.browserControl?.openLayerEditor(layer);
+        if (e.target.closest('.console-thumb, .footer-chip-title')) onOpen();
         else eye.click();
     });
     return chip;

@@ -11,12 +11,12 @@ import { layerMatches } from './footer-search.js';
 import { layerInScope, layerInView, searchScope } from './search-scope.js';
 
 const keyOf = (layer) => layer._prefixedId || layer.id;
-const MODES = [['starred', 'Active Maps', 'check2-square'], ['recent', 'Recent', 'clock-history'], ['all', 'All', 'collection']];
+const MODES = [['all', 'All Maps', 'collection'], ['starred', 'Active', 'check2-square'], ['recent', '', 'clock-history', 'Recent: maps turned off since']];
 
 /**
  * The strip above the tabs: a checkbox over all the selected atlas tab's maps (js/footer/atlas-toggle.js), its maps as chips, and
- * over them a row of filters: `lead` (the footer's search), then Active Maps (the default: the maps on, any
- * switched off since, and the starred ones), recent, all, then
+ * over them a row of filters: `lead` (the footer's search and Locations), then All Maps, Active (the default: the maps on, any
+ * switched off since, and the starred ones), Recent (an icon), then
  * the atlas's tags. Picking a tag replaces the row with that tag - with a close button - and the tags
  * within it, so the tag tree is walked a level at a time. While searching, the filters give way to one
  * Current Map View toggle: off the search finds all it can, on it keeps to the map's view. In the
@@ -101,12 +101,13 @@ export class FooterRibbon {
         return shown;
     }
 
-    _chip(label, { count, selected, close, iconName, onClick }) {
+    _chip(label, { count, selected, close, iconName, title, onClick }) {
         const node = el('button', `footer-tagchip${selected ? ' is-selected' : ''}`);
         node.type = 'button';
+        if (title) node.title = title;
         node.setAttribute('aria-pressed', String(!!selected));
         if (iconName) node.appendChild(icon(iconName));
-        node.appendChild(el('span', '', label));
+        if (label) node.appendChild(el('span', '', label));
         if (count !== undefined) node.appendChild(el('span', 'footer-tagchip-count', `(${count})`));
         if (close) node.appendChild(icon('x'));
         node.addEventListener('click', onClick);
@@ -115,6 +116,7 @@ export class FooterRibbon {
 
     _tagBar() {
         const bar = el('div', 'footer-tagbar-tags');
+        bar.appendChild(el('span', 'footer-tag-divider'));
         if (this._searching) {
             const on = searchScope.inView;
             bar.appendChild(this._chip('Current Map View', {
@@ -137,7 +139,7 @@ export class FooterRibbon {
             bar.appendChild(chip);
         };
         if (!this.path.length) {
-            MODES.filter(([id]) => id !== 'recent' || this._counts.get(id) || this.mode === id).forEach(([id, label, iconName]) => add(this._chip(label, { iconName, count: this._counts.get(id), selected: this.mode === id, onClick: () => go(id) }), id, []));
+            MODES.filter(([id]) => id !== 'recent' || this._counts.get(id) || this.mode === id).forEach(([id, label, iconName, title]) => add(this._chip(label, { iconName, title, count: this._counts.get(id), selected: this.mode === id, onClick: () => go(id) }), id, []));
             bar.appendChild(el('span', 'footer-tag-divider'));
         } else {
             this.path.forEach((tag, level) => {
@@ -156,7 +158,7 @@ export class FooterRibbon {
     render(shown, activeAtlas = false) {
         const surveying = !!this.survey?.on;
         const chips = el('div', 'footer-ribbon-chips');
-        chips.append(...(surveying ? this.survey.cards() : shown.length ? shown.map(ribbonChip) : [el('span', 'footer-ribbon-count', 'No maps match')]));
+        chips.append(...(surveying ? this.survey.cards() : shown.length ? shown.map(layer => ribbonChip(layer)) : [el('span', 'footer-ribbon-count', 'No maps match')]));
         this._row.replaceChildren(...(surveying ? [] : [atlasToggle(this.atlas)]), chips);
         if (this._renderedTags !== this._tagsKey) {
             const tags = surveying ? el('div', 'footer-tagbar-tags') : this._tagBar();

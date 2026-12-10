@@ -1052,7 +1052,9 @@ export class MapBrowserControl {
         // Where Find was - a map's details, atlas mode - to go back to on close
         if (!this._isOpen) this._returnTo = window.mapConsole?.snapshot?.() || null;
         window.mapConsole?.setMode('explore', { keepMarker: true });
-        this._overlay.style.display = 'block';
+        // With the map footer the editor docks in it as a full-width row (layer inspect mode)
+        if (window.mapFooter) window.mapFooter.layerSheet.open(this._browserContainer);
+        else this._overlay.style.display = 'block';
         this._isOpen = true;
         this._updateButtonState(true);
         // The browser panel lists the same layers - don't double up on them.
@@ -1118,6 +1120,7 @@ export class MapBrowserControl {
 
         this._hideLoadingOverlay();
         this._overlay.style.display = 'none';
+        window.mapFooter?.layerSheet.close();
         this._isOpen = false;
         this._updateButtonState(false);
         this._layerStack.setVisible(true);
@@ -1171,7 +1174,9 @@ export class MapBrowserControl {
     _switchToCreator(query = '') {
         this._drawTool?.stop();
         this._ensureIframe();
-        this._iframe.src = `map-creator.html${query}`;
+        const params = new URLSearchParams(query);
+        if (window.mapFooter) params.set('layout', 'row');
+        this._iframe.src = `map-creator.html${params.size ? `?${params}` : ''}`;
         this._hideLoadingOverlay();
     }
 

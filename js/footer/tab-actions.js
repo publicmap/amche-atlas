@@ -47,19 +47,3 @@ export function activeMark() {
 /** An empty radio, the same size, at the end of the name of a tab that is only selected: one click makes that atlas the active one. */
 export const selectControl = (atlasId) =>
     control('footer-tab-select', 'Make this the active atlas', document.createTextNode(''), () => switchTo(atlasId));
-
-/** The same line under a tab that has no button: how many maps the atlas holds. */
-export function totalLine(total) {
-    const node = el('span', 'footer-tab-total');
-    node.title = `${total} maps in this atlas`;
-    node.append(icon('map'), String(total));
-    return node;
-}
-
-/** How many places the atlas lists in its `geojson` (shown beside the line under a tab). */
-export function placesLine(count) {
-    const node = el('span', 'footer-tab-total');
-    node.title = `${count} locations in this atlas`;
-    node.append(icon('geo-alt-fill'), String(count));
-    return node;
-}

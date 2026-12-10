@@ -1,6 +1,7 @@
-import { el, icon, layerThumb } from '../console/find-rows.js';
+import { el, icon } from '../console/find-rows.js';
 import { activeLayers } from './footer-data.js';
 import { markerManager } from './footer-rows.js';
+import { inspectCard } from './inspect-card.js';
 
 const COPIED_MS = 1500;
 
@@ -18,48 +19,14 @@ function shareLink(lngLat) {
     return `${location.origin}${location.pathname}?${params}#${zoom}/${lngLat.lat.toFixed(6)}/${lngLat.lng.toFixed(6)}`;
 }
 
-function action(label, iconName, onClick) {
-    const button = el('button', 'inspect-action');
+/** A button in the inspect bar, drawn as the locations row's tabs are. */
+function action(label, iconName, onClick, className = '') {
+    const button = el('button', `footer-tab footer-tab-small inspect-action ${className}`.trim());
     button.type = 'button';
     button.title = label;
-    button.append(icon(iconName), el('span', 'inspect-action-label', label));
+    button.append(icon(iconName), el('span', 'footer-tab-label inspect-action-label', label));
     button.addEventListener('click', onClick);
     return button;
-}
-
-function swatch(color) {
-    const node = el('span', 'inspect-swatch');
-    node.style.background = color;
-    return node;
-}
-
-function featureBlock(manager, f, title) {
-    const block = el('div', 'inspect-feature');
-    const rows = manager._buildFeatureRowsHTML(f);
-    if (rows) {
-        block.innerHTML = rows;
-        if (f.pixelHex) block.querySelector('.feature-row-value')?.prepend(swatch(f.pixelHex));
-        return block;
-    }
-    const { fieldName, value } = manager._getBadgeLabelInfo(f);
-    if (fieldName && fieldName !== title) block.appendChild(el('div', 'inspect-field', fieldName));
-    const line = el('div', 'inspect-value');
-    if (f.pixelHex) line.appendChild(swatch(f.pixelHex));
-    line.appendChild(el('span', '', String((f.isRasterInspection ? f.featureId : value) ?? '')));
-    block.appendChild(line);
-    return block;
-}
-
-function layerCard(manager, layerId, features) {
-    const config = manager._stateManager.getLayerConfig(layerId) || { id: layerId };
-    const title = config.title || layerId;
-    const card = el('section', 'inspect-card');
-    const head = el('header', 'inspect-card-head');
-    head.append(layerThumb(config, 20), el('span', 'inspect-card-title', title));
-    if (features.length > 1) head.appendChild(el('span', 'inspect-card-count', String(features.length)));
-    card.appendChild(head);
-    features.forEach(f => card.appendChild(featureBlock(manager, f, title)));
-    return card;
 }
 
 function missingLayers(hit) {
@@ -71,8 +38,11 @@ function missingLayers(hit) {
 
 /**
  * Inspect mode: a click on the map shows what every map on it says about that point, all open at
- * once, in place of the footer's rows, ribbon and tabs. The click stays ephemeral - the next click
- * replaces it - until Save keeps it as a location. Close (or Esc) leaves inspect mode.
+ * once, in place of the footer's rows, ribbon and tabs. Its bar is drawn as the locations row - the
+ * point a selected location tab, then Save, Share and Close - and under it, in the layer ribbon's
+ * amber band, a card per map led by that map's chip (js/footer/inspect-card.js), with the maps
+ * that have nothing here as chips in the band's filter row. The click stays ephemeral - the next
+ * click replaces it - until Save keeps it as a location. Close (or Esc) leaves inspect mode.
  */
 export class InspectSheet {
     constructor({ onExit }) {
@@ -83,6 +53,7 @@ export class InspectSheet {
         window.addEventListener('marker-inspected', (e) => { if (e.detail?.markerId === this.id) this.render(); });
         document.addEventListener('keydown', (e) => {
             if (!this.id || e.key !== 'Escape' || e.target.closest?.('input, textarea, [contenteditable]')) return;
+            if (this.el.closest('.is-layer-inspecting')) return;
             this.close();
         });
         this.el.addEventListener('click', (e) => {
@@ -147,23 +118,50 @@ export class InspectSheet {
         });
     }
 
-    _head(manager, m) {
-        const head = el('div', 'inspect-head');
-        const place = el('div', 'inspect-place');
+    _point(manager, m) {
         const address = m.address?.text || 'Locating…';
-        place.append(
-            el('span', 'inspect-place-name', m.saved ? (manager.savedLabel(this.id) || address) : address),
-            el('span', 'inspect-place-sub', m.saved ? `${address} · ${coordinates(m.lngLat)}` : coordinates(m.lngLat))
+        const point = el('button', 'footer-tab footer-tab-small is-selected inspect-point');
+        point.type = 'button';
+        point.title = 'Center the map here';
+        const text = el('span', 'footer-tab-text');
+        const name = m.saved ? (manager.savedLabel(this.id) || address) : address;
+        text.append(
+            el('span', 'footer-tab-label', name),
+            el('span', 'footer-tab-sub inspect-point-sub', m.saved ? `${address} · ${coordinates(m.lngLat)}` : coordinates(m.lngLat))
         );
-        const actions = el('div', 'inspect-actions');
+        point.append(icon(m.saved ? 'geo-alt-fill' : 'crosshair'), text);
+        point.addEventListener('click', () => window.map?.easeTo({ center: m.lngLat }));
+        return point;
+    }
+
+    _bar(manager, m) {
+        const bar = el('div', 'footer-row inspect-bar');
+        const label = el('span', 'footer-row-label');
+        label.append(icon('cursor'), el('span', '', 'Inspect'));
         const save = action(m.saved ? 'Saved' : 'Save', m.saved ? 'bookmark-fill' : 'bookmark', () => this._save());
         save.disabled = m.saved;
         const share = action('Share', 'link-45deg', () => this._share(share, m.lngLat));
-        const close = action('Close', 'x-lg', () => this.close());
-        close.classList.add('inspect-close');
-        actions.append(save, share, close);
-        head.append(icon('crosshair'), place, actions);
-        return head;
+        const close = action('Close', 'x-lg', () => this.close(), 'inspect-close');
+        close.title = 'Close ( Esc )';
+        bar.append(label, this._point(manager, m), save, share, el('span', 'inspect-bar-fill'), close);
+        return bar;
+    }
+
+    _ribbon(manager, groups, missing) {
+        const ribbon = el('div', 'footer-ribbon inspect-ribbon');
+        const tags = el('div', 'footer-tagbar inspect-tagbar');
+        tags.appendChild(el('span', 'inspect-tagbar-label', groups.size ? `${groups.size} ${groups.size === 1 ? 'map' : 'maps'} here` : 'No map has anything here'));
+        if (missing.length) {
+            tags.append(el('span', 'footer-tag-divider'), el('span', 'inspect-tagbar-label', 'Nothing from'));
+            missing.forEach(title => tags.appendChild(el('span', 'footer-tagchip inspect-missing-chip', title)));
+        }
+        ribbon.appendChild(tags);
+        if (groups.size) {
+            const cards = el('div', 'footer-ribbon-row inspect-cards');
+            groups.forEach((features, layerId) => cards.appendChild(inspectCard(manager, layerId, features)));
+            ribbon.appendChild(cards);
+        }
+        return ribbon;
     }
 
     render() {
@@ -179,14 +177,6 @@ export class InspectSheet {
             if (!groups.has(f.layerId)) groups.set(f.layerId, []);
             groups.get(f.layerId).push(f);
         });
-        const nodes = [this._head(manager, m)];
-        if (groups.size) {
-            const cards = el('div', 'inspect-cards');
-            groups.forEach((features, layerId) => cards.appendChild(layerCard(manager, layerId, features)));
-            nodes.push(cards);
-        }
-        const missing = missingLayers(new Set(groups.keys()));
-        if (missing.length) nodes.push(el('div', 'inspect-missing', `Nothing here from: ${missing.join(' · ')}`));
-        this.el.replaceChildren(...nodes);
+        this.el.replaceChildren(this._bar(manager, m), this._ribbon(manager, groups, missingLayers(new Set(groups.keys()))));
     }
 }

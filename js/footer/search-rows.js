@@ -16,6 +16,25 @@ function placeTypes(zoom) {
     return zoom >= STREET_ZOOM ? `${BASE_PLACE_TYPES},street,address,poi` : BASE_PLACE_TYPES;
 }
 
+/** Metres from the map's center: the geocoder's own `distance` (from the center it searched at), or measured. */
+function placeDistance(item) {
+    if (Number.isFinite(item._raw?.distance)) return item._raw.distance;
+    const coords = item.geometry?.coordinates;
+    const center = window.map?.getCenter();
+    return coords && center && window.mapboxgl ? center.distanceTo(new window.mapboxgl.LngLat(coords[0], coords[1])) : null;
+}
+
+/** "450m" under a kilometre, otherwise to the nearest km: "12 km". */
+function formatDistance(metres) {
+    if (metres === null) return '';
+    return metres < 1000 ? `${Math.round(metres)}m` : `${Math.round(metres / 1000).toLocaleString()} km`;
+}
+
+function placeName(item) {
+    const distance = formatDistance(placeDistance(item));
+    return distance ? `${item.properties.name} (${distance})` : item.properties.name;
+}
+
 function rowLabel(iconName, name) {
     const label = el('span', 'footer-row-label');
     const count = el('span', 'footer-row-count');
@@ -139,6 +158,6 @@ export class SearchRows {
     render() {
         this._placesRow.hidden = this._survey || this._places.query.length < MIN_PLACE_QUERY;
         this._fill(this._placesTabs, this._placesLabel.count, this._places, 'No places found', item =>
-            resultTab(item.properties.name, item.properties.place_name, 'geo-alt', () => this._pickPlace(item)));
+            resultTab(placeName(item), item.properties.place_name, 'geo-alt', () => this._pickPlace(item)));
     }
 }

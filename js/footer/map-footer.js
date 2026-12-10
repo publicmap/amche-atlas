@@ -6,20 +6,22 @@
  * then Add Data and Export Data - with the section a tab opens above it and the selected atlas's
  * ribbon of maps. The map shrinks to make room (the
  * footer is at most 60% of the screen, the map at least 40%). A click on the
- * map turns it to inspect mode (js/footer/inspect-sheet.js) until closed.
+ * map turns it to inspect mode (js/footer/inspect-sheet.js) until closed; the layer editor docks in it
+ * as layer inspect mode (js/footer/layer-sheet.js) until it closes.
  */
 import { el, icon, imageThumb } from '../console/find-rows.js';
 import { placeLine } from '../map-search-toggle.js';
 import {
-    atlasTab, tabAtlas, currentAtlas, activeLayers, atlasOrder, nearbyAtlases, atlasCounts, atlasName, atlasLayers, searchAtlases
+    atlasTab, tabAtlas, currentAtlas, activeLayers, atlasOrder, nearbyAtlases, atlasCounts, atlasName, searchAtlases
 } from './footer-data.js';
 import { SearchRows } from './search-rows.js';
 import { FooterRibbon } from './footer-ribbon.js';
 import { menuButton } from './footer-menu.js';
-import { activeMark, selectControl, totalLine, placesLine, ACTION_TABS, runAction } from './tab-actions.js';
-import { placeItems, openPlace, tabPlace, syncPlaceLayers, openPlaceFromHash, atlasPlaces } from './atlas-places.js';
+import { activeMark, selectControl, ACTION_TABS, runAction } from './tab-actions.js';
+import { placeItems, openPlace, tabPlace, syncPlaceLayers, openPlaceFromHash } from './atlas-places.js';
 import { FooterSearch, matches } from './footer-search.js';
 import { InspectSheet } from './inspect-sheet.js';
+import { LayerSheet } from './layer-sheet.js';
 import { LocationsToggle } from './locations-toggle.js';
 import { pointInScope } from './search-scope.js';
 import {
@@ -59,7 +61,12 @@ export class MapFooter {
         this._bar.append(menuButton(), this._tabsEl);
         this._body.setAttribute('role', 'tabpanel');
         this._inspect = new InspectSheet({ onExit: () => { this._signature = ''; this.render(); } });
-        this.el.append(this._inspect.el, this._rows, this._body, this._ribbon, this._bar);
+        this.layerSheet = new LayerSheet((active) => {
+            this._signature = '';
+            this.el.classList.toggle('is-layer-inspecting', active);
+            this._fit();
+        });
+        this.el.append(this.layerSheet.el, this._inspect.el, this._rows, this._body, this._ribbon, this._bar);
     }
 
     mount(map) {
@@ -121,8 +128,6 @@ export class MapFooter {
                 label: atlasName(id),
                 count: found ? found.get(id).maps : counts.get(id) || 0,
                 top: found?.get(id).top,
-                total: atlasLayers(id).length,
-                places: atlasPlaces(id).length,
                 active: id === this._atlas,
                 selectable: id !== this._atlas && id === this._selectedAtlas,
                 nearby: !shown.includes(id)
@@ -145,10 +150,7 @@ export class MapFooter {
         node.classList.toggle('is-current', !!tab.active);
         node.classList.toggle('is-nearby', !!tab.nearby);
         if (tab.id.startsWith('atlas:')) {
-            const sub = el('span', 'footer-tab-sub');
-            if (tab.top !== undefined) sub.appendChild(el('span', 'footer-tab-top', tab.top || 'No maps match'));
-            else sub.append(totalLine(tab.total), ...(tab.places ? [placesLine(tab.places)] : []));
-            text.appendChild(sub);
+            if (tab.top !== undefined) text.appendChild(el('span', 'footer-tab-sub footer-tab-top', tab.top || 'No maps match'));
             if (tab.active) title.appendChild(activeMark());
             else if (tab.selectable) title.appendChild(selectControl(tabAtlas(tab.id)));
         }
@@ -222,7 +224,7 @@ export class MapFooter {
         this._locToggle.setCount(shown.locations.length);
         this._locRow.hidden = !this._locToggle.on || !shown.locations.length;
         this._routesHost.replaceChildren(...(shown.routes.length ? [featureRow('Routes', 'signpost-split', shown.routes, small)] : []));
-        this.el.querySelectorAll('.footer-tab').forEach(node => {
+        this.el.querySelectorAll(':scope > :not(.inspect-sheet) .footer-tab').forEach(node => {
             node.classList.toggle('is-open', node.dataset.tab === this._expanded);
             node.classList.toggle('is-selected', node.dataset.tab === this._expanded || node.dataset.tab === atlasTab(this._selectedAtlas));
             node.classList.toggle('is-last', node.dataset.tab === this._last && !this._expanded && !tabAtlas(node.dataset.tab));
