@@ -295,7 +295,7 @@ export class CadastralSearchUI {
         }
 
         this._pendingPickerSurvey = query
-        queryCadastralPlotsByVillage(this.selectedVillage.village, query, 50)
+        queryCadastralPlotsByVillage(this.selectedVillage.village, this.selectedVillage.taluka, query, 50)
             .then(features => {
                 if (this._pickerMode !== 'survey') return
                 if (this._pendingPickerSurvey !== query) return
