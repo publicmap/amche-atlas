@@ -90,8 +90,6 @@ export class MapControlBar {
 
         const searchEl = searchToggle?._el || null;
 
-        // Opens the Address panel (js/map-location-menu-control.js), at the search field's end
-        this.placeButton = button('map-console-status-btn console-place-btn', 'geo-alt', 'Address of this view');
         // The filter toggles or tag chips, opened from the search field
         const optionsEl = document.createElement('div');
         optionsEl.className = 'console-search-options';
@@ -120,7 +118,6 @@ export class MapControlBar {
             }
         });
         this.find.mount(body, { searchEl, optionsEl, stripEl, footerEl, onToggleHidden, map: this._map });
-        searchEl?.appendChild(this.placeButton);
         this._mountStatus(footerEl);
 
         const explore = document.createElement('div');
@@ -325,13 +322,14 @@ export class MapControlBar {
         this._el?.classList.toggle('loading', !!loading);
     }
 
-    // The Share, 3D terrain, location and comments buttons are not part of the
+    // The Address, Share, 3D terrain, location and comments buttons are not part of the
     // console: map-init.js mounts them as cards beside the scale card
     // (MapScaleControl.addBeside). The location icon shows whether the device
     // is being tracked (and its track logged). Each icon is the trigger of its
-    // own panel (js/share-view-panel.js, js/map-view-panel.js,
+    // own panel (js/map-location-menu-control.js, js/share-view-panel.js, js/map-view-panel.js,
     // js/locate-panel.js), mounted in map-init.js.
     _mountStatus(footerEl) {
+        this.placeButton = button('map-scale-tool-btn', 'geo-alt', 'Address of this view');
         this.shareButton = button('map-scale-tool-btn', 'link-45deg', 'Share this view, map history and other maps');
         this._terrainIcon = button('map-scale-tool-btn', 'badge-3d', '3D terrain');
         this._trackingIcon = button('map-scale-tool-btn', 'crosshair', 'Location');

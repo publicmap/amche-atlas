@@ -1260,7 +1260,26 @@ export class URLManager {
      * user clicked there, so there's nothing else to duplicate here.
      */
     serializeMarkersForURL() {
-        return buildMarkersParam(allRegisteredMarkers());
+        const temporary = this._temporaryMarkerUrlIds();
+        return buildMarkersParam(allRegisteredMarkers().filter(entry => !temporary.has(entry.id)));
+    }
+
+    /**
+     * The ids of markers a map click left and nobody saved (the ones a second
+     * click removes, map-marker-manager.js's openLocation): they stay out of
+     * the link, so a reload doesn't bring them back as saved pins. One still
+     * standing as a temporary stop on a route stays in, since the route's
+     * `route-<rid>:` shorthand refers to it.
+     */
+    _temporaryMarkerUrlIds() {
+        const markers = window.featureControl?._markerManager?._markers;
+        const ids = new Set();
+        if (!markers) return ids;
+        const routeStops = new Set((window.routeStore?.routes || []).flatMap(r => [...(r.tempMarkerIds || [])]));
+        markers.forEach((m, id) => {
+            if (!m.saved && !m.role && m.urlId && !routeStops.has(id)) ids.add(m.urlId);
+        });
+        return ids;
     }
 
     /**

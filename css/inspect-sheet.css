@@ -69,10 +69,6 @@
     background: transparent;
 }
 
-.inspect-bar-fill {
-    flex: 1 1 auto;
-}
-
 .inspect-close {
     padding: 5px 12px;
 }

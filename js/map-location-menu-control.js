@@ -1,6 +1,6 @@
 /**
- * MapLocationMenuControl - the Address panel, opened from the place name on
- * the map console's Find (one of the console's panels,
+ * MapLocationMenuControl - the Address panel, opened from the pin beside the
+ * scale bar, bottom-right (one of the console's panels,
  * js/console-panel.js):
  *
  * - The reverse-geocoded address (js/location-address.js) as a breadcrumb of

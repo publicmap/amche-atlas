@@ -143,7 +143,7 @@ export class InspectSheet {
         const share = action('Share', 'link-45deg', () => this._share(share, m.lngLat));
         const close = action('Close', 'x-lg', () => this.close(), 'inspect-close');
         close.title = 'Close ( Esc )';
-        bar.append(label, this._point(manager, m), save, share, el('span', 'inspect-bar-fill'), close);
+        bar.append(close, label, this._point(manager, m), save, share);
         return bar;
     }
 

@@ -6,7 +6,7 @@
   "tags": [
     "Country"
   ],
-  "icon": "https://upload.wikimedia.org/wikipedia/commons/4/41/Flag_of_India.svg",
+  "icon": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/05/India_geo_stub.svg/250px-India_geo_stub.svg.png",
   "url": "https://github.com/publicmap/amche-goa/blob/main/config/india.atlas.json",
   "color": "#f97316",
   "map": {

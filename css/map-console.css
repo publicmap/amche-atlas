@@ -929,15 +929,6 @@ mapbox-search-box [class$='--Container'] {
     border: 0 !important;
 }
 
-/* The Address panel's pin at the end of the search field */
-.map-console .map-search-control .console-place-btn {
-    order: 3;
-    width: 28px;
-    height: 28px;
-    font-size: 15px;
-    opacity: 1;
-}
-
 /* Share, 3D terrain and location at the start of Find's map actions: muted
    while off, blue while on; a dot while a track is being logged */
 .map-console .layer-stack-footer-btn.map-console-status-btn {
@@ -5339,4 +5330,73 @@ button.atlas-group-head {
 
 .atlas-group-details:hover {
     color: var(--console-ink);
+}
+
+/* The magnifying lens (js/map-lens-control.js): a second map in a circle
+   over the map's center, its magnification on the rim */
+.map-lens {
+    position: absolute;
+    z-index: 2;
+    width: 240px;
+    height: 240px;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+}
+
+.map-lens-map {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 3px solid rgba(17, 24, 39, 0.88);
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.5), 0 8px 24px rgba(0, 0, 0, 0.45);
+    background: #111827;
+    pointer-events: auto;
+}
+
+.map-lens-zoom {
+    position: absolute;
+    left: 50%;
+    bottom: -14px;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    background: rgba(17, 24, 39, 0.88);
+    color: var(--console-ink);
+    pointer-events: auto;
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+}
+
+.map-lens-level {
+    min-width: 28px;
+    text-align: center;
+}
+
+.map-lens .map-lens-zoom-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--console-ink);
+    font-size: 12px;
+    box-shadow: none;
+    transform: none;
+}
+
+.map-lens .map-lens-zoom-btn:hover {
+    background: var(--console-raised);
+    color: var(--console-ink);
+}
+
+@media (max-width: 480px) {
+    .map-lens {
+        width: 180px;
+        height: 180px;
+    }
 }

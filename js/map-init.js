@@ -30,6 +30,7 @@ import { MapFeatureStateManager } from './map-feature-state-manager.js';
 import { MapMaskManager } from './map-mask-manager.js';
 import { MapOrientationControl } from './map-orientation-control.js';
 import { MapScaleControl } from './map-scale-control.js';
+import { MapLensControl } from './map-lens-control.js';
 import { DataUtils, MapUtils, URLUtils } from './map-utils.js';
 import { ZoomToParam } from './zoom-to-param.js';
 import { fetchConfigJson, fetchConfigResult } from './config-cache.js';
@@ -1039,7 +1040,7 @@ export class MapInitializer {
 
             // The console's panels, each toggled by its own trigger in the
             // console's Find (see console-panel.js): the address of the map
-            // center, from the pin at the end of the search field; the camera
+            // center, from the pin beside the scale bar; the camera
             // and 3D terrain, from the 3D icon; the device's location, from
             // the location icon.
             new MapLocationMenuControl().mount(map, { button: window.mapConsole?.placeButton });
@@ -1084,7 +1085,8 @@ export class MapInitializer {
             });
             document.addEventListener('fullscreenchange', syncFullscreen);
             syncFullscreen();
-            [window.mapConsole?.shareButton, window.mapConsole?.terrainButton, window.mapConsole?.locationButton, window.mapConsole?.commentsButton, fullscreenBtn].forEach(btn => {
+            window.lensControl = new MapLensControl().mount(map);
+            [window.lensControl.button, window.mapConsole?.placeButton, window.mapConsole?.shareButton, window.mapConsole?.terrainButton, window.mapConsole?.locationButton, window.mapConsole?.commentsButton, fullscreenBtn].forEach(btn => {
                 if (btn) window.scaleControl.addBeside({
                     onAdd() {
                         const card = document.createElement('div');

@@ -657,6 +657,7 @@
 .map-scale-tool-btn:hover,
 .map-scale-tool-btn.active {
     background-color: var(--console-raised);
+    color: var(--console-ink);
 }
 
 .map-scale-tool-btn.is-on,

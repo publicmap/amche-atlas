@@ -3,7 +3,7 @@
  * Handles rendering, updating, and removing different layer types on a Mapbox map
  */
 import { LayerOrderManager } from './layer-order-manager.js';
-import { DataUtils, GeoUtils } from './map-utils.js';
+import { DataUtils, GeoUtils, MapUtils } from './map-utils.js';
 import { KMLConverter } from './kml-converter.js';
 import { LayerConfigGenerator } from './layer-creator-ui.js';
 import { OverpassLoader } from './overpass-loader.js';
@@ -276,6 +276,7 @@ export class MapboxAPI {
                 maxzoom: config.maxzoom || 22,
                 tiles: [tileUrl]
             };
+            this._withBboxBounds(sourceConfig, config);
 
             if (config.attribution) {
                 sourceConfig.attribution = config.attribution;
@@ -479,6 +480,7 @@ export class MapboxAPI {
                 maxzoom: config.maxzoom || 22,
                 tiles: [tileUrl]
             };
+            this._withBboxBounds(sourceConfig, config);
 
             if (config.attribution) {
                 sourceConfig.attribution = config.attribution;
@@ -1505,6 +1507,15 @@ export class MapboxAPI {
     }
 
     // TMS layer methods
+    _withBboxBounds(sourceConfig, config) {
+        const bbox = MapUtils.parseBbox(config.bbox || config.bounds);
+        if (!bbox) return sourceConfig;
+        const [w, s, e, n] = bbox;
+        const clamped = [Math.max(w, -180), Math.max(s, -85.051129), Math.min(e, 180), Math.min(n, 85.051129)];
+        if (clamped[0] < clamped[2] && clamped[1] < clamped[3]) sourceConfig.bounds = clamped;
+        return sourceConfig;
+    }
+
     _createTMSLayer(groupId, config, visible) {
         const sourceId = `tms-${groupId}`;
         const layerId = `tms-layer-${groupId}`;
@@ -1546,6 +1557,7 @@ export class MapboxAPI {
                 }
 
                 sourceConfig.tiles = [tileUrl];
+                this._withBboxBounds(sourceConfig, config);
             }
 
             if (config.attribution) {
@@ -1819,6 +1831,7 @@ export class MapboxAPI {
                 minzoom: config.minzoom || 0,
                 maxzoom: config.maxzoom || 22
             };
+            this._withBboxBounds(sourceConfig, config);
 
             sourceConfig.tiles = [tileUrl];
 
@@ -1962,6 +1975,7 @@ export class MapboxAPI {
                 minzoom: config.minzoom || 0,
                 maxzoom: config.maxzoom || 22
             };
+            this._withBboxBounds(sourceConfig, config);
 
             sourceConfig.tiles = [tileUrl];
 
@@ -2090,6 +2104,7 @@ export class MapboxAPI {
                 maxzoom: config.maxzoom || 22,
                 tiles: [tileUrl]
             };
+            this._withBboxBounds(sourceConfig, config);
 
             if (config.attribution) {
                 sourceConfig.attribution = config.attribution;
