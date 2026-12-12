@@ -20,6 +20,44 @@
   },
   "layers": [
     {
+      "tags": [
+        "wikipedia"
+      ],
+      "title": "Wikipedia Articles",
+      "description": "Geotagged English <a href='https://en.wikipedia.org'>Wikipedia</a> articles in the current map view. A sampled overview appears when zoomed out; zoom in to discover more articles.",
+      "type": "js",
+      "id": "wikipedia",
+      "url": "https://en.wikipedia.org/w/api.php",
+      "viewport": true,
+      "minzoom": 0,
+      "viewportZoomLevels": [0, 5, 8, 11],
+      "viewportSampling": {
+        "spacing": 60,
+        "maxFeatures": 500,
+        "maxzoom": 11
+      },
+      "bboxBuffer": 1.2,
+      "attribution": "<a href='https://www.wikipedia.org'>Wikipedia</a>",
+      "style": {
+        "circle-radius": [
+          "case",
+          ["boolean", ["feature-state", "selected"], false],
+          8,
+          ["boolean", ["feature-state", "hover"], false],
+          7,
+          5
+        ],
+        "circle-color": "#3366cc",
+        "circle-stroke-width": 1,
+        "circle-stroke-color": "#ffffff"
+      },
+      "inspect": {
+        "title": "Wikipedia",
+        "label": "title",
+        "onClick": "wikipediaSummary"
+      }
+    },
+    {
       "title": "iNaturalist Observations",
       "type": "tms",
       "id": "inaturalist",

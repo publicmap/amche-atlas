@@ -477,7 +477,9 @@ export class MapboxAPI {
                 case 'geojson':
                     return this._updateGeoJSONLayerVisibility(groupId, config, visible);
                 case 'js':
-                    return this._updateGeoJSONLayerVisibility(groupId, config, visible);
+                    return config.viewport
+                        ? this._updateOverpassLayerVisibility(groupId, config, visible)
+                        : this._updateGeoJSONLayerVisibility(groupId, config, visible);
                 case 'overpass':
                     return this._updateOverpassLayerVisibility(groupId, config, visible);
                 case 'csv':
@@ -534,7 +536,9 @@ export class MapboxAPI {
                 case 'geojson':
                     return this._removeGeoJSONLayer(groupId, config);
                 case 'js':
-                    return this._removeGeoJSONLayer(groupId, config);
+                    return config.viewport
+                        ? this._removeOverpassLayer(groupId, config)
+                        : this._removeGeoJSONLayer(groupId, config);
                 case 'overpass':
                     return this._removeOverpassLayer(groupId, config);
                 case 'csv':
@@ -1658,6 +1662,10 @@ export class MapboxAPI {
     // gathers/paginates/transforms the response into GeoJSON. The resulting
     // GeoJSON is then rendered through the same pipeline as a `geojson` layer.
     async _createJsLayer(groupId, config, visible) {
+        if (config.viewport) {
+            return this._createOverpassLayer(groupId, config, visible);
+        }
+
         const sourceId = `geojson-${groupId}`;
 
         if (!this._map.getSource(sourceId) && visible) {
@@ -1685,7 +1693,7 @@ export class MapboxAPI {
         return this._updateGeoJSONLayerVisibility(groupId, config, visible);
     }
 
-    async _fetchJsLayerData(config) {
+    async _fetchJsLayerData(config, viewport = {}) {
         const atlasName = config._sourceAtlas;
         // Prefer the unprefixed original id — layer-registry.js prefixes ids
         // like `goa-aqi` when a layer is pulled cross-atlas, but the atlas's
@@ -1703,7 +1711,7 @@ export class MapboxAPI {
             throw new Error(`No dataFunction "${functionName}" exported from config/${atlasName}.js`);
         }
 
-        const result = await fn({ url: config.url, config, layerId: config.id });
+        const result = await fn({ url: config.url, config, layerId: config.id, ...viewport });
         return this._processGeoJSONData(result);
     }
 
@@ -2284,6 +2292,8 @@ export class MapboxAPI {
                 ...(config.attribution ? { attribution: config.attribution } : {})
             });
             await this._addGeoJSONLayers(groupId, config, sourceId, visible);
+        } else if (this._map.getSource(sourceId)) {
+            this._updateGeoJSONLayerVisibility(groupId, config, visible);
         }
 
         this._startOverpassLoader(groupId, config, visible);
@@ -2325,6 +2335,9 @@ export class MapboxAPI {
                 map: this._map,
                 groupId,
                 config,
+                fetchFeatures: config.type === 'js'
+                    ? async (bbox, signal, zoom) => (await this._fetchJsLayerData(config, { bbox, signal, zoom })).features
+                    : undefined,
                 onData: (geojson) => {
                     const source = this._map.getSource(sourceId);
                     if (source) source.setData(geojson);
