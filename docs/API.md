@@ -709,7 +709,11 @@ The data function lives in the atlas's own `config/{atlas}.js` file (e.g. `confi
 | `url` | API endpoint passed to the data function. **Required.** |
 | `id` | Also used as the default lookup key into `dataFunctions` unless `dataFunction` is set. **Required.** |
 | `dataFunction` | Name of the exported `dataFunctions` key to use, if different from `id`. |
-| `refresh` | Polling interval in milliseconds — re-runs the data function and updates the source. Same semantics as `geojson`'s `refresh`. |
+| `refresh` | Polling interval in milliseconds — re-runs the data function and updates the source. Same semantics as `geojson`'s `refresh`. Not used with `viewport`. |
+| `viewport` | `true` to fetch per map view instead of once. The data function is called with the current `bbox` on map `moveend`, using the same loader as the `overpass` type: debounced, cached by bbox containment, results merged and deduped by `feature.id`. |
+| `minzoom`, `bboxBuffer`, `debounce`, `maxFeatures` | With `viewport`, same semantics as the `overpass` type. Set `minzoom` for APIs that only accept small areas. |
+| `viewportZoomLevels` | Optional ascending zoom thresholds, e.g. `[0, 5, 8, 11]`. Each band has separate feature and bbox caches, so an overview does not prevent fetching detail on zoom-in. Only the current band's cached features are displayed. |
+| `viewportSampling` | Optional point-only display sampling: `{ "spacing": 60, "maxFeatures": 500, "maxzoom": 11 }`. Below `maxzoom`, fills screen-space grid cells with real points, with a hard displayed-point cap. Prefers existing representatives; on zoom-in, retains visible dots and adds candidates around them, even when retained dots share a cell. Carries displayed points into higher zoom-band caches without marking those areas fully fetched, and keeps the previous display while a new band loads. Re-samples cached candidates on map movement without another API request. Does not fill cells without data or load summaries. |
 | `style`, `inspect`, `clustered`, `clusterMaxZoom`, `clusterRadius`, `opacity` | Same semantics as the `geojson` type. |
 
 ```json
@@ -741,6 +745,20 @@ export const dataFunctions = {
 ```
 
 **Function signature:** `async ({ url, config, layerId }) => geoJsonOrGeometryLikeObject`. The return value is passed through the same normalizer used by `geojson`/`data` (`FeatureCollection`, a single `Feature`, or a bare geometry are all accepted).
+
+**Viewport layers:** with `viewport: true` the function also receives `bbox` (`[west, south, east, north]`), `zoom`, and an `AbortSignal` as `signal`, which is aborted when a superseding fetch starts or the layer is stopped. Give every feature a stable `id` so results from overlapping views merge instead of duplicating. Throw to skip caching a failed area; set `error.isRateLimit = true` and `error.retryAfterMs` to back off. See `wikipedia` in `config/world.js`, which uses capped regional search samples below zoom 11 and detailed geosearch tiles above it. The samples indicate article locations, not complete coverage or article counts:
+
+```json
+{
+  "id": "wikipedia",
+  "type": "js",
+  "url": "https://en.wikipedia.org/w/api.php",
+  "viewport": true,
+  "minzoom": 0,
+  "viewportZoomLevels": [0, 5, 8, 11],
+  "bboxBuffer": 1.2
+}
+```
 
 **Notes:**
 - Resolution happens via `js/inspection-handler-loader.js`'s `loadDataFunctions()`, which dynamically imports `config/{atlas}.js` — the same loader and file used for `inspect.onClick` handlers (`handlers` export vs. `dataFunctions` export).

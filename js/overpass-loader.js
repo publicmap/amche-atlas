@@ -3,18 +3,23 @@
  * GeoJSON via osmtogeojson, and emits merged FeatureCollections through the
  * `onData` callback. One loader instance per `overpass` layer group.
  *
+ * Also drives `js` layers with `viewport: true`: pass `fetchFeatures(bbox,
+ * signal)` to replace the Overpass request with the layer's data function.
+ *
  * Viewport behavior: refetches on map moveend (debounced). A bbox-containment
  * cache skips the network call when the current viewport is already inside a
  * previously-fetched (buffered) bbox.
  */
 
 import osmtogeojson from 'https://cdn.jsdelivr.net/npm/osmtogeojson@3.0.0-beta.5/+esm';
+import { sampleViewportPoints } from './viewport-point-sampler.js';
 
 const DEFAULT_ENDPOINT = 'https://overpass-api.de/api/interpreter';
 
 export class OverpassLoader {
-    constructor({ map, groupId, config, onData, onError }) {
+    constructor({ map, groupId, config, onData, onError, fetchFeatures }) {
         this._map = map;
+        this._fetchFeatures = fetchFeatures;
         this._groupId = groupId;
         this._config = config;
         this._onData = onData;
@@ -29,6 +34,10 @@ export class OverpassLoader {
 
         this._fetchedBboxes = [];
         this._features = new Map();
+        this._zoomCaches = new Map();
+        this._zoomLevel = null;
+        this._publishedFeatures = [];
+        this._publishedZoom = null;
         this._abortController = null;
         this._debounceTimer = null;
         this._enabled = false;
@@ -63,6 +72,9 @@ export class OverpassLoader {
         this.stop();
         this._features.clear();
         this._fetchedBboxes = [];
+        this._zoomCaches.clear();
+        this._publishedFeatures = [];
+        this._publishedZoom = null;
     }
 
     _handleMoveEnd() {
@@ -84,23 +96,49 @@ export class OverpassLoader {
         const zoom = this._map.getZoom();
         if (zoom < this._minzoom) return;
 
+        const levels = this._config.viewportZoomLevels;
+        if (levels?.length) {
+            const level = levels.reduce((current, value) => zoom >= value ? value : current, levels[0]);
+            if (level !== this._zoomLevel) {
+                if (this._abortController) this._abortController.abort();
+                const zoomingIn = this._zoomLevel !== null && level > this._zoomLevel;
+                this._zoomLevel = level;
+                if (!this._zoomCaches.has(level)) {
+                    this._zoomCaches.set(level, { features: new Map(), bboxes: [] });
+                }
+                const cache = this._zoomCaches.get(level);
+                if (zoomingIn && this._config.viewportSampling) {
+                    for (const feature of this._publishedFeatures) {
+                        if (!cache.features.has(String(feature.id))) cache.features.set(String(feature.id), feature);
+                    }
+                }
+                this._features = cache.features;
+                this._fetchedBboxes = cache.bboxes;
+                if (this._features.size) this._publishData();
+            }
+        }
+
         if (Date.now() < this._rateLimitedUntil) return;
 
         const viewBbox = this._getViewportBbox();
-        if (this._fetchedBboxes.some(b => containsBbox(b, viewBbox))) return;
+        if (this._fetchedBboxes.some(b => containsBbox(b, viewBbox))) {
+            if (this._config.viewportSampling) this._publishData();
+            return;
+        }
 
         const fetchBbox = expandBbox(viewBbox, this._bboxBuffer);
 
         if (this._abortController) this._abortController.abort();
-        this._abortController = new AbortController();
+        const controller = new AbortController();
+        this._abortController = controller;
         this._inflight = true;
 
         try {
-            const query = this._buildQuery(fetchBbox);
-            const osmJson = await this._fetch(query, this._abortController.signal);
-            const geojson = osmtogeojson(osmJson);
-
-            let features = geojson.features || [];
+            const signal = controller.signal;
+            let features = this._fetchFeatures
+                ? await this._fetchFeatures(fetchBbox, signal, zoom)
+                : osmtogeojson(await this._fetch(this._buildQuery(fetchBbox), signal)).features || [];
+            if (signal.aborted || !this._enabled) return;
             if (features.length > this._maxFeatures) {
                 console.warn(`Overpass layer ${this._groupId}: ${features.length} features exceeds maxFeatures=${this._maxFeatures}, truncating`);
                 features = features.slice(0, this._maxFeatures);
@@ -111,10 +149,7 @@ export class OverpassLoader {
             }
             this._fetchedBboxes.push(fetchBbox);
 
-            this._onData({
-                type: 'FeatureCollection',
-                features: Array.from(this._features.values())
-            });
+            this._publishData();
         } catch (err) {
             if (err.name === 'AbortError') return;
             if (err.isRateLimit) {
@@ -124,9 +159,27 @@ export class OverpassLoader {
             }
             this._onError(err);
         } finally {
-            this._inflight = false;
-            this._abortController = null;
+            if (this._abortController === controller) {
+                this._inflight = false;
+                this._abortController = null;
+            }
         }
+    }
+
+    _publishData() {
+        let features = Array.from(this._features.values());
+        const sampling = this._config.viewportSampling;
+        const zoom = this._map.getZoom();
+        if (sampling && zoom < sampling.maxzoom) {
+            features = sampleViewportPoints(features, this._map, {
+                ...sampling,
+                previousIds: new Set(this._publishedFeatures.map(feature => String(feature.id))),
+                preservePrevious: this._publishedZoom !== null && zoom >= this._publishedZoom
+            });
+        }
+        this._publishedFeatures = features;
+        this._publishedZoom = zoom;
+        this._onData({ type: 'FeatureCollection', features });
     }
 
     _getViewportBbox() {
