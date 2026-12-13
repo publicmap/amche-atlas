@@ -1,115 +1,91 @@
 /**
- * LensMarkers - copies of the main map's markers (location pins, clicked-point
- * balloons, search results) inside the magnifying lens
- * (js/map-lens-control.js), at the same places, so a marker dropped by a
- * click in the lens shows where it was clicked instead of under the lens.
- * A click on a copy is a click on its marker - on the same part of it - so
- * it selects or opens that marker rather than dropping a new one, and the
- * lens centers on it (onPick). A copy of a marker the pointer passes through
- * (the hover popup) lets it through here too. A click on a marker outside
- * the lens centers the lens on that marker as well. The copies are matched
- * to the main map's markers a few times a second.
+ * LensOverlays - the main map's markers and popups (location pins,
+ * clicked-point balloons, hover and attribute popups, search results) over
+ * the magnifying lens (js/map-lens-control.js). One whose place is under the
+ * lens is moved to where the lens shows that place (lift, by its CSS
+ * `translate`, which leaves mapbox's own `transform` alone), and every one
+ * that reaches over the lens is raised above it, so the lens and the map
+ * around it show the same marker or popup, once, on top of the glass. A
+ * click on a marker also centers the lens on it (onPick). Kept in step every
+ * frame while the lens is on.
  */
-const SYNC_MS = 200;
+const LENS_Z = 2;
 
-function copyOf(element) {
-    const copy = element.cloneNode(true);
-    copy.classList.forEach((name) => {
-        if (name.startsWith('mapboxgl-marker')) copy.classList.remove(name);
-    });
-    copy.style.removeProperty('transform');
-    copy.style.removeProperty('opacity');
-    copy.removeAttribute('id');
-    return copy;
+function anchorOf(item) {
+    try {
+        return item.getLngLat?.() || null;
+    } catch {
+        return null;
+    }
 }
 
-// The node in `source` at the place `node` has in `copy`.
-function counterpart(copy, source, node) {
-    const path = [];
-    for (let n = node; n && n !== copy; n = n.parentElement) path.unshift([...n.parentElement.children].indexOf(n));
-    return path.reduce((n, i) => n?.children[i] || n, source);
+function overlaps(a, b) {
+    return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
 }
 
-export class LensMarkers {
-    constructor(map, lensMap, onPick) {
+export class LensOverlays {
+    constructor(map, lens, lift, onPick) {
         this._map = map;
-        this._lens = lensMap;
+        this._lens = lens;
+        this._lift = lift;
         this._onPick = onPick;
-        this._copies = new Map();
-        this._timer = setInterval(() => this.sync(), SYNC_MS);
-        this._onMainClick = (e) => {
+        this._touched = new Map();
+        this._onClick = (e) => {
             const element = e.target.closest?.('.mapboxgl-marker');
-            if (!element || element.closest('.map-lens')) return;
+            if (!element || e.target.closest('[class*="user-location-dot"]')) return;
             const source = (this._map._markers || []).find((m) => m.getElement() === element);
             if (source) this._onPick(source.getLngLat());
         };
-        map.getContainer().addEventListener('click', this._onMainClick, true);
-        this.sync();
-    }
-
-    _wire(element, source) {
-        const stop = (e) => e.stopPropagation();
-        ['mousedown', 'mouseup', 'pointerdown', 'pointerup', 'dblclick', 'touchstart'].forEach((type) => element.addEventListener(type, stop));
-        element.addEventListener('click', (e) => {
-            e.stopPropagation();
-            e.preventDefault();
-            const original = source.getElement();
-            const target = counterpart(element, original, e.target);
-            ['mousedown', 'mouseup', 'click'].forEach((type) => target.dispatchEvent(new MouseEvent(type, {
-                bubbles: true,
-                cancelable: true,
-                view: window,
-                shiftKey: e.shiftKey,
-                ctrlKey: e.ctrlKey,
-                altKey: e.altKey,
-                metaKey: e.metaKey
-            })));
-            this._onPick(source.getLngLat());
-        });
+        map.getContainer().addEventListener('click', this._onClick, true);
+        this._tick = () => {
+            this.sync();
+            this._frame = requestAnimationFrame(this._tick);
+        };
+        this._frame = requestAnimationFrame(this._tick);
     }
 
     sync() {
-        const markers = (this._map._markers || []).filter((m) => m.getElement()?.isConnected);
-        const live = new Set(markers);
-        this._copies.forEach((copy, source) => {
-            if (!live.has(source)) {
-                copy.marker.remove();
-                this._copies.delete(source);
-            }
+        const map = this._map;
+        const lensBox = this._lens.getBoundingClientRect();
+        const items = [...(map._markers || []), ...(map._popups || [])];
+        const seen = new Set();
+        items.forEach((item) => {
+            const element = item.getElement?.() || item._container;
+            if (!element?.isConnected || element.classList.contains('marker-docked')) return;
+            seen.add(element);
+            const lngLat = anchorOf(item);
+            const shift = lngLat ? this._lift(map.project(lngLat)) : null;
+            this._place(element, shift, lensBox);
         });
-        markers.forEach((source) => this._mirror(source));
+        this._touched.forEach((_, element) => {
+            if (!seen.has(element)) this._release(element);
+        });
     }
 
-    _mirror(source) {
-        const element = source.getElement();
-        const html = element.innerHTML;
-        const hidden = element.style.display === 'none' || element.style.visibility === 'hidden';
-        let copy = this._copies.get(source);
-        if (copy && copy.html !== html) {
-            copy.marker.remove();
-            copy = null;
-        }
-        if (!copy) {
-            const copyElement = copyOf(element);
-            if (getComputedStyle(element).pointerEvents === 'none') copyElement.style.pointerEvents = 'none';
-            else this._wire(copyElement, source);
-            const marker = new mapboxgl.Marker({
-                element: copyElement,
-                anchor: source._anchor || 'center',
-                offset: source.getOffset?.() || [0, 0]
-            }).setLngLat(source.getLngLat()).addTo(this._lens);
-            copy = { marker, html };
-            this._copies.set(source, copy);
-        } else {
-            copy.marker.setLngLat(source.getLngLat());
-        }
-        copy.marker.getElement().style.visibility = hidden ? 'hidden' : '';
+    _place(element, shift, lensBox) {
+        const record = this._touched.get(element) || { z: null, translate: null };
+        const translate = shift ? `${shift[0].toFixed(1)}px ${shift[1].toFixed(1)}px` : '';
+        if (element.style.translate !== translate) element.style.translate = translate;
+        record.translate = translate;
+        const raise = !!shift || overlaps(element.getBoundingClientRect(), lensBox);
+        const current = element.style.zIndex;
+        const own = current === record.z ? record.own : current;
+        const z = raise ? String(LENS_Z + 1 + (Number(own) || 0)) : own;
+        if (current !== z) element.style.zIndex = z;
+        this._touched.set(element, { ...record, own, z });
+    }
+
+    _release(element) {
+        const record = this._touched.get(element);
+        this._touched.delete(element);
+        if (!record) return;
+        element.style.translate = '';
+        if (element.style.zIndex === record.z) element.style.zIndex = record.own || '';
     }
 
     remove() {
-        clearInterval(this._timer);
-        this._map.getContainer().removeEventListener('click', this._onMainClick, true);
-        this._copies.forEach((copy) => copy.marker.remove());
-        this._copies.clear();
+        cancelAnimationFrame(this._frame);
+        this._map.getContainer().removeEventListener('click', this._onClick, true);
+        [...this._touched.keys()].forEach((element) => this._release(element));
     }
 }

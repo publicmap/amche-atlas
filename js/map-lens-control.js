@@ -3,8 +3,14 @@
  * its button beside the scale bar (map-init.js). The lens is a second map in
  * a circle, following the main map's camera a few zoom levels closer and
  * carrying a copy of its style, so every layer on the map shows magnified
- * inside it while the map around it stays as it is. Its + / - change the
- * magnification. The lens map exists only while the lens is on.
+ * inside it while the map around it stays as it is. Dragging its ×factor
+ * sideways changes the magnification (×2 at first). Its rim, wider the
+ * stronger it is, bends the ground in, as a real lens does, to meet the map
+ * around it at the frame without a seam (js/map-lens-warp.js). The grip on
+ * its frame resizes it, and its focus grip, slid along the frame, sets where
+ * it starts to bend (js/map-lens-resize.js). The map's markers and popups
+ * show on top of it, where it shows their places (js/map-lens-markers.js).
+ * The lens map exists only while the lens is on.
  *
  * The lens takes the pointer: dragging or scrolling in it moves the map
  * (keeping the magnification), and a hover or click in it is passed on to
@@ -13,31 +19,17 @@
  * and showing their hover and selection in it (js/map-lens-bridge.js).
  */
 import { LensBridge } from './map-lens-bridge.js';
-import { LensMarkers } from './map-lens-markers.js';
+import { LensOverlays } from './map-lens-markers.js';
+import { LensWarp } from './map-lens-warp.js';
+import { lensFocusGrip, lensInnerRing, lensMagnifier, lensResizeHandle, placeFocusGrip } from './map-lens-resize.js';
 
 const STYLE_SYNC_MS = 400;
 const CLICK_EASE_MS = 300;
 const MIN_LEVELS = 1;
 const MAX_LEVELS = 5;
 
-function lensButton(iconName, title, onClick) {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'map-lens-zoom-btn';
-    btn.title = title;
-    btn.setAttribute('aria-label', title);
-    const icon = document.createElement('sl-icon');
-    icon.name = iconName;
-    btn.append(icon);
-    btn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        onClick();
-    });
-    return btn;
-}
-
 export class MapLensControl {
-    constructor({ levels = 2 } = {}) {
+    constructor({ levels = 1 } = {}) {
         this._levels = levels;
         this._map = null;
         this._lens = null;
@@ -108,38 +100,46 @@ export class MapLensControl {
         this._lens.className = 'map-lens';
         const container = document.createElement('div');
         container.className = 'map-lens-map';
-        this._badge = document.createElement('span');
-        this._badge.className = 'map-lens-level';
-        const zoom = document.createElement('div');
-        zoom.className = 'map-lens-zoom';
-        zoom.append(
-            lensButton('dash-lg', 'Less magnification', () => this.setLevels(this._levels - 1)),
-            this._badge,
-            lensButton('plus-lg', 'More magnification', () => this.setLevels(this._levels + 1))
-        );
-        this._lens.append(container, zoom);
+        const stage = document.createElement('div');
+        stage.className = 'map-lens-stage';
+        container.append(stage);
+        this._warp = new LensWarp(stage, container, map);
+        this._badge = lensMagnifier(() => this._levels, (levels) => this.setLevels(levels));
+        const grip = lensResizeHandle(this._lens, () => this._maxSize(), (size) => this.setSize(size));
+        this._circle = container;
+        this._inner = lensInnerRing();
+        this._focus = lensFocusGrip(this._lens, (flat) => this.setInner(flat));
+        this._inner.hidden = !this._warp.ok;
+        this._focus.hidden = !this._warp.ok;
+        this._lens.append(container, this._inner, this._badge, grip, this._focus);
+        if (this._size) this._applySize();
         map.getContainer().append(this._lens);
+        this._warp.setFlat(this._innerFlat ?? null);
+        this._warp.setMagnification(2 ** this._levels);
+        this._renderInner();
 
         this._lensMap = new mapboxgl.Map({
-            container,
+            container: stage,
             style: map.getStyle(),
             ...this._camera(),
             attributionControl: false,
             doubleClickZoom: false,
-            fadeDuration: 0
+            fadeDuration: 0,
+            preserveDrawingBuffer: this._warp.ok
         });
+        this._warp.attach(this._lensMap);
         this._lensMap.on('styleimagemissing', (e) => this._copyImage(e.id));
         this._lensMap.on('move', (e) => this._followLens(e));
         this._lensMap.on('mousemove', (e) => this._forward(['mousemove'], e));
         this._lensMap.on('click', (e) => {
             this._forward(['mousedown', 'mouseup', 'click'], e);
-            this._centerOn(e.lngLat);
+            this._centerOn(this._warp.toGround(e.point));
         });
         this._lensMap.on('dblclick', (e) => this._forward(['dblclick'], e));
         this._lensMap.on('contextmenu', (e) => this._forward(['contextmenu'], e));
         this._lensMap.getCanvasContainer().addEventListener('mouseleave', () => this._leave());
         this._bridge.attach(this._lensMap);
-        this._lensMarkers = new LensMarkers(map, this._lensMap, (lngLat) => setTimeout(() => this._centerOn(lngLat)));
+        this._lensMarkers = new LensOverlays(map, this._lens, (point) => this._warp.lift(point), (lngLat) => setTimeout(() => this._centerOn(lngLat)));
 
         map.on('move', this._sync);
         map.on('resize', this._onResize);
@@ -167,6 +167,7 @@ export class MapLensControl {
         this._bridge.detach();
         this._lensMarkers?.remove();
         this._lensMarkers = null;
+        this._warp.remove();
         this._lensMap?.remove();
         this._lensMap = null;
         this._lens.remove();
@@ -177,11 +178,53 @@ export class MapLensControl {
     setLevels(levels) {
         this._levels = Math.max(MIN_LEVELS, Math.min(MAX_LEVELS, levels));
         this._renderLevels();
+        this._warp?.setMagnification(2 ** this._levels);
+        this._renderInner();
         this._sync();
     }
 
+    // Where the glass starts to bend, set by dragging the inner frame's grip
+    // (null: by the magnification); kept for the next time the lens is on.
+    setInner(flat) {
+        this._innerFlat = flat;
+        this._warp?.setFlat(flat);
+        this._renderInner();
+    }
+
+    _renderInner() {
+        if (!this._lens || !this._inner) return;
+        const size = `${this._warp.flat * this._circle.clientWidth}px`;
+        this._inner.style.width = size;
+        this._inner.style.height = size;
+        placeFocusGrip(this._focus, this._lens.offsetWidth, this._warp.flat);
+    }
+
+    // The lens's diameter, set by dragging the grip on its frame; kept for
+    // the next time the lens is turned on.
+    setSize(size) {
+        this._size = size;
+        if (!this._lens) return;
+        this._applySize();
+        this._renderInner();
+        this._place();
+        this._sync();
+        this._map.triggerRepaint();
+    }
+
+    _applySize() {
+        const size = Math.min(this._size, this._maxSize());
+        this._lens.style.width = `${size}px`;
+        this._lens.style.height = `${size}px`;
+    }
+
+    _maxSize() {
+        const container = this._map.getContainer();
+        return Math.min(container.clientWidth, container.clientHeight) - 16;
+    }
+
     _renderLevels() {
-        if (this._badge) this._badge.textContent = `×${2 ** this._levels}`;
+        const factor = 2 ** this._levels;
+        if (this._badge) this._badge.textContent = `×${factor < 10 ? factor.toFixed(1).replace(/\.0$/, '') : Math.round(factor)}`;
     }
 
     _setActive(on) {
@@ -258,7 +301,7 @@ export class MapLensControl {
     _forward(types, e) {
         const target = this._map.getCanvasContainer();
         const rect = target.getBoundingClientRect();
-        const point = this._map.project(e.lngLat);
+        const point = this._map.project(this._warp.toGround(e.point));
         const source = e.originalEvent || {};
         this._forwarding = true;
         types.forEach((type) => {

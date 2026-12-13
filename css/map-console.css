@@ -5354,44 +5354,109 @@ button.atlas-group-head {
     pointer-events: auto;
 }
 
+.map-lens .map-lens-stage {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 100%;
+    height: 100%;
+    transform: translate(-50%, -50%);
+}
+
+.map-lens-glass {
+    position: absolute;
+    pointer-events: none;
+}
+
+.map-lens-resize {
+    position: absolute;
+    left: 100%;
+    top: 50%;
+    width: 12px;
+    height: 32px;
+    transform: translate(-50%, -50%);
+    border-radius: 6px;
+    background: rgba(17, 24, 39, 0.88);
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.5);
+    cursor: ew-resize;
+    pointer-events: auto;
+    touch-action: none;
+}
+
+.map-lens-resize::before {
+    content: '';
+    position: absolute;
+    left: 3px;
+    right: 3px;
+    top: 9px;
+    bottom: 9px;
+    border-left: 1px solid rgba(255, 255, 255, 0.7);
+    border-right: 1px solid rgba(255, 255, 255, 0.7);
+}
+
+.map-lens-resize:hover,
+.map-lens-resize.is-dragging {
+    background: var(--console-raised);
+}
+
+.map-lens-inner {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    border: 1px dashed rgba(255, 255, 255, 0.55);
+    border-radius: 50%;
+    opacity: 0;
+    transition: opacity 0.15s;
+    pointer-events: none;
+}
+
+.map-lens:hover .map-lens-inner,
+.map-lens:has(.map-lens-focus.is-dragging) .map-lens-inner {
+    opacity: 1;
+}
+
+/* The focus grip: ribbed like a focusing ring, it slides along the frame */
+.map-lens-focus {
+    position: absolute;
+    width: 12px;
+    height: 32px;
+    border-radius: 6px;
+    background:
+        repeating-linear-gradient(to bottom, rgba(255, 255, 255, 0.65) 0 1px, transparent 1px 4px) center / 6px 20px no-repeat,
+        rgba(17, 24, 39, 0.88);
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.5);
+    cursor: ns-resize;
+    pointer-events: auto;
+    touch-action: none;
+}
+
+.map-lens-focus:hover,
+.map-lens-focus.is-dragging {
+    background-color: var(--console-raised);
+}
+
 .map-lens-zoom {
     position: absolute;
     left: 50%;
     bottom: -14px;
     transform: translateX(-50%);
-    display: flex;
-    align-items: center;
+    min-width: 40px;
+    padding: 4px 8px;
     background: rgba(17, 24, 39, 0.88);
     color: var(--console-ink);
     pointer-events: auto;
     font-size: 11px;
     font-variant-numeric: tabular-nums;
-}
-
-.map-lens-level {
-    min-width: 28px;
     text-align: center;
+    cursor: ew-resize;
+    user-select: none;
+    touch-action: none;
 }
 
-.map-lens .map-lens-zoom-btn {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 24px;
-    height: 24px;
-    padding: 0;
-    border: 0;
-    border-radius: 0;
-    background: transparent;
-    color: var(--console-ink);
-    font-size: 12px;
-    box-shadow: none;
-    transform: none;
-}
-
-.map-lens .map-lens-zoom-btn:hover {
+.map-lens-zoom:hover,
+.map-lens-zoom.is-dragging {
     background: var(--console-raised);
-    color: var(--console-ink);
 }
 
 @media (max-width: 480px) {

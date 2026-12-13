@@ -4733,6 +4733,18 @@ sl-menu {
     cursor: pointer;
 }
 
+/* The location dot is a button (js/location-dot-click.js); `scale` leaves
+   the marker's positioning transform alone */
+.mapboxgl-user-location-dot,
+.maplibregl-user-location-dot {
+    transition: scale 0.12s;
+}
+
+.mapboxgl-user-location-dot:hover,
+.maplibregl-user-location-dot:hover {
+    scale: 1.25;
+}
+
 @keyframes pulse {
     0% {
         transform: scale(1);

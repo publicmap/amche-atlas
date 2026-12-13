@@ -4,6 +4,7 @@
  * The GPS half of the orientation button (js/map-orientation-control.js):
  * wraps mapboxgl.GeolocateControl and keeps it as an engine only - the watch,
  * the location dot, the accuracy circle - with its own button never mounted.
+ * The dot is clickable (js/location-dot-click.js).
  *
  * GL JS exposes no getter for the watch state, but _setWatchState keeps that
  * button's class list in exact sync with it, so the classes are read back here
@@ -15,6 +16,7 @@
 import { trackEvent } from './analytics.js';
 import { MapContextMessagesControl } from './map-context-messages-control.js';
 import { showGeolocationErrorDialog, geolocationErrorMessage } from './geolocation-error-dialog.js';
+import { installLocationDotClick } from './location-dot-click.js';
 
 const STATUS_MESSAGE_ID = 'geolocation-status';
 
@@ -87,6 +89,7 @@ export class GeolocationWatch {
     onAdd(map) {
         this._map = map;
         this._element = this._control.onAdd(map);
+        this._removeDotClick = installLocationDotClick(map);
         this._control.on('geolocate', this._onGeolocate);
         this._control.on('error', this._onError);
         this._whenButtonReady(() => {
@@ -97,6 +100,7 @@ export class GeolocationWatch {
 
     onRemove() {
         this._observer?.disconnect();
+        this._removeDotClick?.();
         this._cancelAutoActivate();
         $(document).off('url_updated', this._handleUrlUpdate);
         this._control.onRemove();
