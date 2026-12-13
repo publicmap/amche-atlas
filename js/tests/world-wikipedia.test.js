@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { dataFunctions } from '../../config/world.js';
+import { dataFunctions, handlers } from '../../config/world.js';
 
 const URL_BASE = 'https://en.wikipedia.org/w/api.php';
 
@@ -105,5 +105,48 @@ describe('world wikipedia dataFunction', () => {
         })));
         await expect(dataFunctions.wikipedia({ url: URL_BASE, bbox: [73, 14, 75, 16], zoom: 6 }))
             .rejects.toThrow('geo distance could not be parsed');
+    });
+});
+
+describe('world wikipediaSummary handler', () => {
+    afterEach(() => vi.unstubAllGlobals());
+
+    const stubWikipedia = (categories) => vi.stubGlobal('fetch', vi.fn(async (url) => ({
+        ok: true,
+        json: async () => url.includes('rest_v1')
+            ? { extract: 'A fort <b>in</b> Goa.', thumbnail: { source: 'https://upload.wikimedia.org/x.jpg' } }
+            : { parse: { categories } }
+    })));
+
+    it('shows the first visible category as a subtitle with the rest behind an ellipsis', async () => {
+        stubWikipedia([
+            { category: 'Coordinates_on_Wikidata', hidden: true },
+            { category: 'Forts_in_Goa' },
+            { category: 'Portuguese_forts_in_India' },
+            { category: 'Colonial_Goa' }
+        ]);
+        const html = await handlers.wikipediaSummary({ feature: { properties: { title: 'Fort Aguada' } } });
+        const summary = html.match(/<summary[^>]*>([\s\S]*?)<\/summary>/)[1];
+        expect(summary).toContain('Forts in Goa');
+        expect(summary).toContain('…');
+        expect(summary).not.toContain('Portuguese forts');
+        expect(html).toContain('Category%3APortuguese_forts_in_India');
+        expect(html).toContain('Colonial Goa');
+        expect(html).not.toContain('Coordinates on Wikidata');
+        expect(html).toContain('A fort &#60;b&#62;in&#60;/b&#62; Goa.');
+    });
+
+    it('shows a single category without the ellipsis and still renders when categories fail', async () => {
+        stubWikipedia([{ category: 'Forts_in_Goa' }]);
+        const single = await handlers.wikipediaSummary({ feature: { properties: { title: 'Fort Aguada' } } });
+        expect(single).toContain('Forts in Goa');
+        expect(single).not.toContain('<details');
+
+        vi.stubGlobal('fetch', vi.fn(async (url) => url.includes('rest_v1')
+            ? { ok: true, json: async () => ({ extract: 'Summary only' }) }
+            : Promise.reject(new Error('network'))));
+        const noCategories = await handlers.wikipediaSummary({ feature: { properties: { title: 'Fort Aguada' } } });
+        expect(noCategories).toContain('Summary only');
+        expect(noCategories).toContain('Read on Wikipedia');
     });
 });

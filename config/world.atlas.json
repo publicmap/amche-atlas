@@ -65,16 +65,22 @@
       "attribution": "<a href='https://www.wikipedia.org'>Wikipedia</a>",
       "style": {
         "circle-radius": [
-          "case",
-          ["boolean", ["feature-state", "selected"], false],
-          8,
-          ["boolean", ["feature-state", "hover"], false],
-          7,
-          5
+          "interpolate", ["linear"], ["zoom"],
+          2, ["case", ["boolean", ["feature-state", "selected"], false], 7, ["boolean", ["feature-state", "hover"], false], 6, 0],
+          11, ["case", ["boolean", ["feature-state", "selected"], false], 11, ["boolean", ["feature-state", "hover"], false], 10, 0],
+          16, ["case", ["boolean", ["feature-state", "selected"], false], 14, ["boolean", ["feature-state", "hover"], false], 13, 0]
         ],
-        "circle-color": "#3366cc",
-        "circle-stroke-width": 1,
-        "circle-stroke-color": "#ffffff"
+        "circle-color": "#ffffff",
+        "circle-stroke-width": ["case", ["boolean", ["feature-state", "selected"], false], 2, ["boolean", ["feature-state", "hover"], false], 2, 0],
+        "circle-stroke-color": "#3366cc",
+        "icon-image": "assets/img/wikipedia-globe.png",
+        "icon-size": ["interpolate", ["linear"], ["zoom"], 2, 0.18, 11, 0.26, 16, 0.34],
+        "text-optional": true,
+        "text-field": ["to-string", ["get", "title"]],
+        "text-size": ["interpolate", ["linear"], ["zoom"], 2, 9, 8, 10, 12, 12, 16, 14],
+        "text-offset": [0, -1],
+        "text-max-width": 10,
+        "symbol-sort-key": ["get", "rank"]
       },
       "inspect": {
         "title": "Wikipedia",

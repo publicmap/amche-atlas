@@ -88,7 +88,7 @@ async function searchCell({ url, cell, signal, band }) {
         }
         throw error;
     }
-    return Object.values(data.query?.pages || {}).flatMap(({ pageid, title, coordinates }) => {
+    return Object.values(data.query?.pages || {}).flatMap(({ pageid, title, coordinates, index }) => {
         const coordinate = coordinates?.[0];
         if (!coordinate) return [];
         const wrappedLon = w + ((coordinate.lon - w) % 360 + 360) % 360;
@@ -96,7 +96,7 @@ async function searchCell({ url, cell, signal, band }) {
         return [{
             type: 'Feature', id: pageid,
             geometry: { type: 'Point', coordinates: [coordinate.lon, coordinate.lat] },
-            properties: { title }
+            properties: { title, rank: index ?? MAX_SEARCH_LIMIT }
         }];
     });
 }
@@ -112,24 +112,66 @@ export const handlers = {
      */
     wikipediaSummary: async ({ feature }) => {
         const title = feature.properties.title;
-        const pageUrl = `https://en.wikipedia.org/wiki/${encodeURIComponent(title.replace(/ /g, '_'))}`;
+        const pageUrl = wikipediaUrl(title);
         const link = `<a href="${pageUrl}" target="_blank" rel="noopener" style="color:#60a5fa;">Read on Wikipedia</a>`;
 
-        const response = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title)}`);
-        if (!response.ok) return link;
+        const [page, categories] = await Promise.all([
+            fetchJson(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title)}`),
+            fetchCategories(title)
+        ]);
+        if (!page && !categories.length) return link;
 
-        const page = await response.json();
-        const thumbnail = page.thumbnail?.source
+        const thumbnail = page?.thumbnail?.source
             ? `<img src="${escapeHtml(page.thumbnail.source)}" alt="" style="float:right;max-width:80px;margin:0 0 6px 8px;border-radius:4px;">`
             : '';
 
         return `
             <div style="overflow:hidden;color:#e5e7eb;">
                 ${thumbnail}
-                <p style="margin:0 0 6px;">${escapeHtml(page.extract || '')}</p>
+                ${renderCategories(categories)}
+                <p style="margin:0 0 6px;">${escapeHtml(page?.extract || '')}</p>
                 ${link}
             </div>
         `;
     },
 
 };
+
+function wikipediaUrl(title) {
+    return `https://en.wikipedia.org/wiki/${encodeURIComponent(title.replace(/ /g, '_'))}`;
+}
+
+async function fetchJson(url) {
+    try {
+        const response = await fetch(url);
+        return response.ok ? await response.json() : null;
+    } catch {
+        return null;
+    }
+}
+
+async function fetchCategories(title) {
+    const params = new URLSearchParams({
+        action: 'parse', page: title, prop: 'categories', redirects: 1,
+        format: 'json', formatversion: 2, origin: '*'
+    });
+    const data = await fetchJson(`https://en.wikipedia.org/w/api.php?${params}`);
+    return (data?.parse?.categories || [])
+        .filter((category) => !category.hidden)
+        .map((category) => category.category.replace(/_/g, ' '));
+}
+
+function renderCategories(categories) {
+    if (!categories.length) return '';
+    const categoryLink = (name) => `<a href="${wikipediaUrl(`Category:${name}`)}" target="_blank" rel="noopener" style="color:#9ca3af;">${escapeHtml(name)}</a>`;
+    const subtitle = `<span style="font-style:italic;">${categoryLink(categories[0])}</span>`;
+    if (categories.length === 1) return `<div style="margin:0 0 6px;font-size:0.85em;">${subtitle}</div>`;
+    return `
+        <details style="margin:0 0 6px;font-size:0.85em;">
+            <summary style="list-style:none;cursor:pointer;">${subtitle} <span title="Show all ${categories.length} categories" style="color:#60a5fa;">…</span></summary>
+            <ul style="margin:4px 0 0;padding-left:16px;list-style:disc;">
+                ${categories.slice(1).map((name) => `<li>${categoryLink(name)}</li>`).join('')}
+            </ul>
+        </details>
+    `;
+}
