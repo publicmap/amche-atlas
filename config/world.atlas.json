@@ -31,6 +31,31 @@
       "viewport": true,
       "minzoom": 0,
       "viewportZoomLevels": [0, 5, 8, 11],
+      "search": [
+        {
+          "minzoom": 0,
+          "grid": 2,
+          "limit": 125,
+          "templates": ["Infobox country", "Infobox settlement"]
+        },
+        {
+          "minzoom": 5,
+          "grid": 2,
+          "limit": 250,
+          "templates": ["Infobox settlement", "Infobox mountain", "Infobox protected area", "Infobox river", "Infobox islands", "Infobox body of water"]
+        },
+        {
+          "minzoom": 8,
+          "grid": 2,
+          "limit": 350,
+          "templates": ["Infobox settlement", "Infobox mountain", "Infobox protected area", "Infobox river", "Infobox islands", "Infobox body of water", "Infobox historic site", "Infobox religious building", "Infobox Hindu temple", "Infobox museum", "Infobox airport", "Infobox building", "Infobox university", "Infobox stadium"]
+        },
+        {
+          "minzoom": 11,
+          "grid": 1,
+          "limit": 500
+        }
+      ],
       "viewportSampling": {
         "spacing": 60,
         "maxFeatures": 500,

@@ -746,7 +746,7 @@ export const dataFunctions = {
 
 **Function signature:** `async ({ url, config, layerId }) => geoJsonOrGeometryLikeObject`. The return value is passed through the same normalizer used by `geojson`/`data` (`FeatureCollection`, a single `Feature`, or a bare geometry are all accepted).
 
-**Viewport layers:** with `viewport: true` the function also receives `bbox` (`[west, south, east, north]`), `zoom`, and an `AbortSignal` as `signal`, which is aborted when a superseding fetch starts or the layer is stopped. Give every feature a stable `id` so results from overlapping views merge instead of duplicating. Throw to skip caching a failed area; set `error.isRateLimit = true` and `error.retryAfterMs` to back off. See `wikipedia` in `config/world.js`, which uses capped regional search samples below zoom 11 and detailed geosearch tiles above it. The samples indicate article locations, not complete coverage or article counts:
+**Viewport layers:** with `viewport: true` the function also receives `bbox` (`[west, south, east, north]`), `zoom`, and an `AbortSignal` as `signal`, which is aborted when a superseding fetch starts or the layer is stopped. Give every feature a stable `id` so results from overlapping views merge instead of duplicating. Throw to skip caching a failed area; set `error.isRateLimit = true` and `error.retryAfterMs` to back off. See `wikipedia` in `config/world.js`. It reads a layer-specific `search` array of zoom bands: the band with the highest `minzoom` not above the current zoom applies. Each band splits the bbox into a `grid` x `grid` set of regions and runs one Wikipedia search per region (two at a time), ranked by relevance, returning at most `limit` articles (API maximum 500). `templates` optionally restricts results to articles that use one of the listed infoboxes (e.g. `Infobox settlement`, `Infobox mountain`); leave it out for no filter. Results show notable articles, not complete coverage or article counts. Keep `viewportZoomLevels` aligned with the band `minzoom` values so each band is cached separately:
 
 ```json
 {
@@ -755,7 +755,12 @@ export const dataFunctions = {
   "url": "https://en.wikipedia.org/w/api.php",
   "viewport": true,
   "minzoom": 0,
-  "viewportZoomLevels": [0, 5, 8, 11],
+  "viewportZoomLevels": [0, 5, 11],
+  "search": [
+    { "minzoom": 0, "grid": 2, "limit": 125, "templates": ["Infobox country", "Infobox settlement"] },
+    { "minzoom": 5, "grid": 2, "limit": 250, "templates": ["Infobox settlement", "Infobox mountain", "Infobox protected area"] },
+    { "minzoom": 11, "grid": 1, "limit": 500 }
+  ],
   "bboxBuffer": 1.2
 }
 ```

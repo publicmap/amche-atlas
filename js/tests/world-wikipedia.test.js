@@ -3,74 +3,26 @@ import { dataFunctions } from '../../config/world.js';
 
 const URL_BASE = 'https://en.wikipedia.org/w/api.php';
 
-const geosearchResponse = (articles) => ({
-    ok: true,
-    status: 200,
-    json: async () => ({ query: { geosearch: articles } })
-});
-
 describe('world wikipedia dataFunction', () => {
     afterEach(() => vi.unstubAllGlobals());
 
-    it('splits the viewport into tiles the geosearch API accepts and dedupes articles', async () => {
-        const requested = [];
-        vi.stubGlobal('fetch', vi.fn(async (url) => {
-            requested.push(new URL(url).searchParams.get('gsbbox'));
-            return geosearchResponse([
-                { pageid: 1, title: 'Panaji', lat: 15.49, lon: 73.82 },
-                { pageid: 2, title: 'Old Goa', lat: 15.50, lon: 73.91 }
-            ]);
-        }));
+    const searchResponse = (pages = {}) => ({ ok: true, json: async () => ({ query: { pages } }) });
 
-        const bbox = [73.7, 15.4, 74.0, 15.6];
-        const result = await dataFunctions.wikipedia({ url: URL_BASE, bbox });
+    const config = {
+        search: [
+            { minzoom: 0, grid: 2, limit: 125, templates: ['Infobox country', 'Infobox settlement'] },
+            { minzoom: 5, grid: 2, limit: 250, templates: ['Infobox settlement', 'Infobox mountain'] },
+            { minzoom: 8, grid: 2, limit: 350 },
+            { minzoom: 11, grid: 1, limit: 500 }
+        ]
+    };
 
-        expect(requested).toHaveLength(4);
-        for (const tile of requested) {
-            const [north, west, south, east] = tile.split('|').map(Number);
-            expect(north - south).toBeLessThanOrEqual(0.15 + 1e-9);
-            expect(east - west).toBeLessThanOrEqual(0.15 + 1e-9);
-            expect(west).toBeGreaterThanOrEqual(bbox[0]);
-            expect(east).toBeLessThanOrEqual(bbox[2]);
-        }
-
-        expect(result.features.map((f) => f.id)).toEqual([1, 2]);
-        expect(result.features[0]).toMatchObject({
-            geometry: { type: 'Point', coordinates: [73.82, 15.49] },
-            properties: { title: 'Panaji' }
-        });
-    });
-
-    it('splits a tile that hits the 500 result cap into quarters', async () => {
-        const requested = [];
-        vi.stubGlobal('fetch', vi.fn(async (url) => {
-            const gsbbox = new URL(url).searchParams.get('gsbbox');
-            requested.push(gsbbox);
-            const full = Array.from({ length: 500 }, (_, i) => ({ pageid: i, title: `A${i}`, lat: 48.85, lon: 2.35 }));
-            const quarter = [{ pageid: 1000 + requested.length, title: gsbbox, lat: 48.85, lon: 2.35 }];
-            return geosearchResponse(requested.length === 1 ? full : quarter);
-        }));
-
-        const result = await dataFunctions.wikipedia({ url: URL_BASE, bbox: [2.3, 48.8, 2.4, 48.9] });
-
-        expect(requested).toHaveLength(5);
-        // The quarters replace the capped parent result rather than adding to it.
-        expect(result.features).toHaveLength(4);
-    });
-
-    it('rejects the whole view on a rate limit so the area is not cached as loaded', async () => {
-        vi.stubGlobal('fetch', vi.fn(async () => ({ ok: false, status: 429, json: async () => ({}) })));
-
-        await expect(dataFunctions.wikipedia({ url: URL_BASE, bbox: [73.7, 15.4, 73.8, 15.5] }))
-            .rejects.toMatchObject({ isRateLimit: true, retryAfterMs: 10000 });
-    });
-
-    it.each([[2, 4, 125], [6, 4, 250], [9, 4, 350]])(
-        'uses a bounded overview at zoom %s',
+    it.each([[2, 4, 125], [6, 4, 250], [9, 4, 350], [11, 1, 500], [15, 1, 500]])(
+        'uses the search band for zoom %s with a bounded number of requests',
         async (zoom, requests, limit) => {
-            const fetchMock = vi.fn(async () => ({ ok: true, json: async () => ({}) }));
+            const fetchMock = vi.fn(async () => searchResponse());
             vi.stubGlobal('fetch', fetchMock);
-            const result = await dataFunctions.wikipedia({ url: URL_BASE, bbox: [-180, -85, 180, 85], zoom });
+            const result = await dataFunctions.wikipedia({ url: URL_BASE, bbox: [-180, -85, 180, 85], zoom, config });
             expect(fetchMock).toHaveBeenCalledTimes(requests);
             for (const [url] of fetchMock.mock.calls) {
                 const params = new URL(url).searchParams;
@@ -84,13 +36,44 @@ describe('world wikipedia dataFunction', () => {
         }
     );
 
+    it('filters each band by its infobox templates', async () => {
+        const searches = [];
+        vi.stubGlobal('fetch', vi.fn(async (url) => {
+            searches.push(new URL(url).searchParams.get('gsrsearch'));
+            return searchResponse();
+        }));
+        await dataFunctions.wikipedia({ url: URL_BASE, bbox: [73, 14, 75, 16], zoom: 6, config });
+        await dataFunctions.wikipedia({ url: URL_BASE, bbox: [73, 14, 74, 15], zoom: 12, config });
+        expect(searches.slice(0, 4).every(q => q.endsWith(' hastemplate:"Infobox settlement|Infobox mountain"'))).toBe(true);
+        expect(searches[4]).not.toContain('hastemplate');
+    });
+
+    it('caps the result limit at the API maximum and defaults to one unfiltered search', async () => {
+        const fetchMock = vi.fn(async () => searchResponse());
+        vi.stubGlobal('fetch', fetchMock);
+        await dataFunctions.wikipedia({ url: URL_BASE, bbox: [73, 14, 74, 15], zoom: 9, config: { search: [{ limit: 5000 }] } });
+        await dataFunctions.wikipedia({ url: URL_BASE, bbox: [73, 14, 74, 15], zoom: 9 });
+        expect(fetchMock).toHaveBeenCalledTimes(2);
+        for (const [url] of fetchMock.mock.calls) {
+            const params = new URL(url).searchParams;
+            expect(params.get('gsrlimit')).toBe('500');
+            expect(params.get('gsrsearch')).not.toContain('hastemplate');
+        }
+    });
+
+    it('rejects the whole view on a rate limit so the area is not cached as loaded', async () => {
+        vi.stubGlobal('fetch', vi.fn(async () => ({ ok: false, status: 429, json: async () => ({}) })));
+        await expect(dataFunctions.wikipedia({ url: URL_BASE, bbox: [73.7, 15.4, 73.8, 15.5], zoom: 12 }))
+            .rejects.toMatchObject({ isRateLimit: true, retryAfterMs: 10000 });
+    });
+
     it('keeps overview dots at real article coordinates inside their sampled cell', async () => {
         let pageid = 0;
         const controller = new AbortController();
         vi.stubGlobal('fetch', vi.fn(async (url, { signal }) => {
             expect(signal).toBe(controller.signal);
             const query = new URL(url).searchParams.get('gsrsearch');
-            const [, lat, lon] = query.split(',').map(Number);
+            const [, lat, lon] = query.split(',').map(parseFloat);
             const id = ++pageid;
             return {
                 ok: true,
@@ -102,7 +85,7 @@ describe('world wikipedia dataFunction', () => {
             };
         }));
         const result = await dataFunctions.wikipedia({
-            url: URL_BASE, bbox: [73, 14, 75, 16], zoom: 6, signal: controller.signal
+            url: URL_BASE, bbox: [73, 14, 75, 16], zoom: 6, signal: controller.signal, config
         });
         expect(result.features).toHaveLength(4);
         expect(result.features.every(f => f.geometry.coordinates[0] >= 73
