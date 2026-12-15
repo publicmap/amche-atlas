@@ -20,6 +20,86 @@
   },
   "layers": [
     {
+      "tags": [
+        "wikipedia"
+      ],
+      "title": "Wikipedia Articles",
+      "description": "Geotagged English <a href='https://en.wikipedia.org'>Wikipedia</a> articles in the current map view. A sampled overview appears when zoomed out; zoom in to discover more articles.",
+      "type": "js",
+      "id": "wikipedia",
+      "url": "https://en.wikipedia.org/w/api.php",
+      "viewport": true,
+      "minzoom": 0,
+      "viewportZoomLevels": [0, 5, 8, 11, 13, 15],
+      "search": [
+        {
+          "minzoom": 0,
+          "grid": 2,
+          "limit": 125,
+          "templates": ["Infobox country", "Infobox settlement"]
+        },
+        {
+          "minzoom": 5,
+          "grid": 2,
+          "limit": 250,
+          "templates": ["Infobox settlement", "Infobox mountain", "Infobox protected area", "Infobox river", "Infobox islands", "Infobox body of water", "Infobox airport"]
+        },
+        {
+          "minzoom": 8,
+          "grid": 2,
+          "limit": 350,
+          "templates": ["Infobox settlement", "Infobox mountain", "Infobox protected area", "Infobox river", "Infobox islands", "Infobox body of water", "Infobox historic site", "Infobox religious building", "Infobox Hindu temple", "Infobox museum", "Infobox airport", "Infobox building", "Infobox university", "Infobox stadium"]
+        },
+        {
+          "minzoom": 11,
+          "grid": 1,
+          "limit": 500
+        },
+        {
+          "minzoom": 13,
+          "grid": 1,
+          "limit": 500
+        },
+        {
+          "minzoom": 15,
+          "grid": 1,
+          "limit": 500
+        }
+      ],
+      "viewportSampling": {
+        "spacing": 60,
+        "maxFeatures": 500,
+        "maxzoom": 11,
+        "priority": "rank"
+      },
+      "bboxBuffer": 1.2,
+      "attribution": "<a href='https://www.wikipedia.org'>Wikipedia</a>",
+      "style": {
+        "circle-radius": [
+          "interpolate", ["linear"], ["zoom"],
+          2, ["case", ["boolean", ["feature-state", "selected"], false], 7, ["boolean", ["feature-state", "hover"], false], 6, 0],
+          11, ["case", ["boolean", ["feature-state", "selected"], false], 11, ["boolean", ["feature-state", "hover"], false], 10, 0],
+          16, ["case", ["boolean", ["feature-state", "selected"], false], 14, ["boolean", ["feature-state", "hover"], false], 13, 0]
+        ],
+        "circle-color": "#ffffff",
+        "circle-stroke-width": ["case", ["boolean", ["feature-state", "selected"], false], 2, ["boolean", ["feature-state", "hover"], false], 2, 0],
+        "circle-stroke-color": "#3366cc",
+        "icon-image": "assets/img/wikipedia-globe.png",
+        "icon-size": ["interpolate", ["linear"], ["zoom"], 2, 0.18, 11, 0.26, 16, 0.34],
+        "text-optional": true,
+        "text-field": ["to-string", ["get", "title"]],
+        "text-size": ["interpolate", ["linear"], ["zoom"], 2, 9, 8, 10, 12, 12, 16, 14],
+        "text-offset": [0, -1],
+        "text-max-width": 10,
+        "symbol-sort-key": ["get", "rank"]
+      },
+      "inspect": {
+        "title": "Wikipedia",
+        "label": "title",
+        "onClick": "wikipediaSummary"
+      }
+    },
+    {
       "title": "iNaturalist Observations",
       "type": "tms",
       "id": "inaturalist",
