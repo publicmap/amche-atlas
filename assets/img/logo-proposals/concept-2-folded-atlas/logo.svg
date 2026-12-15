@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-labelledby="title desc">
+  <title id="title">Amche Atlas — Folded Atlas Concept</title>
+  <desc id="desc">A three-panel folded community map sheet in laterite terracotta, warm cream, and coastal teal with a clean central waypoint pin, sized within the 30% corner-radius safe zone.</desc>
+
+  <!-- Left map panel (Laterite Terracotta) -->
+  <path
+    d="M80 166a16 16 0 0 1 11.6-15.4L196 122v274l-96.4 27.5A16 16 0 0 1 80 408.1Z"
+    fill="#C8432B"
+  />
+  <!-- Subtle contour accents on left panel -->
+  <path
+    d="M100 258c26-14 54-6 78-24"
+    fill="none"
+    stroke="#F7F1E3"
+    stroke-width="14"
+    stroke-linecap="round"
+    opacity="0.4"
+  />
+  <path
+    d="M100 336c28-14 54-20 78-14"
+    fill="none"
+    stroke="#F7F1E3"
+    stroke-width="14"
+    stroke-linecap="round"
+    opacity="0.28"
+  />
+
+  <!-- Center map panel (Warm Sand Cream) -->
+  <polygon points="196,122 316,154 316,428 196,396" fill="#F7F1E3" />
+  <!-- Subtle map route accent on center panel -->
+  <path
+    d="M212 346c28 6 56 20 88 26"
+    fill="none"
+    stroke="#0E6E78"
+    stroke-width="14"
+    stroke-linecap="round"
+    opacity="0.3"
+  />
+
+  <!-- Right map panel (Coastal Teal) -->
+  <path
+    d="M316 154l100.4-28.7A16 16 0 0 1 436 140.7v242.4a16 16 0 0 1-11.6 15.4L316 428Z"
+    fill="#0E6E78"
+  />
+  <!-- Subtle topographic accents on right panel -->
+  <path
+    d="M334 274c28-12 56-4 82-24"
+    fill="none"
+    stroke="#F7F1E3"
+    stroke-width="14"
+    stroke-linecap="round"
+    opacity="0.4"
+  />
+  <path
+    d="M334 350c30-12 56-16 82-10"
+    fill="none"
+    stroke="#F7F1E3"
+    stroke-width="14"
+    stroke-linecap="round"
+    opacity="0.26"
+  />
+
+  <!-- Clean central waypoint pin (Deep Konkan Teal with warm cream halo & laterite core) -->
+  <path
+    d="M256 84c-48.6 0-88 39.4-88 88 0 56.2 63.4 115.6 81.2 131.6a10.2 10.2 0 0 0 13.6 0C280.6 287.6 344 228.2 344 172c0-48.6-39.4-88-88-88z"
+    fill="#F7F1E3"
+  />
+  <path
+    d="M256 98c-40.9 0-74 33.1-74 74 0 47.2 53.3 97.2 68.3 110.7a8.6 8.6 0 0 0 11.4 0C276.7 269.2 330 219.2 330 172c0-40.9-33.1-74-74-74z"
+    fill="#0A4F57"
+  />
+  <circle cx="256" cy="172" r="28" fill="#F7F1E3" />
+</svg>
