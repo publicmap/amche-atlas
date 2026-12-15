@@ -163,4 +163,37 @@ describe('viewport zoom-band caching', () => {
         expect(fetchFeatures).toHaveBeenCalledTimes(2);
         loader.destroy();
     });
+
+    it('refetches on idle when the view settles outside the fetched area without a moveend', async () => {
+        const { loader, setBbox } = createLoader({ viewportZoomLevels: [0, 11] });
+        await loader._maybeFetch();
+        loader._scheduleFetch = vi.fn();
+
+        loader._handleIdle();
+        expect(loader._scheduleFetch).not.toHaveBeenCalled();
+
+        setBbox([73.5, 14, 75.5, 16]);
+        loader._handleIdle();
+        expect(loader._scheduleFetch).toHaveBeenCalledTimes(1);
+    });
+
+    it('does not schedule idle refetches while a fetch is pending', () => {
+        const { loader, setBbox } = createLoader({ viewportZoomLevels: [0, 11] });
+        loader._scheduleFetch = vi.fn();
+        setBbox([80, 14, 82, 16]);
+        loader._inflight = true;
+        loader._handleIdle();
+        expect(loader._scheduleFetch).not.toHaveBeenCalled();
+    });
+
+    it('clamps views that cross the antimeridian so the cache can contain them', async () => {
+        const { loader, fetchFeatures, setBbox } = createLoader({ viewportZoomLevels: [0, 11] });
+        loader._scheduleFetch = vi.fn();
+        setBbox([170, -20, 200, -10]);
+        await loader._maybeFetch();
+        await loader._maybeFetch();
+        expect(fetchFeatures).toHaveBeenCalledTimes(1);
+        expect(fetchFeatures.mock.calls[0][0]).toEqual([170, -20, 180, -10]);
+        expect(loader._scheduleFetch).not.toHaveBeenCalled();
+    });
 });

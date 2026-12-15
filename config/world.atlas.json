@@ -30,7 +30,7 @@
       "url": "https://en.wikipedia.org/w/api.php",
       "viewport": true,
       "minzoom": 0,
-      "viewportZoomLevels": [0, 5, 8, 11],
+      "viewportZoomLevels": [0, 5, 8, 11, 13, 15],
       "search": [
         {
           "minzoom": 0,
@@ -42,7 +42,7 @@
           "minzoom": 5,
           "grid": 2,
           "limit": 250,
-          "templates": ["Infobox settlement", "Infobox mountain", "Infobox protected area", "Infobox river", "Infobox islands", "Infobox body of water"]
+          "templates": ["Infobox settlement", "Infobox mountain", "Infobox protected area", "Infobox river", "Infobox islands", "Infobox body of water", "Infobox airport"]
         },
         {
           "minzoom": 8,
@@ -54,12 +54,23 @@
           "minzoom": 11,
           "grid": 1,
           "limit": 500
+        },
+        {
+          "minzoom": 13,
+          "grid": 1,
+          "limit": 500
+        },
+        {
+          "minzoom": 15,
+          "grid": 1,
+          "limit": 500
         }
       ],
       "viewportSampling": {
         "spacing": 60,
         "maxFeatures": 500,
-        "maxzoom": 11
+        "maxzoom": 11,
+        "priority": "rank"
       },
       "bboxBuffer": 1.2,
       "attribution": "<a href='https://www.wikipedia.org'>Wikipedia</a>",

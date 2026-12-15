@@ -45,12 +45,14 @@ export class OverpassLoader {
         this._rateLimitedUntil = 0;
 
         this._handleMoveEnd = this._handleMoveEnd.bind(this);
+        this._handleIdle = this._handleIdle.bind(this);
     }
 
     start() {
         if (this._enabled) return;
         this._enabled = true;
         this._map.on('moveend', this._handleMoveEnd);
+        this._map.on('idle', this._handleIdle);
         this._scheduleFetch(0);
     }
 
@@ -58,6 +60,7 @@ export class OverpassLoader {
         if (!this._enabled) return;
         this._enabled = false;
         this._map.off('moveend', this._handleMoveEnd);
+        this._map.off('idle', this._handleIdle);
         if (this._debounceTimer) {
             clearTimeout(this._debounceTimer);
             this._debounceTimer = null;
@@ -80,6 +83,13 @@ export class OverpassLoader {
     _handleMoveEnd() {
         if (!this._enabled) return;
         this._scheduleFetch(this._debounceMs);
+    }
+
+    _handleIdle() {
+        if (!this._enabled || this._inflight || this._debounceTimer) return;
+        if (Date.now() < this._rateLimitedUntil || this._map.getZoom() < this._minzoom) return;
+        const viewBbox = this._getViewportBbox();
+        if (!this._fetchedBboxes.some(b => containsBbox(b, viewBbox))) this._scheduleFetch(this._debounceMs);
     }
 
     _scheduleFetch(delay) {
@@ -184,7 +194,10 @@ export class OverpassLoader {
 
     _getViewportBbox() {
         const b = this._map.getBounds();
-        return [b.getWest(), b.getSouth(), b.getEast(), b.getNorth()];
+        return [
+            Math.max(-180, b.getWest()), Math.max(-90, b.getSouth()),
+            Math.min(180, b.getEast()), Math.min(90, b.getNorth())
+        ];
     }
 
     _buildQuery(bbox) {

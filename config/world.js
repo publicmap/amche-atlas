@@ -8,11 +8,13 @@
  * ============================================================================
  */
 
+import { renderWikipediaSummary } from './world-wikipedia.js';
+
+export { renderWikidataItem } from './world-wikipedia.js';
+
 const DEFAULT_SEARCH_BANDS = [{ minzoom: 0, grid: 1, limit: 500 }];
 const SEARCH_CONCURRENCY = 2;
 const MAX_SEARCH_LIMIT = 500;
-
-const escapeHtml = (text) => String(text).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
 export const dataFunctions = {
 
@@ -105,73 +107,12 @@ export const handlers = {
 
     /**
      * Wikipedia article summary
-     * Fetches the lead extract and thumbnail from the Wikipedia REST API.
+     * Renders the summary, categories and Wikidata button
+     * (see world-wikipedia.js).
      *
      * Used for: Wikipedia Articles layer (id: "wikipedia")
      * Properties needed: title
      */
-    wikipediaSummary: async ({ feature }) => {
-        const title = feature.properties.title;
-        const pageUrl = wikipediaUrl(title);
-        const link = `<a href="${pageUrl}" target="_blank" rel="noopener" style="color:#60a5fa;">Read on Wikipedia</a>`;
-
-        const [page, categories] = await Promise.all([
-            fetchJson(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title)}`),
-            fetchCategories(title)
-        ]);
-        if (!page && !categories.length) return link;
-
-        const thumbnail = page?.thumbnail?.source
-            ? `<img src="${escapeHtml(page.thumbnail.source)}" alt="" style="float:right;max-width:80px;margin:0 0 6px 8px;border-radius:4px;">`
-            : '';
-
-        return `
-            <div style="overflow:hidden;color:#e5e7eb;">
-                ${thumbnail}
-                ${renderCategories(categories)}
-                <p style="margin:0 0 6px;">${escapeHtml(page?.extract || '')}</p>
-                ${link}
-            </div>
-        `;
-    },
+    wikipediaSummary: ({ feature }) => renderWikipediaSummary(feature.properties.title),
 
 };
-
-function wikipediaUrl(title) {
-    return `https://en.wikipedia.org/wiki/${encodeURIComponent(title.replace(/ /g, '_'))}`;
-}
-
-async function fetchJson(url) {
-    try {
-        const response = await fetch(url);
-        return response.ok ? await response.json() : null;
-    } catch {
-        return null;
-    }
-}
-
-async function fetchCategories(title) {
-    const params = new URLSearchParams({
-        action: 'parse', page: title, prop: 'categories', redirects: 1,
-        format: 'json', formatversion: 2, origin: '*'
-    });
-    const data = await fetchJson(`https://en.wikipedia.org/w/api.php?${params}`);
-    return (data?.parse?.categories || [])
-        .filter((category) => !category.hidden)
-        .map((category) => category.category.replace(/_/g, ' '));
-}
-
-function renderCategories(categories) {
-    if (!categories.length) return '';
-    const categoryLink = (name) => `<a href="${wikipediaUrl(`Category:${name}`)}" target="_blank" rel="noopener" style="color:#9ca3af;">${escapeHtml(name)}</a>`;
-    const subtitle = `<span style="font-style:italic;">${categoryLink(categories[0])}</span>`;
-    if (categories.length === 1) return `<div style="margin:0 0 6px;font-size:0.85em;">${subtitle}</div>`;
-    return `
-        <details style="margin:0 0 6px;font-size:0.85em;">
-            <summary style="list-style:none;cursor:pointer;">${subtitle} <span title="Show all ${categories.length} categories" style="color:#60a5fa;">…</span></summary>
-            <ul style="margin:4px 0 0;padding-left:16px;list-style:disc;">
-                ${categories.slice(1).map((name) => `<li>${categoryLink(name)}</li>`).join('')}
-            </ul>
-        </details>
-    `;
-}

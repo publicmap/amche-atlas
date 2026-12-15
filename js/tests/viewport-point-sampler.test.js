@@ -26,6 +26,21 @@ describe('screen-space overview sampling', () => {
         expect(sampleViewportPoints([corner, center], map)).toEqual([center]);
     });
 
+    it('keeps the lowest priority value per cell over closer or previously shown points', () => {
+        const ranked = (id, x, y, rank) => ({ ...feature(id, x, y), properties: { rank } });
+        const obscure = ranked(1, 30, 30, 40);
+        const airport = ranked(2, 2, 2, 1);
+        const unranked = ranked(3, 31, 31, undefined);
+        expect(sampleViewportPoints([obscure, airport, unranked], map, { priority: 'rank', previousIds: new Set(['1']) }))
+            .toEqual([airport]);
+        expect(sampleViewportPoints([obscure, airport], map)).toEqual([obscure]);
+    });
+
+    it('fills the displayed-point cap in priority order', () => {
+        const features = [30, 90, 150].map((x, i) => ({ ...feature(i, x, 30), properties: { rank: 3 - i } }));
+        expect(sampleViewportPoints(features, map, { priority: 'rank', maxFeatures: 2 }).map(f => f.id)).toEqual([2, 1]);
+    });
+
     it('excludes offscreen and invalid points', () => {
         const visible = feature(1, 30, 30);
         const result = sampleViewportPoints([
