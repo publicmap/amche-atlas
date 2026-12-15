@@ -7,6 +7,9 @@
  * cache skips the network call when the current viewport is already inside a
  * previously-fetched (buffered) bbox.
  *
+ * Also drives `js` layers with `viewport: true`: pass `fetchFeatures(bbox,
+ * signal, zoom)` to replace the Overpass request with the layer's data function.
+ *
  * Endpoint failover: the main overpass-api.de instance often returns 504 under
  * load, so requests fall through to a CORS-enabled mirror and stick to
  * whichever endpoint answered last.
@@ -14,6 +17,7 @@
 
 import osmtogeojson from 'https://cdn.jsdelivr.net/npm/osmtogeojson@3.0.0-beta.5/+esm';
 import { OSMApi } from './osm-url-api.js';
+import { sampleViewportPoints } from './viewport-point-sampler.js';
 
 const DEFAULT_ENDPOINT = 'https://overpass-api.de/api/interpreter';
 
@@ -26,8 +30,9 @@ const FALLBACK_ENDPOINTS = [
 const FAILOVER_STATUSES = new Set([429, 500, 502, 503, 504]);
 
 export class OverpassLoader {
-    constructor({ map, groupId, config, onData, onError, onZoomGate }) {
+    constructor({ map, groupId, config, onData, onError, onZoomGate, fetchFeatures }) {
         this._map = map;
+        this._fetchFeatures = fetchFeatures;
         this._groupId = groupId;
         this._config = config;
         this._onData = onData;
@@ -44,6 +49,10 @@ export class OverpassLoader {
 
         this._fetchedBboxes = [];
         this._features = new Map();
+        this._zoomCaches = new Map();
+        this._zoomLevel = null;
+        this._publishedFeatures = [];
+        this._publishedZoom = null;
         this._abortController = null;
         this._debounceTimer = null;
         this._enabled = false;
@@ -52,12 +61,14 @@ export class OverpassLoader {
         this._belowMinZoom = false;
 
         this._handleMoveEnd = this._handleMoveEnd.bind(this);
+        this._handleIdle = this._handleIdle.bind(this);
     }
 
     start() {
         if (this._enabled) return;
         this._enabled = true;
         this._map.on('moveend', this._handleMoveEnd);
+        this._map.on('idle', this._handleIdle);
         this._scheduleFetch(0);
     }
 
@@ -65,6 +76,7 @@ export class OverpassLoader {
         if (!this._enabled) return;
         this._enabled = false;
         this._map.off('moveend', this._handleMoveEnd);
+        this._map.off('idle', this._handleIdle);
         if (this._debounceTimer) {
             clearTimeout(this._debounceTimer);
             this._debounceTimer = null;
@@ -126,11 +138,48 @@ export class OverpassLoader {
         this.stop();
         this._features.clear();
         this._fetchedBboxes = [];
+        this._zoomCaches.clear();
+        this._zoomLevel = null;
+        this._publishedFeatures = [];
+        this._publishedZoom = null;
     }
 
     _handleMoveEnd() {
         if (!this._enabled) return;
         this._scheduleFetch(this._debounceMs);
+    }
+
+    _handleIdle() {
+        if (!this._enabled || this._inflight || this._debounceTimer) return;
+        if (Date.now() < this._rateLimitedUntil || this._map.getZoom() < this._minzoom) return;
+        if (this.needsFetch()) this._scheduleFetch(this._debounceMs);
+    }
+
+    _switchZoomLevel(zoom) {
+        const levels = this._config.viewportZoomLevels;
+        if (!levels?.length) return;
+        const level = levels.reduce((current, value) => zoom >= value ? value : current, levels[0]);
+        if (level === this._zoomLevel) return;
+        if (this._zoomLevel === null) {
+            this._zoomLevel = level;
+            this._zoomCaches.set(level, { features: this._features, bboxes: this._fetchedBboxes });
+            return;
+        }
+        if (this._abortController) this._abortController.abort();
+        const zoomingIn = level > this._zoomLevel;
+        this._zoomLevel = level;
+        if (!this._zoomCaches.has(level)) {
+            this._zoomCaches.set(level, { features: new Map(), bboxes: [] });
+        }
+        const cache = this._zoomCaches.get(level);
+        if (zoomingIn && this._config.viewportSampling) {
+            for (const feature of this._publishedFeatures) {
+                if (!cache.features.has(String(feature.id))) cache.features.set(String(feature.id), feature);
+            }
+        }
+        this._features = cache.features;
+        this._fetchedBboxes = cache.bboxes;
+        if (this._features.size) this._emit();
     }
 
     _scheduleFetch(delay) {
@@ -149,23 +198,29 @@ export class OverpassLoader {
         this._setBelowMinZoom(belowMinZoom);
         if (belowMinZoom && !ignoreMinZoom) return;
 
+        this._switchZoomLevel(zoom);
+
         if (Date.now() < this._rateLimitedUntil) return;
 
         const viewBbox = this._getViewportBbox();
-        if (!ignoreCache && this._fetchedBboxes.some(b => containsBbox(b, viewBbox))) return;
+        if (!ignoreCache && this._fetchedBboxes.some(b => containsBbox(b, viewBbox))) {
+            if (this._config.viewportSampling) this._emit();
+            return;
+        }
 
         const fetchBbox = expandBbox(viewBbox, this._bboxBuffer);
 
         if (this._abortController) this._abortController.abort();
-        this._abortController = new AbortController();
+        const controller = new AbortController();
+        this._abortController = controller;
         this._inflight = true;
 
         try {
-            const query = this._buildQuery(fetchBbox);
-            const osmJson = await this._fetch(query, this._abortController.signal);
-            const geojson = osmtogeojson(osmJson);
-
-            let features = geojson.features || [];
+            const signal = controller.signal;
+            let features = this._fetchFeatures
+                ? await this._fetchFeatures(fetchBbox, signal, zoom)
+                : osmtogeojson(await this._fetch(this._buildQuery(fetchBbox), signal)).features || [];
+            if (signal.aborted || !this._enabled) return;
             if (features.length > this._maxFeatures) {
                 console.warn(`Overpass layer ${this._groupId}: ${features.length} features exceeds maxFeatures=${this._maxFeatures}, truncating`);
                 features = features.slice(0, this._maxFeatures);
@@ -177,7 +232,7 @@ export class OverpassLoader {
                 // field, not real OSM data - linking each feature back to its
                 // own OSM API object (works for relation members too, not
                 // just the queried element type).
-                const ref = OSMApi.extractRef(f.id);
+                const ref = this._fetchFeatures ? null : OSMApi.extractRef(f.id);
                 if (ref) {
                     f.properties = f.properties || {};
                     f.properties.$url = OSMApi.osmUrlToObject(ref.type, ref.id);
@@ -196,16 +251,27 @@ export class OverpassLoader {
             }
             this._onError(err);
         } finally {
-            this._inflight = false;
-            this._abortController = null;
+            if (this._abortController === controller) {
+                this._inflight = false;
+                this._abortController = null;
+            }
         }
     }
 
     _emit() {
-        const merged = {
-            type: 'FeatureCollection',
-            features: Array.from(this._features.values())
-        };
+        let features = Array.from(this._features.values());
+        const sampling = this._config.viewportSampling;
+        const zoom = this._map.getZoom();
+        if (sampling && zoom < sampling.maxzoom) {
+            features = sampleViewportPoints(features, this._map, {
+                ...sampling,
+                previousIds: new Set(this._publishedFeatures.map(feature => String(feature.id))),
+                preservePrevious: this._publishedZoom !== null && zoom >= this._publishedZoom
+            });
+        }
+        this._publishedFeatures = features;
+        this._publishedZoom = zoom;
+        const merged = { type: 'FeatureCollection', features };
         this._onData(merged, OSMApi.mergeStyleForGeometryTypes(merged, this._config.style));
     }
 
@@ -217,7 +283,10 @@ export class OverpassLoader {
 
     _getViewportBbox() {
         const b = this._map.getBounds();
-        return [b.getWest(), b.getSouth(), b.getEast(), b.getNorth()];
+        return [
+            Math.max(-180, b.getWest()), Math.max(-90, b.getSouth()),
+            Math.min(180, b.getEast()), Math.min(90, b.getNorth())
+        ];
     }
 
     _buildQuery(bbox) {

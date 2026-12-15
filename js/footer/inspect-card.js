@@ -8,12 +8,30 @@ function swatch(color) {
     return node;
 }
 
-function featureBlock(manager, f, title) {
+/** The layer's own inspect.onClick view (config/{atlas}.js), loaded over the feature's rows as in the marker panel. */
+function handlerView(manager, f, layerId) {
+    const config = manager._stateManager.getLayerConfig(layerId);
+    if (!f.feature || !config?._sourceAtlas || !config.inspect?.onClick) return null;
+    const view = el('div', 'inspect-handler');
+    Object.assign(view.dataset, {
+        needsHandler: 'true',
+        atlas: config._sourceAtlas,
+        handler: config.inspect.onClick,
+        featureData: encodeURIComponent(JSON.stringify(f.feature))
+    });
+    view.appendChild(el('div', 'custom-html-container'));
+    manager._loadInspectionHandlerHTML(view, layerId, f.featureId);
+    return view;
+}
+
+function featureBlock(manager, f, title, layerId) {
     const block = el('div', 'inspect-feature');
     const rows = manager._buildFeatureRowsHTML(f);
     if (rows) {
         block.innerHTML = rows;
         if (f.pixelHex) block.querySelector('.feature-row-value')?.prepend(swatch(f.pixelHex));
+        const view = handlerView(manager, f, layerId);
+        if (view) block.prepend(view);
         return block;
     }
     const { fieldName, value } = manager._getBadgeLabelInfo(f);
@@ -51,7 +69,7 @@ export function inspectCard(manager, layerId, features) {
     const chip = ribbonChip(layer, { onOpen: () => window.browserControl?.openLayerEditor(layer, { feature }) });
     if (features.length > 1) chip.querySelector('.footer-chip-text')?.after(el('span', 'inspect-card-count', String(features.length)));
     const body = el('div', 'inspect-card-body');
-    features.forEach(f => body.appendChild(featureBlock(manager, f, title)));
+    features.forEach(f => body.appendChild(featureBlock(manager, f, title, layerId)));
     card.append(chip, body);
     return card;
 }

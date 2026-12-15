@@ -726,6 +726,8 @@ export class MapboxAPI {
                 case 'geojson':
                     return this._updateGeoJSONLayerVisibility(groupId, config, visible);
                 case 'js':
+                    if (config.viewport) return this._updateOverpassLayerVisibility(groupId, config, visible);
+                    return this._updateGeoJSONLayerVisibility(groupId, config, visible);
                 case 'routes':
                     return this._updateGeoJSONLayerVisibility(groupId, config, visible);
                 case 'overpass':
@@ -805,6 +807,8 @@ export class MapboxAPI {
                 case 'geojson':
                     return this._removeGeoJSONLayer(groupId, config);
                 case 'js':
+                    if (config.viewport) return this._removeOverpassLayer(groupId, config);
+                    return this._removeGeoJSONLayer(groupId, config);
                 case 'routes':
                     return this._removeGeoJSONLayer(groupId, config);
                 case 'overpass':
@@ -2324,6 +2328,10 @@ export class MapboxAPI {
     // gathers/paginates/transforms the response into GeoJSON. The resulting
     // GeoJSON is then rendered through the same pipeline as a `geojson` layer.
     async _createJsLayer(groupId, config, visible) {
+        if (config.viewport) {
+            return this._createOverpassLayer(groupId, config, visible);
+        }
+
         const sourceId = `geojson-${groupId}`;
 
         if (!this._map.getSource(sourceId) && visible) {
@@ -2369,7 +2377,7 @@ export class MapboxAPI {
         }, visible);
     }
 
-    async _fetchJsLayerData(config) {
+    async _fetchJsLayerData(config, viewport = {}) {
         const atlasName = config._sourceAtlas;
         // Prefer the unprefixed original id — layer-registry.js prefixes ids
         // like `goa-aqi` when a layer is pulled cross-atlas, but the atlas's
@@ -2387,7 +2395,7 @@ export class MapboxAPI {
             throw new Error(`No dataFunction "${functionName}" exported from config/${atlasName}.js`);
         }
 
-        const result = await fn({ url: config.url, config, layerId: config.id });
+        const result = await fn({ url: config.url, config, layerId: config.id, ...viewport });
         return this._processGeoJSONData(result);
     }
 
@@ -2974,7 +2982,7 @@ export class MapboxAPI {
         // `feature.id` is the canonical "type/id" OSM ref (see OverpassLoader),
         // so it's always a reliable feature identifier — default inspect.id to
         // it, same as OSMApi.createConfig does for the "osm()" dynamic layer.
-        config.inspect = { id: 'id', ...config.inspect };
+        if (config.type === 'overpass') config.inspect = { id: 'id', ...config.inspect };
 
         if (!this._map.getSource(sourceId) && visible) {
             this._map.addSource(sourceId, {
@@ -2991,6 +2999,8 @@ export class MapboxAPI {
             // batch of data — see _startOverpassLoader's onData handler —
             // since which of them are relevant depends on the geometry types
             // actually returned by the query, unknown before the first fetch.
+        } else if (this._map.getSource(sourceId)) {
+            this._updateGeoJSONLayerVisibility(groupId, config, visible);
         }
 
         this._startOverpassLoader(groupId, config, visible);
@@ -3045,6 +3055,9 @@ export class MapboxAPI {
                 map: this._map,
                 groupId,
                 config,
+                fetchFeatures: config.type === 'js'
+                    ? async (bbox, signal, zoom) => (await this._fetchJsLayerData(config, { bbox, signal, zoom })).features
+                    : undefined,
                 onData: (geojson, style) => {
                     const source = this._map.getSource(sourceId);
                     if (!source) return;
