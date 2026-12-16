@@ -726,8 +726,10 @@ export class MapboxAPI {
                 case 'geojson':
                     return this._updateGeoJSONLayerVisibility(groupId, config, visible);
                 case 'js':
-                    if (config.viewport) return this._updateOverpassLayerVisibility(groupId, config, visible);
-                    return this._updateGeoJSONLayerVisibility(groupId, config, visible);
+                    if (visible && !this._map.getSource(`geojson-${groupId}`)) return this._createJsLayer(groupId, config, visible);
+                    return this._overpassLoaders.has(groupId)
+                        ? this._updateOverpassLayerVisibility(groupId, config, visible)
+                        : this._updateGeoJSONLayerVisibility(groupId, config, visible);
                 case 'routes':
                     return this._updateGeoJSONLayerVisibility(groupId, config, visible);
                 case 'overpass':
@@ -807,7 +809,7 @@ export class MapboxAPI {
                 case 'geojson':
                     return this._removeGeoJSONLayer(groupId, config);
                 case 'js':
-                    if (config.viewport) return this._removeOverpassLayer(groupId, config);
+                    if (this._overpassLoaders.has(groupId)) return this._removeOverpassLayer(groupId, config);
                     return this._removeGeoJSONLayer(groupId, config);
                 case 'routes':
                     return this._removeGeoJSONLayer(groupId, config);
@@ -2327,9 +2329,18 @@ export class MapboxAPI {
     // atlas-defined function (config/{atlas}.js → `dataFunctions[id]`) that
     // gathers/paginates/transforms the response into GeoJSON. The resulting
     // GeoJSON is then rendered through the same pipeline as a `geojson` layer.
+    // A data function with a `viewport` property (its loader options) is
+    // fetched per map view instead, through the overpass layer's loader.
     async _createJsLayer(groupId, config, visible) {
-        if (config.viewport) {
-            return this._createOverpassLayer(groupId, config, visible);
+        let fn;
+        try {
+            fn = await this._resolveJsDataFunction(config);
+        } catch (error) {
+            console.error(`Error loading data function for js layer ${groupId}:`, error);
+            return false;
+        }
+        if (fn.viewport || config.viewport) {
+            return this._createOverpassLayer(groupId, { ...fn.viewport, ...config }, visible);
         }
 
         const sourceId = `geojson-${groupId}`;
@@ -2378,6 +2389,12 @@ export class MapboxAPI {
     }
 
     async _fetchJsLayerData(config, viewport = {}) {
+        const fn = await this._resolveJsDataFunction(config);
+        const result = await fn({ url: config.url, config, layerId: config.id, ...viewport });
+        return this._processGeoJSONData(result);
+    }
+
+    async _resolveJsDataFunction(config) {
         const atlasName = config._sourceAtlas;
         // Prefer the unprefixed original id — layer-registry.js prefixes ids
         // like `goa-aqi` when a layer is pulled cross-atlas, but the atlas's
@@ -2395,8 +2412,7 @@ export class MapboxAPI {
             throw new Error(`No dataFunction "${functionName}" exported from config/${atlasName}.js`);
         }
 
-        const result = await fn({ url: config.url, config, layerId: config.id, ...viewport });
-        return this._processGeoJSONData(result);
+        return fn;
     }
 
     _setupJsLayerRefresh(groupId, config) {

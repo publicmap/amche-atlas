@@ -30,4 +30,18 @@ describe('viewport layer activation', () => {
         expect(api._addGeoJSONLayers).not.toHaveBeenCalled();
         expect(api._startOverpassLoader).toHaveBeenCalledWith(config.id, config, true);
     });
+
+    it('makes a js layer a viewport layer when its data function declares it', async () => {
+        const fn = Object.assign(vi.fn(), { viewport: { bboxBuffer: 1.2, viewportZoomLevels: [0, 11] } });
+        const api = {
+            _resolveJsDataFunction: vi.fn(async () => fn),
+            _createOverpassLayer: vi.fn(async () => true),
+            _fetchJsLayerData: vi.fn()
+        };
+        const config = { id: 'wikipedia', type: 'js', url: 'https://example.org', bboxBuffer: 2 };
+        await MapboxAPI.prototype._createJsLayer.call(api, config.id, config, true);
+        expect(api._createOverpassLayer).toHaveBeenCalledWith(config.id,
+            { ...config, viewportZoomLevels: [0, 11] }, true);
+        expect(api._fetchJsLayerData).not.toHaveBeenCalled();
+    });
 });

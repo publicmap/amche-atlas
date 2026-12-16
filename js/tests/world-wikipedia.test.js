@@ -48,17 +48,28 @@ describe('world wikipedia dataFunction', () => {
         expect(searches[4]).not.toContain('hastemplate');
     });
 
-    it('caps the result limit at the API maximum and defaults to one unfiltered search', async () => {
+    it('caps the result limit at the API maximum', async () => {
         const fetchMock = vi.fn(async () => searchResponse());
         vi.stubGlobal('fetch', fetchMock);
         await dataFunctions.wikipedia({ url: URL_BASE, bbox: [73, 14, 74, 15], zoom: 9, config: { search: [{ limit: 5000 }] } });
+        expect(fetchMock).toHaveBeenCalledTimes(1);
+        const params = new URL(fetchMock.mock.calls[0][0]).searchParams;
+        expect(params.get('gsrlimit')).toBe('500');
+        expect(params.get('gsrsearch')).not.toContain('hastemplate');
+    });
+
+    it('uses its own search bands when the layer sets none', async () => {
+        const fetchMock = vi.fn(async () => searchResponse());
+        vi.stubGlobal('fetch', fetchMock);
         await dataFunctions.wikipedia({ url: URL_BASE, bbox: [73, 14, 74, 15], zoom: 9 });
-        expect(fetchMock).toHaveBeenCalledTimes(2);
-        for (const [url] of fetchMock.mock.calls) {
-            const params = new URL(url).searchParams;
-            expect(params.get('gsrlimit')).toBe('500');
-            expect(params.get('gsrsearch')).not.toContain('hastemplate');
-        }
+        expect(fetchMock).toHaveBeenCalledTimes(4);
+        const params = new URL(fetchMock.mock.calls[0][0]).searchParams;
+        expect(params.get('gsrlimit')).toBe('350');
+        expect(params.get('gsrsearch')).toContain('hastemplate:"Infobox settlement|');
+    });
+
+    it('gives the viewport loader one cache per search band', () => {
+        expect(dataFunctions.wikipedia.viewport.viewportZoomLevels).toEqual([0, 5, 8, 11, 13, 15]);
     });
 
     it('rejects the whole view on a rate limit so the area is not cached as loaded', async () => {
