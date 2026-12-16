@@ -2975,6 +2975,37 @@
       "tags": [
         "2.Development Plans"
       ],
+      "title": "Outline Development Plans for Goa (Notified)",
+      "description": "Landuse zoning plan for Goa 2021 (RDP-2021) prepared by the <a href='https://tcp.goa.gov.in/'>Goa Town & Country Planning Department</a> and <a href='https://tcp.goa.gov.in/regional-plan-for-goa-2021'>notified</a> as per the <a href='https://indiankanoon.org/doc/3192342/'>Goa TCP Act</a>. See <a href='https://uat-tcp.mygov.co.in/wp-content/uploads/2017/Regional-Plan-report-1-2-3/RPG21RELEASE1final.pdf'>Regional Plan Report</a> for details.",
+      "headerImage": "https://mapwarper.net/uploads/114525/thumb/Panjim_ODP_2011.png",
+      "legendImage": "assets/map-layers/goa/legend-odp.jpg",
+      "type": "tms",
+      "id": "notified-odp",
+      "url": "https://mapwarper.net/mosaics/tile/2701/{z}/{x}/{y}.png",
+      "attribution": "<a href='https://tcp.goa.gov.in/'>Town and Country Planning Department, Government of Goa</a>, <a href='https://mapwarper.net/layers/2701#Show_tab'>Mapwarper</a>",
+      "style": {
+        "raster-opacity": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          12,
+          0.8,
+          17,
+          0.5,
+          19,
+          0.1
+        ]
+      },
+      "initiallyChecked": true
+    },
+    {
+      "tags": [
+        "2.Development Plans"
+      ],
       "title": "Regional Development Plan for Goa 2021",
       "description": "Regional landuse plan for Goa 2021 (RDP-2021) prepared by the <a href='https://tcp.goa.gov.in/'>Goa Town & Country Planning Department</a> and <a href='https://tcp.goa.gov.in/regional-plan-for-goa-2021'>notified</a> as per the <a href='https://indiankanoon.org/doc/3192342/'>Goa TCP Act</a>",
       "headerImage": "https://mapwarper.net/uploads/74193/thumb/siolim-marna.png",
