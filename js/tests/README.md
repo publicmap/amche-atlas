@@ -1,6 +1,6 @@
-# Test Suite for Amche Goa
+# Test Suite for amche-atlas
 
-This directory contains the test suite for validating the configuration files and ensuring data integrity in the Amche Goa project.
+This directory contains the test suite for validating the configuration files and ensuring data integrity in the amche-atlas project.
 
 ## Testing Framework
 
@@ -17,8 +17,7 @@ This project uses **Vitest** for testing, which provides:
 Main test suite that validates:
 - **JSON Syntax**: Ensures all config/*.atlas.json files have valid JSON syntax
 - **JSON Structure**: Validates that config files have required fields and proper structure
-- **Layer References**: Checks that all layer IDs referenced in config files exist in `_map-layer-presets.json`
-- **Map Layer Presets**: Validates the structure and content of the layer presets file
+- **Layer References**: Checks that all layer IDs referenced in config files are defined in one of the `config/*.atlas.json` files (including inline layer definitions)
 - **Config Consistency**: Ensures consistent naming patterns and valid coordinates
 
 ### `lint-json.js`
@@ -48,7 +47,7 @@ npm run lint:json
 
 ### Run Specific Test File
 ```bash
-npx vitest run config-validation.test.js
+npx vitest run js/tests/config-validation.test.js
 ```
 
 ### Run Tests with Coverage
@@ -65,18 +64,11 @@ The tests cover:
    - Structure validation ensuring required fields exist
 
 2. **Layer Reference Validation**
-   - Ensures all layer IDs in config files exist in `_map-layer-presets.json`
-   - Validates unique layer IDs in presets
-   - Checks for orphaned layer references
+   - Ensures all layer IDs referenced in config files are defined in an atlas file
 
 3. **Data Integrity**
    - Validates map coordinates are within valid ranges
    - Checks file naming conventions
-   - Validates layer types and required fields
-
-4. **Asset Validation**
-   - Checks headerImage paths for layers
-   - Validates attribution strings for data layers
 
 ## Adding New Tests
 

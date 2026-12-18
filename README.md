@@ -52,7 +52,7 @@ In pursuant to this goal, the Government of India has supported the creation of 
 - [National Data Sharing and Accessibility Policy (NDSAP)](https://dst.gov.in/national-data-sharing-and-accessibility-policy-0)
 - [The National Geospatial Policy, 2022](https://dst.gov.in/sites/default/files/National%20Geospatial%20Policy.pdf)
 
-At the grassroots level, citizens continue to face difficulties in reliable access to these portals and datasets for effective use. The birth of amche-atlas has its roots in leveraging the best in class technology tools to simplify access to these public datasets in the state of Goa and empower grasroots level decentralized planning as envisaged by the Constitution.
+At the grassroots level, citizens continue to face difficulties in reliable access to these portals and datasets for effective use. The birth of amche-atlas has its roots in leveraging the best in class technology tools to simplify access to these public datasets in the state of Goa and empower grassroots level decentralized planning as envisaged by the Constitution.
 
 ## Data 
 
@@ -72,7 +72,7 @@ The various map layers are sourced from available open data published by governm
   - Notified Wetlands
   - Notified Khazans
 
-Notified layers have been manually georeferenced and digitized from public records by the [amche.in Community](https://github.com/publicmap/amche-goa/issues)
+Notified layers have been manually georeferenced and digitized from public records by the [amche.in Community](https://github.com/publicmap/amche-atlas/issues)
 
 **National level**
 - [ISRO Space Based Earth Observation Applications](https://www.isro.gov.in/SpaceBasedEarthObservationServices.html) | [Bhuvan](https://bhuvan-app1.nrsc.gov.in/) ([Wiki](https://bhuvan.nrsc.gov.in/wiki/index.php/List_of_Vector_(Thematic_Maps)_datasets))
@@ -110,22 +110,22 @@ The development of amche.in was largely done with [Cursor](https://www.cursor.co
 
 **Setup**
 - To setup, open your terminal:
-  - `git clone git@github.com:publicmap/amche-goa.git` and `cd amche-goa`
+  - `git clone git@github.com:publicmap/amche-atlas.git` and `cd amche-atlas`
   - Requires [Node.JS](https://nodejs.org/en). Verify Node and NPM installation has no errors. Windows users may have to run ` Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned -Force` if running scripts are blocked in terminal.
 ``` 
 node -v
 npm -v
 ```
   - `npm install` to install all code dependencies
-  - `npm start` to start a local server. Open `http://localhost:4035/` in your broswer
+  - `npm start` to start a local server. Open `http://localhost:4035/` in your browser
 
 **Contributing**
 
 - Source code hosted on Github and served via [Github Pages](https://pages.github.com/)
   - Code on `main` branch deploys to https://amche.in and `dev` branch to https://amche.in/dev . Deployment time is currently under 1 minute.
-- Take a look at the [Project Board](https://github.com/publicmap/amche-goa/projects) to take up an issue to contribute to
-  - Make sure [issues](https://github.com/publicmap/amche-goa/issues) you are working on is clear and well documented before working on them
-  - While working with AI coding, remember to `git commit <file> -m "Commiting these changes since it works` and `git reset --hard` if you need to discard all changes since the last commit when things do not work
+- Take a look at the [open issues](https://github.com/publicmap/amche-atlas/issues) (especially [good first issues](https://github.com/publicmap/amche-atlas/labels/good%20first%20issue)) to find something to contribute to
+  - Make sure the [issues](https://github.com/publicmap/amche-atlas/issues) you are working on are clear and well documented before working on them
+  - While working with AI coding, remember to `git commit <file> -m "Committing these changes since it works"` and `git reset --hard` if you need to discard all changes since the last commit when things do not work
   - Reload the page locally to test changes or use `git push origin HEAD:dev --force` to preview commits live for user testing on https://amche.in/dev
 
 ### Technical Stack
