@@ -330,6 +330,15 @@
 
 .cadastral-picker-search {
     flex-shrink: 0;
+    --sl-input-background-color: #1f2937;
+    --sl-input-background-color-hover: #1f2937;
+    --sl-input-background-color-focus: #1f2937;
+    --sl-input-border-color: #374151;
+    --sl-input-color: #f3f4f6;
+    --sl-input-color-hover: #f3f4f6;
+    --sl-input-color-focus: #f3f4f6;
+    --sl-input-placeholder-color: #9ca3af;
+    --sl-input-icon-color: #9ca3af;
 }
 
 .cadastral-picker-search::part(base) {

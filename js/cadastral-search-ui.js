@@ -383,6 +383,7 @@ export class CadastralSearchUI {
         }
 
         this.surveyInput.value = value
+        this.surveyInput.focus()
         this._syncTriggerLabels()
         this._runSearch()
     }
@@ -449,6 +450,10 @@ export class CadastralSearchUI {
         if (!this.dropdown) return
 
         this.dropdown.addEventListener('mousedown', e => {
+            if (e.target.closest('.cadastral-survey-chip')) {
+                e.preventDefault()
+                return
+            }
             const interactive = e.target.closest(
                 'sl-input, sl-select, input, button, [tabindex], .cadastral-field-trigger',
             )
