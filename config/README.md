@@ -759,7 +759,7 @@ For advanced styling with expressions, zoom functions, and data-driven propertie
 - [Mapbox Studio](https://studio.mapbox.com/) - Design custom map styles
 
 **Getting Help:**
-- Open an issue on [GitHub](https://github.com/datameet/amche-goa/issues)
+- Open an issue on [GitHub](https://github.com/publicmap/amche-atlas/issues)
 - Join the [Datameet Community](https://datameet.org/)
 - Check existing [atlas configurations](.) for examples
 

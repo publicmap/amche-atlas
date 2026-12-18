@@ -1,5 +1,5 @@
 <!-- 
-Breifly describe the changes you made with any ticket references 
+Briefly describe the changes you made with any ticket references 
 -->
 
 ## Summary
