@@ -18,6 +18,7 @@ import { initLocaleMapSync } from './locale-map-sync.js';
 import { localeManager } from './locale-manager.js';
 import { MapAttributionControl } from './map-attribution-control.js';
 import { StreetviewControl } from './streetview-control.js';
+import { LegendControl } from './legend-control.js';
 import { MapContextMessagesControl } from './map-context-messages-control.js';
 import { ShortcutMenu } from './shortcut-menu.js';
 import { RouteDragHandler } from './search/directions-layer.js';
@@ -1150,6 +1151,8 @@ export class MapInitializer {
             map.addControl(window.timeControl, 'top-right');
             window.streetviewControl = new StreetviewControl();
             window.scaleControl.addBeside(window.streetviewControl);
+            window.legendControl = new LegendControl();
+            window.scaleControl.addBeside(window.legendControl);
             window.contextMessagesControl = new MapContextMessagesControl();
             window.contextMessagesControl.onAdd(map);
             // Not mounted as a map control - triggered from the last item in
