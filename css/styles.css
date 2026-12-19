@@ -223,6 +223,35 @@
     line-height: 1.25;
 }
 
+.cadastral-survey-grid__label {
+    padding: 0.5rem 0.25rem 0.25rem;
+    color: #9ca3af;
+    font-size: 0.75rem;
+}
+
+.cadastral-survey-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(3.5rem, 1fr));
+    gap: 0.25rem;
+    padding: 0.25rem;
+}
+
+.cadastral-survey-chip {
+    padding: 0.375rem 0.25rem;
+    border: 1px solid #374151;
+    border-radius: 0.375rem;
+    background: #1f2937;
+    color: #f3f4f6;
+    font-size: 0.8125rem;
+    cursor: pointer;
+}
+
+.cadastral-survey-chip:hover,
+.cadastral-survey-chip:focus {
+    background: #374151;
+    outline: none;
+}
+
 .cadastral-field-trigger {
     display: flex;
     align-items: center;
@@ -301,6 +330,15 @@
 
 .cadastral-picker-search {
     flex-shrink: 0;
+    --sl-input-background-color: #1f2937;
+    --sl-input-background-color-hover: #1f2937;
+    --sl-input-background-color-focus: #1f2937;
+    --sl-input-border-color: #374151;
+    --sl-input-color: #f3f4f6;
+    --sl-input-color-hover: #f3f4f6;
+    --sl-input-color-focus: #f3f4f6;
+    --sl-input-placeholder-color: #9ca3af;
+    --sl-input-icon-color: #9ca3af;
 }
 
 .cadastral-picker-search::part(base) {

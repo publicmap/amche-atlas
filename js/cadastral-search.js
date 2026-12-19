@@ -10,6 +10,7 @@ let parquetFile = null
 let parquetMetadata = null
 let rowOffsets = null
 let villageList = []
+let surveyNumberCache = new Map()
 
 export function configureCadastralSearch({ parquetUrl: p, villagesUrl: v }) {
     if (p === parquetUrl && v === villagesUrl) return
@@ -20,6 +21,7 @@ export function configureCadastralSearch({ parquetUrl: p, villagesUrl: v }) {
     parquetMetadata = null
     rowOffsets = null
     villageList = []
+    surveyNumberCache = new Map()
 }
 
 export function isCadastralSearchEnabled() {
@@ -396,6 +398,83 @@ export async function listSurveyOptionsForVillage(villageName, taluka, filterRaw
 
     labels.sort(sortSurveyOptionLabels)
     return labels.slice(0, limit)
+}
+
+export function compareSurveyNumbers(a, b) {
+    return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' })
+}
+
+export function collectSurveyNumbers(rows, villageName, taluka) {
+    const seen = new Set()
+    for (const row of rows) {
+        if (!matchesVillageTaluka(row, villageName, taluka)) continue
+        if (!isValidPlotCoord(row.lon, row.lat)) continue
+        const survey = String(row.survey ?? '').trim()
+        if (survey) seen.add(survey)
+    }
+    return [...seen].sort(compareSurveyNumbers)
+}
+
+async function readVillageRows(villageName, columns) {
+    const rows = []
+    for (const range of getMatchingRowGroupRanges(villageName)) {
+        const chunk = await parquetReadObjects({
+            file: parquetFile,
+            compressors,
+            columns,
+            rowStart: range.start,
+            rowEnd: range.end,
+        })
+        rows.push(...chunk)
+    }
+    return rows
+}
+
+export async function listSurveyNumbersForVillage(villageName, taluka) {
+    if (!isCadastralSearchEnabled() || !villageName) return []
+    await lazyInit()
+
+    const key = villageEntryKey({ village: villageName.toLowerCase(), taluka: (taluka ?? '').toLowerCase() })
+    if (!surveyNumberCache.has(key)) {
+        const pending = readVillageRows(villageName, ['village', 'taluka', 'survey', 'lon', 'lat'])
+            .then(rows => collectSurveyNumbers(rows, villageName, taluka))
+            .catch(err => {
+                surveyNumberCache.delete(key)
+                throw err
+            })
+        surveyNumberCache.set(key, pending)
+    }
+    return surveyNumberCache.get(key)
+}
+
+export function filterSurveyNumbers(numbers, filterRaw) {
+    const prefix = normalizeSurveySegment(filterRaw)
+    if (!prefix) return numbers
+    return numbers.filter(survey => normalizeSurveySegment(survey).startsWith(prefix))
+}
+
+export function pickedSurveyFromQuery(surveyRaw) {
+    const match = String(surveyRaw ?? '').trim().match(/^([^/]+)\/$/)
+    return match ? match[1].trim() : null
+}
+
+export function selectPlotsForSurvey(rows, villageName, taluka, survey) {
+    const target = normalizeSurveySegment(survey)
+    return rows
+        .filter(row => matchesVillageTaluka(row, villageName, taluka)
+            && isValidPlotCoord(row.lon, row.lat)
+            && normalizeSurveySegment(row.survey) === target)
+        .sort((a, b) => compareSurveyNumbers(a.subdiv ?? '', b.subdiv ?? ''))
+}
+
+export async function queryPlotsForSurvey(villageName, taluka, survey, limit = 100) {
+    if (!isCadastralSearchEnabled() || !villageName || !survey) return []
+    await lazyInit()
+
+    const rows = await readVillageRows(villageName, ['village', 'taluka', 'survey', 'subdiv', 'lon', 'lat'])
+    return selectPlotsForSurvey(rows, villageName, taluka, survey)
+        .slice(0, limit)
+        .map(rowToFeature)
 }
 
 export async function queryCadastralPlots(villagePart, surveyRaw, limit = 5) {
