@@ -9,6 +9,11 @@ import {
     isValidPlotCoord,
     formatSurveyLabel,
     sortSurveyOptionLabels,
+    compareSurveyNumbers,
+    collectSurveyNumbers,
+    selectPlotsForSurvey,
+    filterSurveyNumbers,
+    pickedSurveyFromQuery,
 } from '../cadastral-search.js'
 
 describe('parseSurveyQuery', () => {
@@ -155,5 +160,48 @@ describe('filterVillageList', () => {
             { village: 'Verlem', taluka: 'SANGUEM' },
             { village: 'Verna', taluka: 'SALCETE' },
         ])
+    })
+})
+
+describe('survey number dropdown helpers', () => {
+    const plot = (survey, subdiv, taluka = 'BARDEZ', lon = 73.86) => (
+        { village: 'Aldona', taluka, survey, subdiv, lon, lat: 15.59 }
+    )
+    const rows = [
+        plot('10', '1'),
+        plot('2', '1'),
+        plot('2', '10'),
+        plot('2', '2'),
+        plot('100', ''),
+        plot('2A', '1'),
+        plot('7', '1', 'TISWADI'),
+        plot('9', '1', 'BARDEZ', null),
+    ]
+
+    it('sorts survey numbers numerically', () => {
+        expect(['10', '2', '100', '2A', '1'].sort(compareSurveyNumbers))
+            .toEqual(['1', '2', '2A', '10', '100'])
+    })
+
+    it('lists distinct survey numbers for one village and taluka', () => {
+        expect(collectSurveyNumbers(rows, 'Aldona', 'BARDEZ')).toEqual(['2', '2A', '10', '100'])
+    })
+
+    it('selects only plots of the exact survey number, ordered by subdivision', () => {
+        const picked = selectPlotsForSurvey(rows, 'Aldona', 'BARDEZ', '2')
+        expect(picked.map(formatSurveyLabel)).toEqual(['2/1', '2/2', '2/10'])
+    })
+
+    it('filters survey numbers by typed prefix', () => {
+        const numbers = ['1', '2', '2A', '12', '21']
+        expect(filterSurveyNumbers(numbers, '')).toEqual(numbers)
+        expect(filterSurveyNumbers(numbers, '2')).toEqual(['2', '2A', '21'])
+        expect(filterSurveyNumbers(numbers, '2-a')).toEqual(['2A'])
+    })
+
+    it('treats a trailing slash as a complete survey number', () => {
+        expect(pickedSurveyFromQuery('12/')).toBe('12')
+        expect(pickedSurveyFromQuery('12/3')).toBeNull()
+        expect(pickedSurveyFromQuery('12')).toBeNull()
     })
 })

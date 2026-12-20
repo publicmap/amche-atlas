@@ -1,11 +1,15 @@
 import {
     detectVillageFromMapCenter,
+    filterSurveyNumbers,
     filterVillageList,
     getVillageCenter,
     getVillageList,
     isCadastralSearchEnabled,
+    listSurveyNumbersForVillage,
     parseVillageEntryKey,
+    pickedSurveyFromQuery,
     queryCadastralPlotsByVillage,
+    queryPlotsForSurvey,
     villageEntryKey,
 } from './cadastral-search.js'
 
@@ -228,7 +232,7 @@ export class CadastralSearchUI {
         const title = mode === 'village' ? 'Select village' : 'Select survey number'
         this.pickerDrawer.label = title
 
-        const placeholder = mode === 'village' ? 'Search villages' : 'Type to search survey numbers'
+        const placeholder = mode === 'village' ? 'Search villages' : 'Pick or type a survey number'
         this.pickerSearch.placeholder = placeholder
         this.pickerSearch.value = mode === 'survey' ? this._getSurveyRaw() : ''
 
@@ -249,7 +253,7 @@ export class CadastralSearchUI {
     _renderPickerPlaceholder(mode) {
         const message = mode === 'village'
             ? 'Type to filter villages'
-            : 'Type to search survey numbers'
+            : 'Loading survey numbers…'
         this.pickerList.innerHTML = `
             <div class="cadastral-picker-hint">${message}</div>
         `
@@ -289,19 +293,106 @@ export class CadastralSearchUI {
     }
 
     _updateSurveyPicker(query) {
-        if (!query.trim()) {
-            this._renderPickerPlaceholder('survey')
+        this._pendingPickerSurvey = query
+        if (!query.includes('/')) {
+            this._showPickerSurveyNumbers(query)
             return
         }
 
-        this._pendingPickerSurvey = query
-        queryCadastralPlotsByVillage(this.selectedVillage.village, this.selectedVillage.taluka, query, 50)
+        this._queryPlots(query.trim(), 50)
             .then(features => {
                 if (this._pickerMode !== 'survey') return
                 if (this._pendingPickerSurvey !== query) return
                 this._renderPickerPlotResults(features)
             })
             .catch(err => console.error('[cadastral-ui]', err))
+    }
+
+    _showPickerSurveyNumbers(filterRaw) {
+        const entry = this.selectedVillage
+        if (!this.pickerList.querySelector('.cadastral-survey-grid')) this._renderPickerPlaceholder('survey')
+        listSurveyNumbersForVillage(entry.village, entry.taluka)
+            .then(numbers => {
+                if (this._pickerMode !== 'survey' || this.selectedVillage !== entry) return
+                if (this._pendingPickerSurvey !== filterRaw) return
+                this._renderSurveyNumbers(this.pickerList, numbers, entry, filterRaw)
+            })
+            .catch(err => console.error('[cadastral-ui]', err))
+    }
+
+    _showSurveyNumbers(filterRaw = '') {
+        const entry = this.selectedVillage
+        this._pendingSurvey = filterRaw
+        this.searchControl?.clearSuggestionMarkers()
+        if (this.searchControl) this.searchControl.localSuggestions = []
+        if (this._isMobileLayout()) return
+
+        listSurveyNumbersForVillage(entry.village, entry.taluka)
+            .then(numbers => {
+                if (this.selectedVillage !== entry || this._getSurveyRaw() !== filterRaw || !this.visible) return
+                this._renderSurveyNumbers(this.resultsEl, numbers, entry, filterRaw)
+                this.resultsEl.classList.remove('hidden')
+            })
+            .catch(err => console.error('[cadastral-ui]', err))
+    }
+
+    _renderSurveyNumbers(container, allNumbers, entry, filterRaw = '') {
+        const escape = (text) => this.searchControl._escapeHtml(text)
+        const numbers = filterSurveyNumbers(allNumbers, filterRaw)
+        const filter = filterRaw.trim()
+        if (!numbers.length) {
+            const message = filter
+                ? `No survey numbers in ${escape(entry.village)} start with “${escape(filter)}”`
+                : 'No survey numbers found'
+            container.innerHTML = `
+                <div class="cadastral-picker-hint">${message}</div>
+            `
+            return
+        }
+
+        const noun = numbers.length === 1 ? 'survey number' : 'survey numbers'
+        const label = filter
+            ? `${numbers.length} ${noun} starting with “${escape(filter)}”`
+            : `${numbers.length} ${noun} in ${escape(entry.village)}`
+        container.innerHTML = `
+            <div class="cadastral-survey-grid__label">${label}</div>
+            <div class="cadastral-survey-grid" role="listbox" aria-label="Survey numbers">
+                ${numbers.map((survey, index) => `
+                    <button type="button" class="cadastral-survey-chip" role="option"
+                        data-index="${index}">${escape(survey)}</button>
+                `).join('')}
+            </div>
+        `
+
+        container.querySelectorAll('.cadastral-survey-chip').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation()
+                this._pickSurveyNumber(numbers[Number(btn.dataset.index)])
+            })
+        })
+    }
+
+    _pickSurveyNumber(survey) {
+        if (!survey) return
+        const value = `${survey}/`
+
+        if (this._isPickerOpen() && this._pickerMode === 'survey') {
+            this.pickerSearch.value = value
+            this._updateSurveyPicker(value)
+            return
+        }
+
+        this.surveyInput.value = value
+        this.surveyInput.focus()
+        this._syncTriggerLabels()
+        this._runSearch()
+    }
+
+    _queryPlots(surveyRaw, limit) {
+        const { village, taluka } = this.selectedVillage
+        const picked = pickedSurveyFromQuery(surveyRaw)
+        if (picked) return queryPlotsForSurvey(village, taluka, picked)
+        return queryCadastralPlotsByVillage(village, taluka, surveyRaw, limit)
     }
 
     _renderPickerPlotResults(features) {
@@ -359,6 +450,10 @@ export class CadastralSearchUI {
         if (!this.dropdown) return
 
         this.dropdown.addEventListener('mousedown', e => {
+            if (e.target.closest('.cadastral-survey-chip')) {
+                e.preventDefault()
+                return
+            }
             const interactive = e.target.closest(
                 'sl-input, sl-select, input, button, [tabindex], .cadastral-field-trigger',
             )
@@ -399,6 +494,11 @@ export class CadastralSearchUI {
             this._syncTriggerLabels()
             clearTimeout(this._debounceTimer)
             this._debounceTimer = setTimeout(() => this._runSearch(), 250)
+        })
+
+        this.surveyInput?.addEventListener('sl-focus', () => {
+            const surveyRaw = this._getSurveyRaw()
+            if (this.selectedVillage?.village && !surveyRaw.includes('/')) this._showSurveyNumbers(surveyRaw)
         })
 
         this.surveyInput?.addEventListener('keydown', (event) => {
@@ -561,13 +661,17 @@ export class CadastralSearchUI {
 
     _runSearch() {
         const surveyRaw = this._getSurveyRaw()
-        if (!this.selectedVillage?.village || !surveyRaw) {
+        if (!this.selectedVillage?.village) {
             this._clearResults()
+            return
+        }
+        if (!surveyRaw.includes('/')) {
+            this._showSurveyNumbers(surveyRaw)
             return
         }
 
         this._pendingSurvey = surveyRaw
-        queryCadastralPlotsByVillage(this.selectedVillage.village, this.selectedVillage.taluka, surveyRaw)
+        this._queryPlots(surveyRaw, 5)
             .then(features => {
                 if (this._pendingSurvey !== surveyRaw) return
                 this._renderResults(features)
@@ -623,7 +727,14 @@ export class CadastralSearchUI {
 
     _selectFirstResult() {
         const first = this.resultsEl.querySelector('.cadastral-result')
-        first?.click()
+        if (first) {
+            first.click()
+            return
+        }
+        const chips = [...this.resultsEl.querySelectorAll('.cadastral-survey-chip')]
+        const typed = this._getSurveyRaw().toLowerCase()
+        const target = chips.find(chip => chip.textContent.trim().toLowerCase() === typed) || chips[0]
+        target?.click()
     }
 
     _clearResults() {
