@@ -8,7 +8,7 @@
     "opendata"
   ],
   "version": "0.1.0",
-  "url": "https://github.com/publicmap/amche-goa/blob/main/config/osm.atlas.json",
+  "url": "https://github.com/publicmap/amche-atlas/blob/main/config/osm.atlas.json",
   "color": "#16a34a",
   "bbox": [
     -180,

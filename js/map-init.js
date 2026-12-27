@@ -1023,7 +1023,7 @@ export class MapInitializer {
                     const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${latRounded}&lon=${lngRounded}&zoom=${nominatimZoom}&addressdetails=1`;
 
                     const response = await fetch(url, {
-                        headers: { 'User-Agent': 'AMChe-Goa-Map/1.0' }
+                        headers: { 'User-Agent': 'Amche-Atlas-Map/1.0' }
                     });
 
                     if (response.ok) {
