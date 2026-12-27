@@ -585,28 +585,14 @@
                     if (choice) {
                         // Install PWA
                         if (deferredPrompt) {
-                            deferredPrompt.prompt();
-                            const { outcome } = await deferredPrompt.userChoice;
-                            deferredPrompt = null;
+                          deferredPrompt.prompt();
+                          await deferredPrompt.userChoice;
+                          deferredPrompt = null;
                         } else {
-                            alert('To install the web app:\n\n• On iOS: Tap the Share button and select "Add to Home Screen"\n• On Android: Tap the menu (⋮) and select "Install app" or "Add to Home Screen"');
+                          alert('To install the web app:\n\n• On iOS: Tap the Share button and select "Add to Home Screen"\n• On Android: Tap the menu (⋮) and select "Install app" or "Add to Home Screen"');
                         }
                     } else {
-                        // Android app
-                        const userConfirmed = confirm(
-                            '🚀 Amche Atlas Android App (Closed Beta)\n\n' +
-                            'The Android app is currently in closed beta testing. We need testers!\n\n' +
-                            'To request access:\n' +
-                            '1. Join our WhatsApp group\n' +
-                            '2. Request beta testing access\n\n' +
-                            'Click OK to join the WhatsApp group, or Cancel to open the Play Store listing.'
-                        );
-
-                        if (userConfirmed) {
-                            window.open('https://chat.whatsapp.com/BbzANbnXuekARMMSyeo6Pf', '_blank');
-                        } else {
-                            window.open('https://play.google.com/store/apps/details?id=in.amche', '_blank');
-                        }
+                      window.open('https://play.google.com/store/apps/details?id=in.amche', '_blank');
                     }
                 });
             }
@@ -1444,29 +1430,15 @@
             installDropdown.addEventListener('sl-select', async function (e) {
                 const value = e.detail.item.value;
 
-                if (value === 'pwa') {
-                    if (deferredPrompt) {
-                        deferredPrompt.prompt();
-                        const { outcome } = await deferredPrompt.userChoice;
-                        deferredPrompt = null;
-                    } else {
-                        alert('To install the web app:\n\n• On iOS: Tap the Share button and select "Add to Home Screen"\n• On Android: Tap the menu (⋮) and select "Install app" or "Add to Home Screen"');
-                    }
-                } else if (value === 'android') {
-                    const userConfirmed = confirm(
-                        '🚀 Amche Atlas Android App (Closed Beta)\n\n' +
-                        'The Android app is currently in closed beta testing. We need testers!\n\n' +
-                        'To request access:\n' +
-                        '1. Join our WhatsApp group\n' +
-                        '2. Request beta testing access\n\n' +
-                        'Click OK to join the WhatsApp group, or Cancel to open the Play Store listing.'
-                    );
-
-                    if (userConfirmed) {
-                        window.open('https://chat.whatsapp.com/BbzANbnXuekARMMSyeo6Pf', '_blank');
-                    } else {
-                        window.open('https://play.google.com/store/apps/details?id=in.amche', '_blank');
-                    }
+              if (value === 'pwa') {
+                if (deferredPrompt) {
+                  deferredPrompt.prompt();
+                  deferredPrompt = null;
+                } else {
+                  alert('To install the web app:\n\n• On iOS: Tap the Share button and select "Add to Home Screen"\n• On Android: Tap the menu (⋮) and select "Install app" or "Add to Home Screen"');
+                }
+              } else if (value === 'android') {
+                  window.open('https://play.google.com/store/apps/details?id=in.amche', '_blank');
                 }
             });
         })();
@@ -1475,10 +1447,10 @@
     <!-- Wrap main content in a container -->
     <div class="flex flex-grow relative h-full">
         <!-- Map Container -->
-        <main class="flex-grow relative h-full">
-            <div id="map" style="width: 100%; height: 100%;"></div>
-            <div id="map-layer-filter" class="sticky top-0 z-10 hidden">
-        </main>
+      <main class="flex-grow relative h-full">
+        <div id="map" style="width: 100%; height: 100%;"></div>
+        <div id="map-layer-filter" class="sticky top-0 z-10 hidden"></div>
+      </main>
     </div>
 
     <!-- Layer Information Modal -->
