@@ -3,7 +3,7 @@
 
 export class StatePersistence {
     constructor() {
-        this.storageKey = 'amche-goa-state';
+        this.storageKey = 'amche-atlas-state';
         this.isInitialized = false;
     }
 

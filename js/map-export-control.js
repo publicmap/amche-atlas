@@ -597,7 +597,7 @@ export class MapExportControl {
             const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${latRounded}&lon=${lngRounded}&zoom=${nominatimZoom}&addressdetails=1&accept-language=${encodeURIComponent(nominatimLanguage())}`;
 
             const response = await fetch(url, {
-                headers: { 'User-Agent': 'AMChe-Goa-Map-Export/1.0' }
+                headers: { 'User-Agent': 'Amche-Atlas-Map-Export/1.0' }
             });
 
             if (!response.ok) {

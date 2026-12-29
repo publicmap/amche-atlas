@@ -10,7 +10,7 @@
   "headerImage": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0d/Air_pollution3.jpg/330px-Air_pollution3.jpg",
   "attribution": "<a href='https://parivesh.nic.in/'>Parivesh</a>, Ministry of Environment, Forest and Climate Change",
   "version": "0.1.0",
-  "url": "https://github.com/publicmap/amche-goa/blob/main/config/environmental-approvals.atlas.json",
+  "url": "https://github.com/publicmap/amche-atlas/blob/main/config/environmental-approvals.atlas.json",
   "color": "crimson",
   "map": {
     "bounds": [

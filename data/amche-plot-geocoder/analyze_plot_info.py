@@ -30,6 +30,7 @@ Output:
 import pandas as pd
 import numpy as np
 import re
+import html
 import sys
 import os
 from pathlib import Path
@@ -82,6 +83,26 @@ def clean_multiline_csv(file_path):
             f.write(line + '\n')
     
     return temp_file
+
+
+LIST_NUMBER_PATTERN = re.compile(r'(?<=\)\.)\s*\d+\s*[a-z]?\)', re.IGNORECASE)
+TENANCY_ACT_PATTERN = re.compile(r"""(?<!\d)18[\s\-.'"]*[A-K]\b|tenancy""", re.IGNORECASE)
+
+
+def has_tenancy_act_reference(owners_raw_text):
+    """
+    True if 'Owners Raw' ties the plot to the Agricultural Tenancy Act, 1964: an occupant
+    marked '#' (the section 18-K footnote), a section from 18-A to 18-K, or the Act by name.
+    Only the text after 'Occupants Names' is read, so a subdivision such as '18-A' and
+    list numbers such as '10). 18a)' do not count.
+    """
+    if not isinstance(owners_raw_text, str):
+        return False
+    text = html.unescape(owners_raw_text)
+    if '#' in text:
+        return True
+    occupants_text = re.split(r'Occupants Names\s*:', text, maxsplit=1, flags=re.IGNORECASE)[-1]
+    return bool(TENANCY_ACT_PATTERN.search(LIST_NUMBER_PATTERN.sub(' ', occupants_text)))
 
 
 def parse_owners_raw_field(owners_raw_text):
@@ -211,6 +232,15 @@ def parse_owners_raw_field(owners_raw_text):
     return result
 
 
+def is_tenanted(owners_raw_text):
+    """True if 'Owners Raw' names a tenant or refers to the Agricultural Tenancy Act."""
+    if not isinstance(owners_raw_text, str):
+        return False
+    if has_tenancy_act_reference(owners_raw_text):
+        return True
+    return 'tenants' in owners_raw_text.lower() and parse_owners_raw_field(owners_raw_text)['tenant_count'] > 0
+
+
 def load_and_validate_data(file_path):
     """
     Load CSV data and perform validation and cleaning.
@@ -319,9 +349,11 @@ def load_and_validate_data(file_path):
         print(f"Parsed tenant information for {df['tenant_count'].sum():,} total tenants")
         print(f"Extracted remarks for {(df['remarks'] != '').sum():,} records")
         
-        # Use tenant_count to determine if plot is tenanted
-        df['is_tenanted'] = df['tenant_count'] > 0
-        print(f"Identified {df['is_tenanted'].sum()} tenanted plots based on actual tenant count > 0")
+        # Tenanted if it has named tenants or a reference to the Tenancy Act
+        has_reference = df['Owners Raw'].apply(has_tenancy_act_reference)
+        df['is_tenanted'] = (df['tenant_count'] > 0) | has_reference
+        reference_only = (has_reference & (df['tenant_count'] == 0)).sum()
+        print(f"Identified {df['is_tenanted'].sum()} tenanted plots ({reference_only} only by a Tenancy Act reference)")
     elif 'Tenanted' in df.columns:
         # Fallback to existing Tenanted column if available
         df['is_tenanted'] = df['Tenanted'].astype(str).str.upper() == 'TRUE'

@@ -151,7 +151,7 @@ npm -v
 ### Technical Stack
 
 **Basemap**
-- [amche-goa Mapbox Studio style](https://api.mapbox.com/styles/v1/planemad/cm3gyibd3004x01qz08rohcsg.html?title=copy&access_token=pk.eyJ1IjoicGxhbmVtYWQiLCJhIjoiY2x2MzZwbGRyMGdheDJtbXVwdDA4aDNyaCJ9.nbvz6aNGQo68xa4NtWH26A&zoomwheel=true&fresh=true#13.82/15.18819/73.96438)
+- [amche-atlas Mapbox Studio style](https://api.mapbox.com/styles/v1/planemad/cm3gyibd3004x01qz08rohcsg.html?title=copy&access_token=pk.eyJ1IjoicGxhbmVtYWQiLCJhIjoiY2x2MzZwbGRyMGdheDJtbXVwdDA4aDNyaCJ9.nbvz6aNGQo68xa4NtWH26A&zoomwheel=true&fresh=true#13.82/15.18819/73.96438)
 - [Mapbox Streets v8 vector tiles](https://docs.mapbox.com/data/tilesets/reference/mapbox-streets-v8/) / OpenStreetMap Project
 - [Mapbox Satellite imagery](https://www.mapbox.com/maps/satellite) / Maxar
 

@@ -5,7 +5,7 @@
   "areaOfInterest": "Goa, India",
   "description": "Regional and Coastal Zone Development Plans, Construction Regulation Zones, Property Information (FORM 1 & 14), Panchayat and Ward Boundaries",
   "version": "0.1.0",
-  "url": "https://github.com/publicmap/amche-goa/blob/main/config/goa.atlas.json",
+  "url": "https://github.com/publicmap/amche-atlas/blob/main/config/goa.atlas.json",
   "color": "#059669",
   "wikidata": "Q1171",
   "tags": [
@@ -304,7 +304,7 @@
       ],
       "id": "slope",
       "title": "Slope Zoning",
-      "description": "Slope zone classification using <a href='https://asterweb.jpl.nasa.gov/gdem.asp'>NASA NASADEM 30m</a> for entire Goa and <a href='https://bhuvan-app3.nrsc.gov.in/data/'>ISRO CartoDEM 2.5m (Bardez)</a> terrain data for Bardez taluka.<br>The output is a 30x30m grid indicating the minimum gradient within that cell. Details of the algorithm are in the <a href='https://github.com/publicmap/amche-goa/blob/main/data/slope/dem_slope_processor.py'>slope processor script</a>.",
+      "description": "Slope zone classification using <a href='https://asterweb.jpl.nasa.gov/gdem.asp'>NASA NASADEM 30m</a> for entire Goa and <a href='https://bhuvan-app3.nrsc.gov.in/data/'>ISRO CartoDEM 2.5m (Bardez)</a> terrain data for Bardez taluka.<br>The output is a 30x30m grid indicating the minimum gradient within that cell. Details of the algorithm are in the <a href='https://github.com/publicmap/amche-atlas/blob/main/data/slope/dem_slope_processor.py'>slope processor script</a>.",
       "type": "layer-group",
       "headerImage": "assets/map-layers/goa/map-layer-slope.png",
       "legendImage": "assets/map-layers/goa/legend-slope.png",
@@ -605,7 +605,7 @@
         "slope"
       ],
       "title": "Plots with No Development Slopes",
-      "description": "Survey numbers with No Development Slopes (NDS). The output location of plots having atleast 25% of the plot area with NDS or slopes greater than 1:4 (25% slope).<br>Processed using slope computed with NASADEM 30m data and cadastral boundaries from OneMapGoa GIS. See <a href='https://github.com/publicmap/amche-goa/tree/main/data/slope'>processing code</a> for details.",
+      "description": "Survey numbers with No Development Slopes (NDS). The output location of plots having atleast 25% of the plot area with NDS or slopes greater than 1:4 (25% slope).<br>Processed using slope computed with NASADEM 30m data and cadastral boundaries from OneMapGoa GIS. See <a href='https://github.com/publicmap/amche-atlas/tree/main/data/slope'>processing code</a> for details.",
       "legendImage": "assets/map-layers/goa/legend-slope.png",
       "type": "geojson",
       "id": "plot-slopes",
@@ -1394,7 +1394,7 @@
       "type": "geojson",
       "id": "private-forests",
       "url": "https://gist.githubusercontent.com/planemad/54b84c11fc0325889f1127e49b5740db/raw/1f99740ddb55a1528d76a5364aa9a95c1fe800da/goa_private_forest_plots-jun-2026.geojson",
-      "attribution": "<a href='https://docs.google.com/spreadsheets/d/1OHrd9c61IQ2rE_pKqPrtMgT5AY5Wepru/edit?gid=378361244#gid=378361244'>Goa Private Forest Plots</a>, <a href='https://github.com/publicmap/amche-goa/issues/75'>Amche.in Community</a>",
+      "attribution": "<a href='https://docs.google.com/spreadsheets/d/1OHrd9c61IQ2rE_pKqPrtMgT5AY5Wepru/edit?gid=378361244#gid=378361244'>Goa Private Forest Plots</a>, <a href='https://github.com/publicmap/amche-atlas/issues/75'>Amche.in Community</a>",
       "style": {
         "line-color": "green",
         "fill-color": "green"

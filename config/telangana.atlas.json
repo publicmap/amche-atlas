@@ -2,7 +2,7 @@
   "name": "Telangana",
   "areaOfInterest": "Telangana, India",
   "version": "0.1.0",
-  "url": "https://github.com/publicmap/amche-goa/blob/main/config/telangana.atlas.json",
+  "url": "https://github.com/publicmap/amche-atlas/blob/main/config/telangana.atlas.json",
   "color": "#ec4899",
   "tags": [
     "India"

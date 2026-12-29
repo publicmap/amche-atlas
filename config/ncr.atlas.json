@@ -2,7 +2,7 @@
   "name": "Delhi NCR",
   "areaOfInterest": "Delhi NCR, India",
   "version": "0.1.0",
-  "url": "https://github.com/publicmap/amche-goa/blob/main/config/gurugram.atlas.json",
+  "url": "https://github.com/publicmap/amche-atlas/blob/main/config/gurugram.atlas.json",
   "color": "orange",
   "map": {
     "center": [
