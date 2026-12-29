@@ -108,9 +108,9 @@ window.addEventListener('message', (event) => {
     // `lang` that the atlas deliberately leaves readable. Also drops any
     // site.params key still at its configured default value - buildSrc()
     // always passes those into the frame so it can read them (e.g.
-    // window.amche.RENDERER parses `?renderer=` off the frame's own URL),
+    // the terrain control reads `?terrain=` off the frame's own URL),
     // but echoing them back here would make the address bar show
-    // `?renderer=maplibre` forever even though that's just this site's
+    // `?terrain=1.5` forever even though that's just this site's
     // default, not a visitor override.
     const params = mapUrl.search.slice(1).split('&').filter(p => {
         if (!p || p.startsWith('atlas=')) return false;

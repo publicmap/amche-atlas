@@ -6,7 +6,6 @@
   "site": {
     "instance": "https://amche.in/dev",
     "params": {
-      "renderer": "maplibre",
       "terrain": "1.5",
       "lang": "en",
       "geolocate": "true"
