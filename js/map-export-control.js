@@ -238,6 +238,9 @@ export class MapExportControl {
 
         this._updateIframeLayout();
         window.addEventListener('resize', () => this._updateIframeLayout());
+        this._map?.on?.('resize', () => {
+            if (this._isPanelOpen && !this._isExporting) this._updateIframeLayout();
+        });
 
         this._processingOverlay = document.createElement('div');
         this._processingOverlay.style.cssText = `
@@ -334,21 +337,24 @@ export class MapExportControl {
 
     // An iframe is a replaced element and won't size to its content, so the
     // panel reports its content height ('export-size') and the card takes
-    // that, up to the viewport (or half of it as a bottom sheet).
+    // that, up to the viewport above the map footer (or half of the viewport
+    // as a bottom sheet).
     _updateIframeLayout() {
         if (!this._iframe) return;
         const narrow = !(window.matchMedia?.('(min-width: 768px)').matches ?? true);
         const gap = 12;
         const viewport = window.visualViewport?.height || window.innerHeight;
+        const footer = document.querySelector('.map-footer')?.offsetHeight || 0;
+        const available = viewport - footer;
         const content = this._panelContentHeight || 520;
         this._panelPlacement = narrow ? 'bottom' : 'left';
         Object.assign(this._iframe.style, narrow ? {
-            left: '0', right: '0', top: 'auto', bottom: '0', width: '100%',
-            height: `${Math.min(content + 2, Math.round(viewport * 0.5))}px`,
+            left: '0', right: '0', top: 'auto', bottom: `${footer}px`, width: '100%',
+            height: `${Math.min(content + 2, Math.round(viewport * 0.5), available)}px`,
             borderRadius: '12px 12px 0 0'
         } : {
             left: `${gap}px`, right: 'auto', top: `${gap}px`, bottom: 'auto', width: '360px',
-            height: `${Math.min(content + 2, viewport - 2 * gap)}px`,
+            height: `${Math.min(content + 2, available - 2 * gap)}px`,
             borderRadius: '12px'
         });
         if (this._frame?.isActive?.()) this._frame.fit();

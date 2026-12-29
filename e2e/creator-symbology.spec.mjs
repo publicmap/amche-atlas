@@ -79,19 +79,16 @@ test('categorized fill with hover and selected states reaches the map', async ({
     expect(JSON.stringify(expression)).toContain('"hover"');
     expect(JSON.stringify(expression)).toContain('"selected"');
 
-    await expect.poll(() => page.evaluate((id) => {
-        const layer = window.layerControl._mapboxAPI.getLayerGroupIds(id, { type: 'geojson', id })
-            .find(l => window.map.getLayer(l)?.type === 'fill');
-        return layer ? JSON.stringify(window.map.getPaintProperty(layer, 'fill-color')) : '';
-    }, draftId), { timeout: 8000 }).toContain('"match"');
-
-    // The custom selected state replaced the default highlight rather than nesting under it.
-    const paint = await page.evaluate((id) => {
-        const layer = window.layerControl._mapboxAPI.getLayerGroupIds(id, { type: 'geojson', id })
-            .find(l => window.map.getLayer(l)?.type === 'fill');
-        return JSON.stringify(window.map.getPaintProperty(layer, 'fill-color'));
-    }, draftId);
-    expect(paint).not.toContain('rgba(255, 255, 0, 0.5)');
+    // The custom selected state replaces the default highlight rather than nesting under it.
+    // The map catches up after the panel, so wait for the final expression, not the first one with a match.
+    await expect.poll(async () => {
+        const paint = await page.evaluate((id) => {
+            const layer = window.layerControl._mapboxAPI.getLayerGroupIds(id, { type: 'geojson', id })
+                .find(l => window.map.getLayer(l)?.type === 'fill');
+            return layer ? JSON.stringify(window.map.getPaintProperty(layer, 'fill-color')) : '';
+        }, draftId);
+        return { match: paint.includes('"match"'), defaultHighlight: paint.includes('rgba(255, 255, 0, 0.5)') };
+    }, { timeout: 8000 }).toEqual({ match: true, defaultHighlight: false });
 });
 
 test('graduated fill classifies a numeric field and keeps a fallback', async ({ page }) => {
