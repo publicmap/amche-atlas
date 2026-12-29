@@ -932,7 +932,7 @@ export class MapboxAPI {
         if (!this._map.getSource(sourceId)) {
             const sourceConfig = {
                 type: 'raster',
-                tileSize: 256,
+                tileSize: config.tileSize || 256,
                 minzoom: config.minzoom || 0,
                 maxzoom: config.maxzoom || 22
             };
