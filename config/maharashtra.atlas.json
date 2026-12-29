@@ -2,7 +2,7 @@
   "name": "Maharashtra",
   "areaOfInterest": "Maharashtra, India",
   "version": "0.1.0",
-  "url": "https://github.com/publicmap/amche-goa/blob/main/config/index.atlas.json",
+  "url": "https://github.com/publicmap/amche-atlas/blob/main/config/index.atlas.json",
   "color": "#dc2626",
   "map": {
     "center": [

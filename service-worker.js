@@ -4,7 +4,7 @@
  *
  */
 
-const CACHE_NAME = 'amche-goa-v1';
+const CACHE_NAME = 'amche-atlas-v1';
 
 const ASSETS_TO_CACHE = [
     './',
