@@ -767,6 +767,11 @@
       "headerImage": "assets/map-layers/mapbox/map-layer-satellite.png",
       "attribution": "<a href='https://www.mapbox.com/about/maps'>© Mapbox</a>, <a href='https://www.maxar.com/'>© Maxar</a>",
       "url": "mapbox://mapbox.satellite",
+      "maplibre": {
+        "url": "https://api.maptiler.com/tiles/satellite-v2/{z}/{x}/{y}.jpg?key=8n1qroRJ9APPiRFK8YVe",
+        "attribution": "<a href='https://www.maptiler.com/copyright/'>© MapTiler</a> <a href='https://www.openstreetmap.org/copyright'>© OpenStreetMap contributors</a>"
+      },
+      "tileSize": 512,
       "maxzoom": 22,
       "style": {
         "raster-opacity": 1

@@ -1160,6 +1160,7 @@ Standard raster tile services (`/{z}/{x}/{y}.png|.jpg`). Supports an optional pr
 | `url` | XYZ template, `mapbox://...`, **or** a `https://.../file.pmtiles` raster archive (PNG / JPEG / WebP / AVIF tiles), read the same way as [vector PMTiles](#vector--vector-tile-source). **Required.** |
 | `scheme` | `xyz` (default) or `tms` (Y-axis flipped). |
 | `tileSize` | Default `256`. |
+| `maplibre` | Fields that replace the layer's own when the page runs MapLibre (`?renderer=maplibre`), e.g. `{ "url": "https://...", "attribution": "..." }`. `mapbox://` tiles are covered by Mapbox GL JS map loads but billed per tile under MapLibre, so `mapbox-satellite` uses this to load MapTiler imagery there. |
 | `proxyUrl`, `proxyReferer` | Wraps the tile URL through a CORS proxy with the given Referer header. |
 | `urlTimeParam` | Template such as `TIME={time}` for time-aware sources (see NASA GIBS atlas). |
 | `geojson` | Inline GeoJSON drawn as a `simplestyle-spec` overlay on top of the raster. |

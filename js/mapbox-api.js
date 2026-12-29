@@ -22,6 +22,7 @@ import { pmtilesArchiveUrl } from './pmtiles-source.js';
 import { withColorKey, setPixelEdits } from './raster-color-key.js';
 import { routeSheets } from './route-sheet-layer.js';
 import { resolveGeeApp } from './gee-app.js';
+import { withRendererOverrides } from './renderer-overrides.js';
 import { ROUTE_STYLE, ROUTE_INSPECT } from './search/route-geojson.js';
 
 // How many removed Overpass layers keep their fetched features around for a
@@ -1522,14 +1523,15 @@ export class MapboxAPI {
         return sourceConfig;
     }
 
-    _createTMSLayer(groupId, config, visible) {
+    _createTMSLayer(groupId, layer, visible) {
+        const config = withRendererOverrides(layer);
         const sourceId = `tms-${groupId}`;
         const layerId = `tms-layer-${groupId}`;
 
         if (!this._map.getSource(sourceId)) {
             const sourceConfig = {
                 type: 'raster',
-                tileSize: 256,
+                tileSize: config.tileSize || 256,
                 minzoom: config.minzoom || 0,
                 maxzoom: config.maxzoom || 22
             };
