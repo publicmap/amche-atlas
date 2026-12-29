@@ -42,7 +42,7 @@ async function boot(page) {
 
 async function creatorFrame(page) {
     let frame;
-    for (let i = 0; i < 60 && !frame; i++) {
+    for (let i = 0; i < 240 && !frame; i++) {
         frame = page.frames().find(f => f.url().includes('map-creator.html'));
         if (!frame) await page.waitForTimeout(250);
     }

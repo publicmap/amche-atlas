@@ -79,8 +79,12 @@ const { MODE, nextOrientationAction, bearingToCompassPoint, formatBearing, build
 
 function createMap(initial = {}) {
     const state = { bearing: 0, pitch: 0, ...initial };
+    const container = document.createElement('div');
+    const canvasContainer = container.appendChild(document.createElement('div'));
     return {
         state,
+        getContainer: () => container,
+        getCanvasContainer: () => canvasContainer,
         getBearing: () => state.bearing,
         getPitch: () => state.pitch,
         getMaxPitch: () => 85,
